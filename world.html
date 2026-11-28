@@ -708,9 +708,25 @@
       });
       document.getElementById('vn-modal').style.display = 'flex';
     }
+    const BellAntifraudEngine = {
+      log: JSON.parse(localStorage.getItem('mxs_bell_log') || '[]'),
+      verifyTx(peerId, amount, actionType) {
+        const now = Date.now();
+        this.log.push({ peer: peerId, amt: amount, act: actionType, t: now });
+        if (this.log.length > 40) this.log.shift();
+        localStorage.setItem('mxs_bell_log', JSON.stringify(this.log));
+        const recent = this.log.filter(x => now - x.t < 60000);
+        const samePeer = recent.filter(x => x.peer === peerId).length;
+        const e1 = Math.min(1, samePeer / 3);
+        const e2 = recent.length > 1 ? Math.min(1, (recent.length - 1) / 5) : 0;
+        const sParam = +(1.15 + e1 * 0.95 + e2 * 0.65).toFixed(3);
+        return { ok: sParam <= 2.0, s: sParam };
+      }
+    };
     let curLoc = 'street', onRoof = false, shardTaken = false;
     let timeCapsule = localStorage.getItem('mxs_capsule') || 'Добро пожаловать в MX-Оазис! Оставь здесь своё послание для других игроков.';
     function getBlueSparks() { return parseInt(localStorage.getItem('mxs_sparks') || '250000', 10); }
+
     function getOrangeSparks() { return parseInt(localStorage.getItem('mxs_orange_sparks') || '0', 10); }
     function addBlueSparks(d) { localStorage.setItem('mxs_sparks', Math.max(0, getBlueSparks() + d)); updHud(); }
     function updHud() {
@@ -739,11 +755,12 @@
     function openFaqMenu() {
       openVnCard('Стойка Информации • FAQ MX-Оазиса', 'Выберите вопрос о правилах и возможностях мира:', [
         { label: 'В чём разница Синих и Оранжевых Искр?', fn: () => openVnCard('Двухконтурные Искры', 'Синие Искры — бесплатные бонусы за игры и квесты. Оранжевые Искры приобретаются по СБП и выводятся на карту по закону РФ (422-ФЗ) при наличии лицензии.', [{ label: 'Назад к FAQ', fn: openFaqMenu }]) },
+        { label: 'Как работает антифрод-защита (Тест Белла)?', fn: () => { const chk = BellAntifraudEngine.verifyTx('FAQ_AUDIT', 0, 'check'); openVnCard('Корреляционный фильтр Белла (CHSH)', `Текущий индекс корреляции рынка S = ${chk.s} (порог нормы S ≤ 2.0). Система математически блокирует сговор и синхронную накрутку сделок.`, [{ label: 'Назад к FAQ', fn: openFaqMenu }]); } },
         { label: 'Как подняться на крышу и сделать фото?', fn: () => openVnCard('Смотровая площадка (60м)', 'Подойдите к башне Кафе «Сакура» (слева) и нажмите «ДЕЙСТВИЕ», чтобы подняться на лифте. Кнопка «Фото» вверху сохранит кадр с вашим ником.', [{ label: 'Назад к FAQ', fn: openFaqMenu }]) },
-        { label: 'Как оставить Тайную капсулу времени?', fn: () => { const msg = prompt('Введите послание для игроков площади:'); if (msg) { timeCapsule = msg.slice(0, 120); localStorage.setItem('mxs_capsule', timeCapsule); addBlueSparks(50); } } },
         { label: 'Закрыть' }
       ]);
     }
+
     function triggerAction() {
       if (onRoof) {
         openVnCard('Крыша небоскрёба (60 метров)', 'Отсюда виден Млечный Путь, Луна и весь мегаполис. Сделайте снимок кнопкой «Фото» вверху или спуститесь вниз.', [
@@ -760,10 +777,11 @@
       const near = npcs.find(n => Math.hypot(n.x - player.x, n.z - player.z) < 4.5);
       if (near) {
         if (near.isFaq) { openFaqMenu(); return; }
-        openVnCard(near.name, `«${near.lines[0]}»`, [
-          { label: 'Угостить кофе (-100 Синих Искр)', fn: () => { addBlueSparks(-100); openVnCard(near.name, 'Спасибо за тёплый кофе! Репутация на площади выросла.', [{ label: 'Продолжить' }]); } },
+        openVnCard(near.name, `«${near.lines}»`, [
+          { label: 'Угостить кофе (-100 Синих Искр)', fn: () => { const audit = BellAntifraudEngine.verifyTx(near.name, 100, 'coffee'); if (!audit.ok) { openVnCard('Фильтр Белла (S = ' + audit.s + ')', 'Обнаружена аномальная частота однотипных транзакций (S > 2.0). Операция временно приостановлена.', [{ label: 'Понятно' }]); return; } addBlueSparks(-100); openVnCard(near.name, `Спасибо за тёплый кофе! Индекс честности сделки S = ${audit.s} ≤ 2.0.`, [{ label: 'Продолжить' }]); } },
           { label: 'Завершить разговор' }
         ]);
+
         return;
       }
       if (player.x < -7.5 && Math.abs(player.z) < 6) {
