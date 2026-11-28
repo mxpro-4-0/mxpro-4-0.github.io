@@ -212,11 +212,24 @@
       document.getElementById('st-text').textContent = cur.text;
       const box = document.getElementById('st-choices');
       box.innerHTML = '';
-      if (cur.choices && cur.choices.length > 0) {
+      const isPaidArc = steps.length >= 10 && stepIdx >= 6 && !unlockedStories[idx] && !isGod;
+      if (isPaidArc) {
+        const bPay = document.createElement('button');
+        bPay.textContent = 'Открыть кульминацию и финал (500 Искр • 85% автору)';
+        bPay.style.cssText = 'padding:11px 12px;border-radius:9px;border:none;background:#D97757;color:#FFF;font-weight:700;text-align:center;cursor:pointer;font-size:12.5px;';
+        bPay.onclick = () => {
+          if (sparks < 500) { alert('Недостаточно Искр! Поделитесь ссылкой (+25 000 Искр)'); return; }
+          updateSparks(-500);
+          unlockedStories[idx] = 1;
+          localStorage.setItem('mxs_unlocked', JSON.stringify(unlockedStories));
+          renderStory();
+        };
+        box.appendChild(bPay);
+      } else if (cur.choices && cur.choices.length > 0) {
         cur.choices.forEach(ch => {
           const locked = ch.need && !bag.includes(ch.need);
           const b = document.createElement('button');
-          b.textContent = (locked ? '🔒 ' : '▸ ') + ch.t;
+          b.textContent = (locked ? 'Требуется улика: ' : '') + ch.t;
           b.style.cssText = `padding:9px 12px;border-radius:9px;border:1px solid ${locked ? '#8E8C86' : '#D97757'};background:${locked ? 'rgba(255,255,255,0.08)' : 'rgba(217,119,87,0.32)'};color:${locked ? '#AAA' : '#FFF'};font-weight:600;text-align:left;cursor:pointer;font-size:13px;`;
           b.onclick = () => {
             if (locked) { alert('Сначала найдите улику: ' + ch.need); return; }
@@ -226,15 +239,25 @@
           };
           box.appendChild(b);
         });
-
-
       } else {
+        const bTip = document.createElement('button');
+        bTip.textContent = 'Наградить автора (500 Искр)';
+        bTip.style.cssText = 'padding:9px 12px;border-radius:9px;border:none;background:#D97757;color:#FFF;font-weight:700;text-align:center;cursor:pointer;font-size:12.5px;';
+        bTip.onclick = () => {
+          if (!isGod && sparks < 500) { alert('Недостаточно Искр для награды'); return; }
+          if (!isGod) updateSparks(-500);
+          renderComments();
+          commStore[idx].unshift(`<b>${uid}:</b> Отправил автору награду (425 Искр автору, 75 Искр платформе)`);
+          alert('Награда отправлена автору (85% зачислено автору, 15% комиссия платформы)!');
+        };
         const bNext = document.createElement('button');
-        bNext.textContent = '↻ Пройти заново или свайпни вниз к следующей';
-        bNext.style.cssText = 'padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.12);color:#FFB89E;font-weight:600;text-align:center;cursor:pointer;font-size:12px;';
+        bNext.textContent = 'Пройти заново или свайпните к следующей';
+        bNext.style.cssText = 'padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.12);color:#FAF9F5;font-weight:600;text-align:center;cursor:pointer;font-size:12px;';
         bNext.onclick = () => { stepIdx = 0; renderStory(); };
+        box.appendChild(bTip);
         box.appendChild(bNext);
       }
+
     }
     function nextStory(d) { idx = (idx + d + stories.length) % stories.length; stepIdx = 0; bag = []; renderStory(); }
 
