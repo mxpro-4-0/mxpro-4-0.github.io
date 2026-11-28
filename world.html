@@ -547,14 +547,15 @@
           m.traverse(o => {
             if (o.isBone) {
               const n = o.name.toLowerCase();
-              const sgn = (targetGroup === heroMesh) ? -1 : 1;
-              if (n.includes('upperarm') && (n.includes('_l_') || n.includes('left') || n.startsWith('l_'))) { o.rotation.z = 1.22 * sgn; targetGroup.userData.armL = o; }
-              if (n.includes('upperarm') && (n.includes('_r_') || n.includes('right') || n.startsWith('r_'))) { o.rotation.z = -1.22 * sgn; targetGroup.userData.armR = o; }
-
+              const isHero = fileName.startsWith('hero_');
+              const ang = isHero ? -1.25 : 1.22;
+              if (n.includes('upperarm') && (n.includes('_l_') || n.includes('left') || n.startsWith('l_'))) { o.rotation.z = ang; targetGroup.userData.armL = o; }
+              if (n.includes('upperarm') && (n.includes('_r_') || n.includes('right') || n.startsWith('r_'))) { o.rotation.z = -ang; targetGroup.userData.armR = o; }
               if (n.includes('upperleg') && (n.includes('_l_') || n.includes('left') || n.startsWith('l_'))) { targetGroup.userData.legL = o; }
               if (n.includes('upperleg') && (n.includes('_r_') || n.includes('right') || n.startsWith('r_'))) { targetGroup.userData.legR = o; }
             }
           });
+
           if (gltf.animations && gltf.animations.length) {
             const mx = new THREE.AnimationMixer(m);
             mx.clipAction(gltf.animations[0]).play();
