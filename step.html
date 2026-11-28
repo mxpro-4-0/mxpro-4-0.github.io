@@ -33,13 +33,17 @@
 <body>
   <div class="app-shell">
     <div class="top-hud">
-      <div class="brand-pill">MX-Step <span class="vip-badge">Новеллы</span></div>
+      <div class="brand-pill">
+        <button onclick="switchTab('feed')" style="background:#D97757; border:none; color:#FFF; padding:5px 9px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer;">MX-Step</button>
+        <span class="vip-badge">Новеллы</span>
+      </div>
       <div style="display:flex; align-items:center; gap:5px;">
-        <button onclick="toggleEcoMenu()" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.22); color:#FAF9F5; padding:5px 9px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer;">Сервисы ▾</button>
+        <button onclick="toggleEcoMenu()" class="vip-badge" style="cursor:pointer;">Сервисы</button>
         <button id="btn-install" onclick="installStepApp()" style="background:#D97757; border:none; color:#FFF; padding:5px 9px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer;">Установить</button>
         <div class="wallet-pill" id="wallet-display" onclick="switchTab('profile')">250 000 Искр</div>
       </div>
     </div>
+
     <div id="eco-menu" style="display:none; position:absolute; top:48px; right:12px; z-index:40; width:230px; background:#FAF9F5; color:#141413; border:1px solid #E5E2D9; border-radius:14px; padding:8px; box-shadow:0 12px 32px rgba(0,0,0,0.5);">
       <div style="font-size:10px; font-weight:800; color:#8E8C86; text-transform:uppercase; padding:4px 8px;">Экосистема MXPro</div>
       <a href="world.html" style="display:block; padding:8px; border-radius:8px; text-decoration:none; color:#141413; font-size:12.5px; font-weight:700;">MX-Оазис • Открытый 3D-мир</a>
@@ -113,18 +117,9 @@
         <div style="font-size:20px; font-weight:800; letter-spacing:-0.02em;">Витрина миров</div>
         <span style="font-size:11px; font-weight:700; color:#D97757;">Выбор редакции</span>
       </div>
-      <div style="font-size:12px; color:#5E5D59; margin-bottom:8px;">Лучшие новеллы сообщества • Проверка ядра ИРЯ РАН</div>
-      <div style="background:#FFF; border:1px solid #E5E2D9; border-left:4px solid #D97757; border-radius:12px; padding:10px 12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <div>
-          <div style="font-size:10.5px; font-weight:800; color:#D97757; text-transform:uppercase;">MX-Оазис • Открытый мир</div>
-          <div style="font-size:13.5px; font-weight:800; color:#141413;">Центральная площадь и порталы</div>
-          <div style="font-size:11.5px; color:#5E5D59;">Общение, кафе, квесты и создание своей локации</div>
-        </div>
-        <a href="world.html" target="_self" style="background:#D97757; color:#FFF; text-decoration:none; padding:9px 13px; border-radius:9px; font-size:12px; font-weight:800; white-space:nowrap;">Войти в MX-Оазис</a>
-      </div>
+      <div style="font-size:12px; color:#5E5D59; margin-bottom:8px;">Лучшие новеллы сообщества • Аудит текста ИРЯ РАН</div>
+      <input id="market-search" oninput="renderMarket(curMktFlt)" placeholder="Поиск по названию или @автору..." style="width:100%; padding:8px 11px; border-radius:10px; border:1px solid #E5E2D9; background:#FFF; font-size:13px; margin-bottom:8px;" />
 
-
-      <input id="market-search" oninput="renderMarket(curMktFlt)" placeholder="🔍 Поиск по названию или @автору..." style="width:100%; padding:8px 11px; border-radius:10px; border:1px solid #E5E2D9; background:#FFF; font-size:13px; margin-bottom:8px;" />
       <div style="display:flex; gap:5px; margin-bottom:10px; overflow-x:auto;">
         <button onclick="renderMarket('all')" id="flt-all" style="padding:5px 10px; border-radius:999px; border:1px solid #141413; background:#141413; color:#FAF9F5; font-size:11px; font-weight:700; cursor:pointer;">Все миры</button>
         <button onclick="renderMarket('sub')" id="flt-sub" style="padding:5px 10px; border-radius:999px; border:1px solid #E5E2D9; background:#FFF; color:#5E5D59; font-size:11px; font-weight:700; cursor:pointer;">★ Подписки</button>
