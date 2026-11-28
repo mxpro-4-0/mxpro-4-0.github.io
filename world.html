@@ -368,8 +368,9 @@
       const scene = new THREE.Scene();
       scene.fog = new THREE.FogExp2(0x060913, 0.011);
       const cam = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 260);
-      const ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-      ren.setSize(innerWidth, innerHeight); ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+      const ren = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+      ren.setSize(innerWidth, innerHeight); ren.setPixelRatio(1);
+
       wBox.appendChild(ren.domElement);
       scene.add(new THREE.AmbientLight(0xffffff, 0.95));
       const dL = new THREE.DirectionalLight(0x38bdf8, 1.1); dL.position.set(14, 30, 18); scene.add(dL);
@@ -494,15 +495,9 @@
       }
       const heroMesh = makeRealistic3DChar(playerGender === 'female', playerGender === 'female' ? 0xf472b6 : 0x38bdf8);
       scene.add(heroMesh);
-      if (window.THREE && THREE.GLTFLoader) {
-        const loader = new THREE.GLTFLoader();
-        const glbName = playerGender === 'female' ? 'hero_female.glb' : 'hero_male.glb';
-        loader.load(glbName, gltf => {
-          heroMesh.clear();
-          const model = gltf.scene; model.scale.set(1, 1, 1);
-          heroMesh.add(model);
-        }, undefined, () => {});
-      }
+      const heroGlb = playerGender === 'female' ? 'hero_female.glb' : 'hero_male.glb';
+      attachGlbModel(heroMesh, heroGlb, 1.05);
+
       const loungeGroup = [];
       const traffic = [0x38bdf8, 0xf472b6].map((col, idx) => {
         const car = new THREE.Group();
@@ -558,32 +553,32 @@
       }
       traffic.forEach((tr, i) => attachGlbModel(tr.m, i % 2 ? 'car_cyber.glb' : 'car_sport.glb', 1));
       [
-        ['girl', 0, 7.3, -10.2, 1.3], ['guy', 1, 7.5, -11.4, 2.8],
-        ['girl', 2, 7.2, -14.8, 1.5], ['guy', 3, 7.6, -15.9, 2.9]
-      ].forEach(([tp, ix, gx, gz, rot], idx) => {
+        ['girl', 0, 7.3, -10.2, 1.3, 'bot_girl.glb'], ['guy', 1, 7.5, -11.4, 2.8, 'bot_guy.glb'],
+        ['girl', 2, 7.2, -14.8, 1.5, ''], ['guy', 3, 7.6, -15.9, 2.9, '']
+      ].forEach(([tp, ix, gx, gz, rot, glb], idx) => {
         const gm = makeCitizenMesh(tp, ix);
         gm.position.set(gx, 0, gz); gm.rotation.y = rot; scene.add(gm);
+        if (glb) attachGlbModel(gm, glb, 1.05);
         loungeGroup.push({ m: gm, phase: idx * 1.4, baseRot: rot });
       });
+
       const walkers = [];
       const specs = [
-
-        ['elder', 5, 0.004, 'Пожилой горожанин', 'Отдыхает у сакуры и любуется закатом'],
-        ['girl', 7, 0.008, 'Девушка', 'Рассматривает платья в витрине бутика'],
-        ['guy', 7, 0.010, 'Парень', 'Идёт вдоль неоновых вывесок к клубу'],
-        ['office', 7, 0.013, 'Офисный сотрудник', 'Спешит в бизнес-центр с кейсом'],
-        ['tourist', 8, 0.006, 'Турист', 'Фотографирует небоскрёбы и Млечный Путь']
+        ['elder', 2, 0.004, 'Пожилой горожанин', 'Отдыхает у сакуры и любуется закатом'],
+        ['girl', 4, 0.008, 'Девушка', 'Рассматривает платья в витрине бутика'],
+        ['guy', 4, 0.010, 'Парень', 'Идёт вдоль неоновых вывесок к клубу'],
+        ['office', 3, 0.013, 'Офисный сотрудник', 'Спешит в бизнес-центр с кейсом'],
+        ['tourist', 3, 0.006, 'Турист', 'Фотографирует небоскрёбы и Млечный Путь']
       ];
       specs.forEach(([type, count, speed, label, act], gIdx) => {
         for (let k = 0; k < count; k++) {
           const m = makeCitizenMesh(type, k);
           const sx = ((gIdx * 5 + k * 3) % 21) - 10, sz = ((gIdx * 7 + k * 4) % 23) - 11;
           m.position.set(sx, 0, sz); scene.add(m);
-          const glbMap = { girl: 'bot_girl.glb', guy: 'bot_guy.glb', office: 'bot_office.glb', elder: 'bot_elder.glb', tourist: 'bot_tourist.glb' };
-          attachGlbModel(m, glbMap[type], 1);
           walkers.push({ m, type, label: `${label} #${k + 1}`, act, sp: speed, tx: -sx, tz: -sz, pause: (k * 40) % 120 });
         }
       });
+
 
       npcs = [
         { name: 'Патруль MX-Оазиса', mesh: cop1, isCop: true, x: -1.35, z: 5.3, lines: ['Соблюдайте правила MX-Оазиса. Добро пожаловать в мегаполис!', 'Отличный кофе и пончики сегодня в Сакуре, правда, напарник?'] },
