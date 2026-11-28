@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru"> 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -547,8 +547,10 @@
           m.traverse(o => {
             if (o.isBone) {
               const n = o.name.toLowerCase();
-              if (n.includes('leftupperarm') || n.includes('l_upperarm') || n.includes('upper_arm_l')) { o.rotation.z = 1.25; targetGroup.userData.armL = o; }
-              if (n.includes('rightupperarm') || n.includes('r_upperarm') || n.includes('upper_arm_r')) { o.rotation.z = -1.25; targetGroup.userData.armR = o; }
+              if (n.includes('upperarm') && (n.includes('_l_') || n.includes('left') || n.startsWith('l_'))) { o.rotation.z = 1.22; targetGroup.userData.armL = o; }
+              if (n.includes('upperarm') && (n.includes('_r_') || n.includes('right') || n.startsWith('r_'))) { o.rotation.z = -1.22; targetGroup.userData.armR = o; }
+              if (n.includes('upperleg') && (n.includes('_l_') || n.includes('left') || n.startsWith('l_'))) { targetGroup.userData.legL = o; }
+              if (n.includes('upperleg') && (n.includes('_r_') || n.includes('right') || n.startsWith('r_'))) { targetGroup.userData.legR = o; }
             }
           });
           if (gltf.animations && gltf.animations.length) {
