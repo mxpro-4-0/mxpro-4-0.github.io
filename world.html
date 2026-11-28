@@ -544,6 +544,13 @@
           targetGroup.clear();
           const m = gltf.scene; m.scale.set(scaleVal, scaleVal, scaleVal);
           targetGroup.add(m);
+          m.traverse(o => {
+            if (o.isBone) {
+              const n = o.name.toLowerCase();
+              if (n.includes('leftupperarm') || n.includes('l_upperarm') || n.includes('upper_arm_l')) { o.rotation.z = 1.25; targetGroup.userData.armL = o; }
+              if (n.includes('rightupperarm') || n.includes('r_upperarm') || n.includes('upper_arm_r')) { o.rotation.z = -1.25; targetGroup.userData.armR = o; }
+            }
+          });
           if (gltf.animations && gltf.animations.length) {
             const mx = new THREE.AnimationMixer(m);
             mx.clipAction(gltf.animations[0]).play();
@@ -551,6 +558,7 @@
           }
         }, undefined, () => {});
       }
+
       traffic.forEach((tr, i) => attachGlbModel(tr.m, i % 2 ? 'car_cyber.glb' : 'car_sport.glb', 1));
       [
         ['girl', 0, 7.3, -10.2, 1.3, 'bot_girl.glb'], ['guy', 1, 7.5, -11.4, 2.8, 'bot_guy.glb'],
@@ -628,6 +636,11 @@
           heroMesh.userData.legL.rotation.x = isMoving ? Math.sin(t * 0.012) * 0.55 : 0;
           heroMesh.userData.legR.rotation.x = isMoving ? -Math.sin(t * 0.012) * 0.55 : 0;
         }
+        if (heroMesh.userData.armL && heroMesh.userData.armR) {
+          heroMesh.userData.armL.rotation.x = isMoving ? -Math.sin(t * 0.012) * 0.45 : Math.sin(t * 0.003) * 0.04;
+          heroMesh.userData.armR.rotation.x = isMoving ? Math.sin(t * 0.012) * 0.45 : -Math.sin(t * 0.003) * 0.04;
+        }
+
         heroMesh.position.set(player.x, player.y + walkBob, player.z); heroMesh.rotation.y = camYaw + Math.PI;
         loungeGroup.forEach(lg => {
           lg.m.position.y = Math.abs(Math.sin(t * 0.007 + lg.phase)) * 0.045;
