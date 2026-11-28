@@ -28,7 +28,11 @@
     .step-dot { height:3px; flex:1; border-radius:2px; background:rgba(255,255,255,0.25); }
     .step-dot.on { background:#D97757; }
     .danger-banner { display:none; background:#FDECEA; border:2px solid #C62828; color:#C62828; padding:9px; border-radius:10px; font-size:13px; font-weight:700; margin-bottom:8px; text-align:center; }
+    #story-stage { transition:transform 0.22s cubic-bezier(0.22,1,0.36,1), opacity 0.22s ease; will-change:transform, opacity; }
+    #st-bg-img { transition:transform 0.35s ease, opacity 0.25s ease; }
+    .ico-svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-2px; }
   </style>
+
 </head>
 <body>
   <div class="app-shell">
@@ -66,21 +70,22 @@
         <div id="st-choices" style="display:flex; flex-direction:column; gap:4px;"></div>
       </div>
             <div style="display:flex; justify-content:space-between; margin-top:4px; gap:5px; position:relative; z-index:5;">
-        <button onclick="nextStory(-1)" style="padding:6px 9px; border-radius:8px; border:1px solid rgba(255,255,255,0.25); background:rgba(20,20,19,0.7); color:#FFF; font-size:11.5px; font-weight:600; cursor:pointer;">↑</button>
-        <button onclick="toggleComments()" id="btn-comm" style="padding:6px 9px; border-radius:8px; border:1px solid rgba(255,255,255,0.25); background:rgba(20,20,19,0.75); color:#FAF9F5; font-size:11.5px; font-weight:700; cursor:pointer;">💬 2</button>
-        <button onclick="shareStory()" style="flex:1; padding:6px 9px; border-radius:8px; border:1px solid #D97757; background:rgba(217,119,87,0.4); color:#FFD6C7; font-size:11.5px; font-weight:700; cursor:pointer;">Поделиться (+25к ⚡)</button>
-        <button onclick="nextStory(1)" style="padding:6px 9px; border-radius:8px; border:none; background:#D97757; color:#FFF; font-size:11.5px; font-weight:700; cursor:pointer;">↓</button>
+        <button onclick="nextStory(-1)" aria-label="Предыдущая" style="padding:7px 10px; border-radius:9px; border:1px solid rgba(255,255,255,0.22); background:rgba(20,20,19,0.75); color:#FAF9F5; cursor:pointer;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg></button>
+        <button onclick="toggleComments()" id="btn-comm" style="padding:7px 10px; border-radius:9px; border:1px solid rgba(255,255,255,0.22); background:rgba(20,20,19,0.75); color:#FAF9F5; font-size:11.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:4px;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>2</span></button>
+        <button onclick="shareStory()" style="flex:1; padding:7px 10px; border-radius:9px; border:1px solid #D97757; background:rgba(217,119,87,0.35); color:#FFD6C7; font-size:11.5px; font-weight:700; cursor:pointer;">Поделиться (+25к Искр)</button>
+        <button onclick="nextStory(1)" aria-label="Следующая" style="padding:7px 10px; border-radius:9px; border:none; background:#D97757; color:#FFF; cursor:pointer;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       </div>
       <div id="comm-drawer" style="display:none; position:absolute; left:0; right:0; bottom:0; max-height:62%; background:#FAF9F5; color:#141413; border-radius:16px 16px 0 0; padding:12px; z-index:25; flex-direction:column; box-shadow:0 -8px 24px rgba(0,0,0,0.6);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <b style="font-size:14px;">Комментарии игроков</b>
-          <button onclick="toggleComments()" style="background:none; border:none; font-size:18px; font-weight:800; color:#5E5D59; cursor:pointer;">✕</button>
+          <button onclick="toggleComments()" style="background:none; border:none; font-size:16px; font-weight:800; color:#5E5D59; cursor:pointer;">✕</button>
         </div>
         <div style="display:flex; gap:6px; margin-bottom:8px;">
-          <button onclick="addEmoji('🔥 Огонь!')" style="padding:4px 8px; border-radius:8px; border:1px solid #E5E2D9; background:#FFF; font-size:12px; cursor:pointer;">🔥 Огонь</button>
-          <button onclick="addEmoji('😱 Мурашки!')" style="padding:4px 8px; border-radius:8px; border:1px solid #E5E2D9; background:#FFF; font-size:12px; cursor:pointer;">😱 Шок</button>
-          <button onclick="addEmoji('❤️ Жду проду!')" style="padding:4px 8px; border-radius:8px; border:1px solid #E5E2D9; background:#FFF; font-size:12px; cursor:pointer;">❤️ Проду</button>
+          <button onclick="addEmoji('Сильный сюжет!')" style="padding:5px 9px; border-radius:8px; border:1px solid #E5E2D9; background:#FFF; font-size:11.5px; font-weight:600; color:#141413; cursor:pointer;">Сильный сюжет</button>
+          <button onclick="addEmoji('Неожиданный поворот')" style="padding:5px 9px; border-radius:8px; border:1px solid #E5E2D9; background:#FFF; font-size:11.5px; font-weight:600; color:#141413; cursor:pointer;">Поворот</button>
+          <button onclick="addEmoji('Жду продолжения!')" style="padding:5px 9px; border-radius:8px; border:1px solid #E5E2D9; background:#FFF; font-size:11.5px; font-weight:600; color:#141413; cursor:pointer;">Жду проду</button>
         </div>
+
         <div id="comm-list" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:8px; font-size:12.5px;"></div>
         <div style="display:flex; gap:6px;">
           <input id="comm-input" placeholder="Написать отзыв или эмодзи..." style="flex:1; padding:8px 10px; border-radius:9px; border:1px solid #E5E2D9; font-size:13px;" />
@@ -153,11 +158,12 @@
 
 
     <nav class="bottom-nav">
-      <button class="nav-item active" id="nav-feed" onclick="switchTab('feed')"><span class="nav-ico">▶</span>Лента</button>
-      <button class="nav-item" id="nav-create" onclick="switchTab('create')"><span class="nav-ico">＋</span>Создать</button>
-      <button class="nav-item" id="nav-top" onclick="switchTab('top')"><span class="nav-ico">★</span>Топ</button>
-      <button class="nav-item" id="nav-profile" onclick="switchTab('profile')"><span class="nav-ico">⚡</span>Кошелёк</button>
+      <button class="nav-item active" id="nav-feed" onclick="switchTab('feed')"><svg class="ico-svg" style="width:18px;height:18px;" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Лента</button>
+      <button class="nav-item" id="nav-create" onclick="switchTab('create')"><svg class="ico-svg" style="width:18px;height:18px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Создать</button>
+      <button class="nav-item" id="nav-top" onclick="switchTab('top')"><svg class="ico-svg" style="width:18px;height:18px;" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Топ</button>
+      <button class="nav-item" id="nav-profile" onclick="switchTab('profile')"><svg class="ico-svg" style="width:18px;height:18px;" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Кошелёк</button>
     </nav>
+
   </div>
   <script src="stories.js?v=3"></script>
   <script>
@@ -181,9 +187,10 @@
     function updateSparks(delta) {
       sparks += delta;
       localStorage.setItem('mxs_sparks', sparks);
-      document.getElementById('wallet-display').textContent = '⚡ ' + sparks.toLocaleString('ru-RU') + ' Искр';
+      document.getElementById('wallet-display').textContent = sparks.toLocaleString('ru-RU') + ' Искр';
       document.getElementById('prof-sparks').textContent = sparks.toLocaleString('ru-RU') + ' Искр';
     }
+
     document.getElementById('my-ref-code').textContent = uid;
     if (document.getElementById('my-id-top')) document.getElementById('my-id-top').textContent = uid;
     updateSparks(0);
@@ -201,7 +208,7 @@
       if (cur.img) { imgEl.src = cur.img; imgEl.style.display = 'block'; } else { imgEl.style.display = 'none'; }
       document.getElementById('st-dots').innerHTML = steps.map((_, i) => `<div class="step-dot ${i <= stepIdx ? 'on' : ''}"></div>`).join('');
       document.getElementById('st-meta').textContent = `${s.genre} • «${s.title}» (${stepIdx + 1}/${steps.length})`;
-      document.getElementById('st-speaker').textContent = '🔊 ' + cur.speaker;
+      document.getElementById('st-speaker').textContent = cur.speaker;
       document.getElementById('st-text').textContent = cur.text;
       const box = document.getElementById('st-choices');
       box.innerHTML = '';
@@ -336,9 +343,38 @@
     }
 
 
-    let touchStartY = 0;
-    document.addEventListener('touchstart', e => { if (document.getElementById('scr-feed').classList.contains('active') && e.touches.length) touchStartY = e.touches.item(0).clientY; }, { passive: true });
-    document.addEventListener('touchend', e => { if (document.getElementById('scr-feed').classList.contains('active') && e.changedTouches.length) { const dy = touchStartY - e.changedTouches.item(0).clientY; if (Math.abs(dy) > 35) nextStory(dy > 0 ? 1 : -1); } }, { passive: true });
+    let touchStartY = 0, isDraggingFeed = false;
+    const feedEl = document.getElementById('scr-feed'), stageEl = document.getElementById('story-stage'), bgImgEl = document.getElementById('st-bg-img');
+    feedEl.addEventListener('touchstart', e => {
+      if (!feedEl.classList.contains('active') || !e.touches.length) return;
+      touchStartY = e.touches[0].clientY; isDraggingFeed = true;
+      stageEl.style.transition = 'none';
+    }, { passive: true });
+    feedEl.addEventListener('touchmove', e => {
+      if (!isDraggingFeed || !e.touches.length) return;
+      const dy = e.touches[0].clientY - touchStartY;
+      const damp = Math.max(-110, Math.min(110, dy * 0.45));
+      stageEl.style.transform = `translateY(${damp}px) scale(${1 - Math.abs(damp) * 0.0006})`;
+      stageEl.style.opacity = String(Math.max(0.45, 1 - Math.abs(damp) / 180));
+    }, { passive: true });
+    feedEl.addEventListener('touchend', e => {
+      if (!isDraggingFeed) return;
+      isDraggingFeed = false;
+      stageEl.style.transition = 'transform 0.25s cubic-bezier(0.22,1,0.36,1), opacity 0.25s ease';
+      const dy = e.changedTouches.length ? (touchStartY - e.changedTouches[0].clientY) : 0;
+      if (Math.abs(dy) > 45) {
+        stageEl.style.transform = `translateY(${dy > 0 ? -40 : 40}px)`;
+        stageEl.style.opacity = '0';
+        setTimeout(() => {
+          nextStory(dy > 0 ? 1 : -1);
+          stageEl.style.transform = 'translateY(0) scale(1)';
+          stageEl.style.opacity = '1';
+        }, 160);
+      } else {
+        stageEl.style.transform = 'translateY(0) scale(1)';
+        stageEl.style.opacity = '1';
+      }
+    }, { passive: true });
     document.getElementById('st-speaker').onclick = () => { if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(document.getElementById('st-text').textContent); u.lang = 'ru-RU'; window.speechSynthesis.speak(u); } };
     const commStore = {};
     function toggleComments() {
@@ -347,11 +383,13 @@
       renderComments();
     }
     function renderComments() {
-      const list = commStore[idx] || ['<b>@Alisa_Novels:</b> 🔥 Атмосфера прямо как в лучших новеллах!', '<b>@Gamer_02:</b> ❤️ Сделайте продолжение этой ветки!'];
+      const list = commStore[idx] || ['<b>@Alisa_Novels:</b> Сильная атмосфера, как в лучших визуальных новеллах!', '<b>@Gamer_02:</b> Жду продолжения этой ветки сюжета!'];
       commStore[idx] = list;
-      document.getElementById('btn-comm').textContent = '💬 ' + list.length;
+      const btnSp = document.querySelector('#btn-comm span');
+      if (btnSp) btnSp.textContent = list.length;
       document.getElementById('comm-list').innerHTML = list.map(c => `<div style="background:#FFF; border:1px solid #E5E2D9; padding:7px 9px; border-radius:9px;">${c}</div>`).join('');
     }
+
     function addEmoji(txt) {
       renderComments();
       commStore[idx].unshift(`<b>${uid}:</b> ${txt}`);
