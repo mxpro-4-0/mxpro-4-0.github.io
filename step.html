@@ -33,13 +33,21 @@
 <body>
   <div class="app-shell">
     <div class="top-hud">
-      <div class="brand-pill">MX-Step <span class="vip-badge">VIP 1000</span></div>
+      <div class="brand-pill">MX-Step <span class="vip-badge">Новеллы</span></div>
       <div style="display:flex; align-items:center; gap:5px;">
-        <button onclick="location.href=location.pathname+'?v='+Date.now()" title="Обновить версию" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.25); color:#FFF; padding:5px 8px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer;">↻</button>
-        <button id="btn-install" onclick="installStepApp()" style="background:#D97757; border:none; color:#FFF; padding:5px 9px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer;">📲 Скачать</button>
-        <div class="wallet-pill" id="wallet-display" onclick="switchTab('profile')">⚡ 250 000 Искр</div>
+        <button onclick="toggleEcoMenu()" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.22); color:#FAF9F5; padding:5px 9px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer;">Сервисы ▾</button>
+        <button id="btn-install" onclick="installStepApp()" style="background:#D97757; border:none; color:#FFF; padding:5px 9px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer;">Установить</button>
+        <div class="wallet-pill" id="wallet-display" onclick="switchTab('profile')">250 000 Искр</div>
       </div>
     </div>
+    <div id="eco-menu" style="display:none; position:absolute; top:48px; right:12px; z-index:40; width:230px; background:#FAF9F5; color:#141413; border:1px solid #E5E2D9; border-radius:14px; padding:8px; box-shadow:0 12px 32px rgba(0,0,0,0.5);">
+      <div style="font-size:10px; font-weight:800; color:#8E8C86; text-transform:uppercase; padding:4px 8px;">Экосистема MXPro</div>
+      <a href="world.html" style="display:block; padding:8px; border-radius:8px; text-decoration:none; color:#141413; font-size:12.5px; font-weight:700;">MX-Оазис • Открытый 3D-мир</a>
+      <a href="index.html" style="display:block; padding:8px; border-radius:8px; text-decoration:none; color:#141413; font-size:12.5px; font-weight:700;">MXPro Text • Аудит текста</a>
+      <a href="index.html" style="display:block; padding:8px; border-radius:8px; text-decoration:none; color:#141413; font-size:12.5px; font-weight:700;">MX-Engine • GameDev-студия</a>
+      <a href="world.html" style="display:block; padding:8px; border-radius:8px; text-decoration:none; color:#141413; font-size:12.5px; font-weight:700;">MX-Studio AI • Генератор сцен</a>
+    </div>
+
 
 
     <div id="scr-feed" class="screen active" style="justify-content:flex-end; padding:44px 8px 6px; background:#111827; touch-action:none;">
@@ -79,13 +87,9 @@
 
     <div id="scr-create" class="screen" style="background:#FAF9F5; color:#141413; padding:56px 14px 16px;">
       <div style="font-size:20px; font-weight:800; margin-bottom:4px;">Создать микро-новеллу</div>
-      <div style="font-size:12px; color:#5E5D59; margin-bottom:10px;">Фото с камеры автоматом переводится в Аниме или Мангу (152-ФЗ)</div>
-      <div id="censor-alert" class="danger-banner">Данный контент запрещено размещать</div>
-      <div style="display:flex; gap:6px; margin-bottom:8px;">
-        <input id="ai-idea" placeholder="Идея для ИИ (напр.: детектив в ночном поезде)" style="flex:1; padding:9px 10px; border-radius:10px; border:1px solid #D97757; background:#FFF; font-size:13px;" />
-        <button id="btn-ai-gen" onclick="generateAiScene()" style="padding:9px 11px; border-radius:10px; border:none; background:#141413; color:#FAF9F5; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">✨ ИИ-сцена</button>
-      </div>
-      <input id="in-title" placeholder="Название истории (например: Попаданец в 8Б)" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px;" />
+      <div style="font-size:12px; color:#5E5D59; margin-bottom:8px;">Лучшие новеллы сообщества • Аудит текста ИРЯ РАН</div>
+      <input id="market-search" oninput="renderMarket(curMktFlt)" placeholder="Поиск по названию или @автору..." style="width:100%; padding:8px 11px; border-radius:10px; border:1px solid #E5E2D9; background:#FFF; font-size:13px; margin-bottom:8px;" />
+
 
       <select id="in-style" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px; background:#FFF;">
         <option value="anime">Стиль: Аниме-реальность (Бесконечное лето)</option>
@@ -143,9 +147,9 @@
       </div>
       <div style="font-size:13px; font-weight:800; margin-bottom:6px;">Мои опубликованные миры</div>
       <div id="my-works-list" style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;"></div>
-      <button disabled style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; background:#EFECE6; color:#8E8C86; font-size:12px; font-weight:700; margin-bottom:8px;">Вывод по СБП по номеру телефона (Открытие в феврале 2027)</button>
-      <a href="index.html" target="_self" style="display:block; text-align:center; padding:10px; border-radius:10px; border:1px solid #141413; color:#141413; text-decoration:none; font-size:13px; font-weight:700;">← Перейти в студию MXPro 4.0</a>
+      <button disabled style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; background:#EFECE6; color:#8E8C86; font-size:12px; font-weight:700;">Вывод Оранжевых Искр по СБП (Открытие в феврале 2027)</button>
     </div>
+
 
 
     <nav class="bottom-nav">
@@ -157,8 +161,12 @@
   </div>
   <script src="stories.js?v=3"></script>
   <script>
-
+    function toggleEcoMenu() {
+      const m = document.getElementById('eco-menu');
+      m.style.display = m.style.display === 'block' ? 'none' : 'block';
+    }
     const uid = localStorage.getItem('mxs_uid') || ('MX-' + Math.floor(1000 + Math.random() * 9000));
+
     localStorage.setItem('mxs_uid', uid);
     let sparks = parseInt(localStorage.getItem('mxs_sparks') || '250000', 10);
     const params = new URLSearchParams(location.search);
