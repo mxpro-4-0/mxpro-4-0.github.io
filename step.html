@@ -48,7 +48,9 @@
     #st-bg-img.cam-shake { animation:camShake 0.55s ease-out forwards, camZoom 6s 0.55s ease-out forwards; }
 
     .ico-svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-2px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; }
   </style>
+
 
 </head>
 <body>
@@ -61,7 +63,7 @@
       <div style="display:flex; align-items:center; gap:5px;">
         <button onclick="toggleEcoMenu()" class="vip-badge" style="cursor:pointer;">Сервисы</button>
         <button id="btn-install" onclick="installStepApp()" style="background:#D97757; border:none; color:#FFF; padding:5px 9px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer;">Установить</button>
-        <div class="wallet-pill" id="wallet-display" onclick="switchTab('profile')">250 000 Искр</div>
+        <div class="wallet-pill" id="wallet-display" onclick="switchTab('profile')">1500 Искр</div>
       </div>
     </div>
 
@@ -171,7 +173,7 @@
     <div id="scr-profile" class="screen" style="background:#FAF9F5; color:#141413; padding:56px 14px 16px;">
       <div style="background:#141413; color:#FAF9F5; border-radius:14px; padding:14px; margin-bottom:10px;">
         <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#FFB89E;"><span>VIP 1000 • Основатель</span><span>ID: <b id="my-ref-code"></b></span></div>
-        <div style="font-size:24px; font-weight:800; color:#FFD580; margin:4px 0;" id="prof-sparks">250 000 Искр</div>
+        <div style="font-size:24px; font-weight:800; color:#FFD580; margin:4px 0;" id="prof-sparks">1500 Искр</div>
         <div style="display:flex; gap:6px; margin-top:8px;">
           <input id="in-nick" placeholder="Ваш ник автора (напр. @Edgar)" style="flex:1; padding:7px 10px; border-radius:8px; border:1px solid #3A3936; background:#262523; color:#FAF9F5; font-size:12.5px;" />
           <button onclick="saveAuthorNick()" style="padding:7px 11px; border-radius:8px; border:none; background:#D97757; color:#FFF; font-size:12px; font-weight:700; cursor:pointer;">Сохранить</button>
@@ -201,7 +203,7 @@
     const uid = localStorage.getItem('mxs_uid') || ('MX-' + Math.floor(1000 + Math.random() * 9000));
 
     localStorage.setItem('mxs_uid', uid);
-    let sparks = parseInt(localStorage.getItem('mxs_sparks') || '250000', 10);
+    let sparks = parseInt(localStorage.getItem('mxs_sparks') || '1500', 10);
     const params = new URLSearchParams(location.search);
     if (params.get('admin') === 'MX_EDGAR_2026') localStorage.setItem('mxs_god', '1');
     const isGod = localStorage.getItem('mxs_god') === '1';
@@ -223,8 +225,9 @@
     updateSparks(0);
 
 
-    try { localStorage.removeItem('mxs_stories_v3'); } catch (e) {}
-    let stories = window.MX_STORIES || [], idx = 0, stepIdx = 0, stepHistory = [], photoData = '', rawBmp = null, bag = [];
+    const userStories = JSON.parse(localStorage.getItem('mxs_user_stories') || '[]');
+    let stories = [...userStories, ...(window.MX_STORIES || [])], idx = 0, stepIdx = 0, stepHistory = [], photoData = '', rawBmp = null, bag = [];
+
     function prevStep() {
       if (!stepHistory.length) return;
       stepIdx = stepHistory.pop();
@@ -349,7 +352,14 @@
       if (!rawBmp) return;
       const cv = document.getElementById('fx-canvas'), cx = cv.getContext('2d');
       const st = document.getElementById('in-style').value;
-      const w = 360, h = 480, targetRatio = w / h;
+      const newStory = { title, authorId: uid, authorName: authorNick, genre: (st === 'manga' ? 'Манга • ' : 'Аниме • ') + authorNick, steps: draftSteps };
+      stories.unshift(newStory);
+      try {
+        const saved = JSON.parse(localStorage.getItem('mxs_user_stories') || '[]');
+        saved.unshift(newStory);
+        localStorage.setItem('mxs_user_stories', JSON.stringify(saved.slice(0, 15)));
+      } catch (e) {}
+
       const iw = rawBmp.width, ih = rawBmp.height, imgRatio = iw / ih;
       let sx = 0, sy = 0, sw = iw, sh = ih;
       if (imgRatio > targetRatio) { sw = ih * targetRatio; sx = (iw - sw) / 2; }
@@ -583,9 +593,19 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     renderStory();
   </script>
-
-
- 
- 
+  <article class="sr-only">
+    <h1>MX-Step — вертикальная свайп-лента визуальных новелл и No-Code конструктор историй в браузере</h1>
+    <p>Играйте в интерактивные аниме и манга новеллы онлайн на смартфоне за 0,2 секунды без скачивания и регистрации. Создавайте свои ветвящиеся квесты с камерой и проверкой текста по нормам ИРЯ РАН.</p>
+    <h2>Каталог интерактивных новелл MX-Step</h2>
+    <ul>
+      <li><strong>Тень над Нео-Уфой</strong> (Киберпанк-детектив, 3 финала) — ночное расследование взлома энергосети мегаполиса 2099 года, сбор квантовых улик и выбор концовки.</li>
+      <li><strong>Ночной экспресс № 04</strong> (Аниме-анимация, мистика) — таинственный полночный рейс над облаками и загадка медного ключа.</li>
+      <li><strong>Попаданец в 8 «Б»</strong> (Аниме, школа, путешествие во времени) — история школьника между современной алгеброй и крепостью XII века.</li>
+      <li><strong>Шёпот за окном в 03:15</strong> (Ч/Б Манга-хоррор) — зимний триллер у опушки ночного леса с двумя разными развязками.</li>
+      <li><strong>Автобус № 410 в лето</strong> (Аниме, романтика) — путешествие из зимней электрички на закатную аллею летнего лагеря.</li>
+      <li><strong>Тайна закрытого кабинета</strong> (Детектив-квест) — поиск шифра 1985 года и секретной радиостанции под куполом старой школы.</li>
+    </ul>
+  </article>
 </body>
+
 </html>
