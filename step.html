@@ -38,9 +38,11 @@
     .step-dot { height:3px; flex:1; border-radius:2px; background:rgba(255,255,255,0.25); }
     .step-dot.on { background:#D97757; }
     .danger-banner { display:none; background:#FDECEA; border:2px solid #C62828; color:#C62828; padding:9px; border-radius:10px; font-size:13px; font-weight:700; margin-bottom:8px; text-align:center; }
+    @keyframes kenBurnsStep { 0% { transform:scale(1) translate(0,0); } 100% { transform:scale(1.1) translate(-2.5%,-2%); } }
+    @keyframes sceneEnterZoom { 0% { transform:scale(1.14); opacity:0.55; } 100% { transform:scale(1.03); opacity:1; } }
     #story-stage { transition:transform 0.22s cubic-bezier(0.22,1,0.36,1), opacity 0.22s ease; will-change:transform, opacity; }
-    @keyframes kenBurnsStep { 0% { transform:scale(1) translate(0,0); } 100% { transform:scale(1.09) translate(-2%,-2%); } }
-    #st-bg-img { transition:opacity 0.25s ease; animation:kenBurnsStep 7s ease-in-out infinite alternate; }
+    #st-bg-img { animation:kenBurnsStep 6.5s ease-in-out infinite alternate; will-change:transform, opacity; }
+    #st-bg-img.scene-step-anim { animation:sceneEnterZoom 0.65s ease-out forwards, kenBurnsStep 6.5s 0.65s ease-in-out infinite alternate; }
     .ico-svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-2px; }
   </style>
 
@@ -115,12 +117,15 @@
       </div>
       <input id="in-title" placeholder="Название истории (например: Попаданец в 8Б)" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px;" />
       <select id="in-style" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px; background:#FFF;">
-
-
         <option value="anime">Стиль: Аниме-реальность (Бесконечное лето)</option>
         <option value="manga">Стиль: Ч/Б Манга-хоррор (Зайчик)</option>
       </select>
+      <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:#141413; margin-bottom:8px; cursor:pointer;">
+        <input type="checkbox" id="in-motion" checked style="accent-color:#D97757; width:16px; height:16px;" />
+        Преобразовать фото в живую анимированную сцену
+      </label>
       <input type="file" id="in-photo" accept="image/*" style="margin-bottom:8px; font-size:12px;" />
+
       <canvas id="fx-canvas" width="360" height="480" style="display:none; width:100%; border-radius:12px; margin-bottom:8px;"></canvas>
       <img id="fx-anim" alt="" style="display:none; width:100%; border-radius:12px; margin-bottom:8px;" />
 
@@ -216,7 +221,14 @@
       const steps = s.steps;
       const cur = steps.item ? steps.item(stepIdx) : steps[stepIdx];
       const imgEl = document.getElementById('st-bg-img');
-      if (cur.img) { imgEl.src = cur.img; imgEl.style.display = 'block'; } else { imgEl.style.display = 'none'; }
+      if (cur.img) {
+        imgEl.src = cur.img;
+        imgEl.style.display = 'block';
+        imgEl.classList.remove('scene-step-anim');
+        void imgEl.offsetWidth;
+        if (cur.anim !== false) imgEl.classList.add('scene-step-anim');
+      } else { imgEl.style.display = 'none'; }
+
       document.getElementById('st-dots').innerHTML = steps.map((_, i) => `<div class="step-dot ${i <= stepIdx ? 'on' : ''}"></div>`).join('');
       document.getElementById('st-meta').textContent = `${s.genre} • «${s.title}» (${stepIdx + 1}/${steps.length})`;
       document.getElementById('st-speaker').textContent = cur.speaker;
@@ -352,7 +364,9 @@
       if (!text) return;
       const btnText = document.getElementById('in-c1').value.trim() || 'Далее';
       const stepNum = draftSteps.length;
-      draftSteps.push({ img: photoData, speaker: uid, text, choices: [{ t: btnText, next: stepNum + 1 }] });
+      const isMotion = document.getElementById('in-motion') ? document.getElementById('in-motion').checked : true;
+      draftSteps.push({ img: photoData, anim: isMotion, speaker: uid, text, choices: [{ t: btnText, next: stepNum + 1 }] });
+
       document.getElementById('in-text').value = '';
       document.getElementById('in-c1').value = '';
       document.getElementById('fx-canvas').style.display = 'none';
