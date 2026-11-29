@@ -39,7 +39,8 @@
     .step-dot.on { background:#D97757; }
     .danger-banner { display:none; background:#FDECEA; border:2px solid #C62828; color:#C62828; padding:9px; border-radius:10px; font-size:13px; font-weight:700; margin-bottom:8px; text-align:center; }
     #story-stage { transition:transform 0.22s cubic-bezier(0.22,1,0.36,1), opacity 0.22s ease; will-change:transform, opacity; }
-    #st-bg-img { transition:transform 0.35s ease, opacity 0.25s ease; }
+    @keyframes kenBurnsStep { 0% { transform:scale(1) translate(0,0); } 100% { transform:scale(1.09) translate(-2%,-2%); } }
+    #st-bg-img { transition:opacity 0.25s ease; animation:kenBurnsStep 7s ease-in-out infinite alternate; }
     .ico-svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-2px; }
   </style>
 
