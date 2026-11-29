@@ -1,4 +1,4 @@
-window.MX_STORIES = [
+window.MX_STORIES = [ 
   {
     title: "Тень над Нео-Уфой",
     authorId: "MX-ADMIN",
