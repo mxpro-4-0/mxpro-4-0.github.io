@@ -460,7 +460,7 @@
       if (document.getElementById('in-text').value.trim()) {
         if (!addSceneStep()) return;
       }
-      if (draftSteps.length < 2) { showToast('Добавьте минимум 3 осмысленные сцены, чтобы получился сюжет!'); return; }
+      if (draftSteps.length < 3) { showToast('Добавьте минимум 3 осмысленные сцены, чтобы получился сюжет!'); return; }
 
       draftSteps[draftSteps.length - 1].choices = [];
       const st = document.getElementById('in-style').value;
