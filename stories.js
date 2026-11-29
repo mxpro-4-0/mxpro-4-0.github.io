@@ -1,4 +1,4 @@
-window.MX_STORIES = [
+window.MX_STORIES = [ 
   {
     title: "Ночной экспресс № 04",
     authorId: "MX-ADMIN",
