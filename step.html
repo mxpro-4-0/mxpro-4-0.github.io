@@ -66,6 +66,8 @@
         <div class="wallet-pill" id="wallet-display" onclick="switchTab('profile')">1500 Искр</div>
       </div>
     </div>
+    <div id="mx-toast" style="display:none; position:absolute; top:52px; left:12px; right:12px; z-index:50; background:#141413; border:1px solid #D97757; border-left:4px solid #D97757; color:#FAF9F5; padding:9px 12px; border-radius:10px; font-size:12px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,0.65); white-space:pre-line;"></div>
+
 
     <div id="eco-menu" style="display:none; position:absolute; top:48px; right:12px; z-index:40; width:230px; background:#FAF9F5; color:#141413; border:1px solid #E5E2D9; border-radius:14px; padding:8px; box-shadow:0 12px 32px rgba(0,0,0,0.5);">
       <div style="font-size:10px; font-weight:800; color:#8E8C86; text-transform:uppercase; padding:4px 8px;">Экосистема MXPro</div>
@@ -90,7 +92,9 @@
         </div>
 
         <div id="st-text" style="font-size:12.5px; line-height:1.35; color:rgba(255,255,255,0.92); text-shadow:0 1px 3px #000; margin-bottom:6px;"></div>
+        <div id="st-bag" style="display:none; font-size:10.5px; font-weight:700; color:#FFD580; background:rgba(217,119,87,0.2); border:1px solid rgba(217,119,87,0.45); border-radius:7px; padding:3px 8px; margin-bottom:6px;"></div>
         <div id="st-choices" style="display:flex; flex-direction:column; gap:4px;"></div>
+
       </div>
             <div style="display:flex; justify-content:space-between; margin-top:4px; gap:5px; position:relative; z-index:5;">
         <button onclick="nextStory(-1)" aria-label="Предыдущая" style="padding:7px 10px; border-radius:9px; border:1px solid rgba(255,255,255,0.22); background:rgba(20,20,19,0.75); color:#FAF9F5; cursor:pointer;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg></button>
@@ -196,7 +200,17 @@
   </div>
   <script src="stories.js?v=6"></script>
   <script>
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('mx-toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
     function toggleEcoMenu() {
+
       const m = document.getElementById('eco-menu');
       m.style.display = m.style.display === 'block' ? 'none' : 'block';
     }
@@ -263,7 +277,13 @@
       document.getElementById('st-meta').textContent = `${s.genre} • «${s.title}» (${stepIdx + 1}/${steps.length})`;
       document.getElementById('st-speaker').textContent = cur.speaker;
       document.getElementById('st-text').textContent = cur.text;
+      const bagEl = document.getElementById('st-bag');
+      if (bagEl) {
+        bagEl.style.display = bag.length ? 'block' : 'none';
+        bagEl.textContent = 'Собранные улики: ' + bag.join(' • ');
+      }
       const box = document.getElementById('st-choices');
+
       box.innerHTML = '';
       const isPaidArc = !s.free && steps.length >= 10 && stepIdx >= 6 && !unlockedStories[idx] && !isGod;
       if (isPaidArc) {
