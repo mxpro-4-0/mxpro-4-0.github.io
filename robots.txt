@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
+Sitemap: https://mxpro-4-0.github.io/sitemap.xml
 
-Sitemap: https://mxpro-4-0.github.io/
