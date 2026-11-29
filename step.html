@@ -291,7 +291,7 @@
         bPay.textContent = 'Открыть кульминацию и финал (500 Искр • 85% автору)';
         bPay.style.cssText = 'padding:11px 12px;border-radius:9px;border:none;background:#D97757;color:#FFF;font-weight:700;text-align:center;cursor:pointer;font-size:12.5px;';
         bPay.onclick = () => {
-          if (sparks < 500) { alert('Недостаточно Искр! Поделитесь ссылкой (+25 000 Искр)'); return; }
+          if (sparks < 500) { showToast('Недостаточно Искр! Поделитесь ссылкой (+2500 Искр)'); return; }
           updateSparks(-500);
           unlockedStories[idx] = 1;
           localStorage.setItem('mxs_unlocked', JSON.stringify(unlockedStories));
@@ -305,7 +305,7 @@
           b.textContent = (locked ? 'Требуется улика: ' : '') + ch.t;
           b.style.cssText = `padding:9px 12px;border-radius:9px;border:1px solid ${locked ? '#8E8C86' : '#D97757'};background:${locked ? 'rgba(255,255,255,0.08)' : 'rgba(217,119,87,0.32)'};color:${locked ? '#AAA' : '#FFF'};font-weight:600;text-align:left;cursor:pointer;font-size:13px;`;
           b.onclick = () => {
-            if (locked) { alert('Сначала найдите улику: ' + ch.need); return; }
+            if (locked) { showToast('Сначала найдите улику: ' + ch.need); return; }
             if (ch.item && !bag.includes(ch.item)) bag.push(ch.item);
             stepHistory.push(stepIdx);
             stepIdx = ch.next; renderStory();
@@ -318,12 +318,13 @@
         bTip.textContent = 'Наградить автора (500 Искр)';
         bTip.style.cssText = 'padding:9px 12px;border-radius:9px;border:none;background:#D97757;color:#FFF;font-weight:700;text-align:center;cursor:pointer;font-size:12.5px;';
         bTip.onclick = () => {
-          if (!isGod && sparks < 500) { alert('Недостаточно Искр для награды'); return; }
+          if (!isGod && sparks < 500) { showToast('Недостаточно Искр для награды'); return; }
           if (!isGod) updateSparks(-500);
           renderComments();
           commStore[idx].unshift(`<b>${uid}:</b> Отправил автору награду (425 Искр автору, 75 Искр платформе)`);
-          alert('Награда отправлена автору (85% зачислено автору, 15% комиссия платформы)!');
+          showToast('Награда отправлена автору (85% зачислено автору, 15% комиссия платформы)!');
         };
+
         const bNext = document.createElement('button');
         bNext.textContent = 'Пройти заново или свайпните к следующей';
         bNext.style.cssText = 'padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.12);color:#FAF9F5;font-weight:600;text-align:center;cursor:pointer;font-size:12px;';
@@ -365,8 +366,9 @@
     function shareStory() {
       const link = location.origin + location.pathname + '?ref=' + uid;
       if (navigator.clipboard) navigator.clipboard.writeText(link);
-      alert('Ссылка скопирована! Вы оба получите +25 000 Искр:\n' + link);
+      showToast('Ссылка скопирована! Вы оба получите +2500 Искр:\n' + link);
     }
+
 
     function applyToonFilter() {
       if (!rawBmp) return;
@@ -394,7 +396,7 @@
       if (!file) return;
       const isAnim = file.type === 'image/gif' || file.type === 'image/webp';
       if (isAnim) {
-        if (file.size > 650000) { alert('Анимация слишком тяжёлая (макс. 600 КБ)'); return; }
+        if (file.size > 650000) { showToast('Анимация слишком тяжёлая (макс. 600 КБ)'); return; }
         const r = new FileReader();
         r.onload = () => {
           photoData = r.result;
@@ -532,7 +534,8 @@
     const unlockedStories = JSON.parse(localStorage.getItem('mxs_unlocked') || '{}');
     function playFromMarket(i, price) {
       if (price > 0 && !unlockedStories[i] && !isGod) {
-        if (sparks < price) { alert('Недостаточно Искр! Поделитесь ссылкой (+25 000 Искр)'); return; }
+        if (sparks < price) { showToast('Недостаточно Искр! Поделитесь ссылкой (+2500 Искр)'); return; }
+
         updateSparks(-price);
         unlockedStories[i] = 1;
         localStorage.setItem('mxs_unlocked', JSON.stringify(unlockedStories));
@@ -588,11 +591,12 @@
 
     async function generateAiScene() {
       const idea = document.getElementById('ai-idea').value.trim();
-      if (!idea) { alert('Введите короткую идею для сцены'); return; }
+      if (!idea) { showToast('Введите короткую идею для сцены'); return; }
       const today = new Date().toISOString().slice(0, 10);
       const used = parseInt(localStorage.getItem('mxs_ai_' + today) || '0', 10);
-      if (!isGod && used >= 3) { alert('Суточный лимит Open Beta: 3 ИИ-сцены в день'); return; }
-      if (!isGod && sparks < 2500) { alert('Нужно 2 500 Искр (поделитесь ссылкой с другом)'); return; }
+      if (!isGod && used >= 3) { showToast('Суточный лимит Open Beta: 3 ИИ-сцены в день'); return; }
+      if (!isGod && sparks < 2500) { showToast('Нужно 2 500 Искр (поделитесь ссылкой с другом)'); return; }
+
       const btn = document.getElementById('btn-ai-gen');
       btn.textContent = '⏳...'; btn.disabled = true;
       try {
