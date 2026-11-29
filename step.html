@@ -148,7 +148,7 @@
 
       <textarea id="in-text" rows="3" placeholder="Реплика героя..." style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px;"></textarea>
       <input id="in-c1" placeholder="Кнопка выбора (например: Открыть дверь)" style="width:100%; padding:9px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:13px;" />
-      <div id="draft-count" style="font-size:12px; font-weight:700; color:#D97757; margin-bottom:8px;">Собрано сцен в новелле: 0 (добавьте минимум 2 сцены)</div>
+      <div id="draft-count" style="font-size:12px; font-weight:700; color:#D97757; margin-bottom:8px;">Собрано сцен в новелле: 0 (добавьте минимум 3 сцены)</div>
       <div style="display:flex; gap:6px;">
         <button onclick="addSceneStep()" style="flex:1; padding:11px; border-radius:11px; border:1px solid #141413; background:#FFF; color:#141413; font-weight:700; font-size:13px; cursor:pointer;">+ Добавить сцену</button>
         <button onclick="publishStory()" style="flex:1; padding:11px; border-radius:11px; border:none; background:#D97757; color:#FFF; font-weight:700; font-size:13px; cursor:pointer;">Опубликовать (+15к ⚡)</button>
@@ -413,28 +413,43 @@
       applyToonFilter();
     });
     let draftSteps = [];
+    function checkStoryClarity(txt) {
+      if (!txt || txt.length < 18) return 'Напишите реплику героя (минимум 18 символов), картинка без сюжета не добавляется.';
+      const words = txt.split(/\s+/).filter(w => /[а-яёa-z]{2,}/i.test(w));
+      if (words.length < 3) return 'Сформулируйте осмысленную фразу минимум из 3 слов.';
+      if (/(.)\1{3,}/i.test(txt) || /[бвгджзйклмнпрстфхцчшщ]{6,}/i.test(txt)) return 'Ядро качества ИРЯ РАН: обнаружен случайный набор букв.';
+      const letters = txt.replace(/[^а-яёa-z]/gi, '');
+      const vowels = letters.replace(/[^аеёиоуыэюяaeiouy]/gi, '');
+      if (letters.length > 0 && (vowels.length / letters.length) < 0.2) return 'Текст не похож на живую речь — проверьте ясность реплики.';
+      if (draftSteps.some(s => s.text.toLowerCase() === txt.toLowerCase())) return 'Такая сцена уже есть в этой новелле — придумайте продолжение сюжета.';
+      return '';
+    }
     function addSceneStep() {
       const text = document.getElementById('in-text').value.trim();
-      if (!text) return;
+      const err = checkStoryClarity(text);
+      if (err) { showToast(err); return false; }
       const btnText = document.getElementById('in-c1').value.trim() || 'Далее';
       const stepNum = draftSteps.length;
       const camVal = document.getElementById('in-motion') ? document.getElementById('in-motion').value : 'zoom';
       draftSteps.push({ img: photoData, cam: camVal, speaker: uid, text, choices: [{ t: btnText, next: stepNum + 1 }] });
-
-
       document.getElementById('in-text').value = '';
       document.getElementById('in-c1').value = '';
       document.getElementById('fx-canvas').style.display = 'none';
       document.getElementById('fx-anim').style.display = 'none';
-
       if (rawBmp && rawBmp.close) { rawBmp.close(); rawBmp = null; }
       photoData = '';
       document.getElementById('draft-count').textContent = 'Собрано сцен в новелле: ' + draftSteps.length + ' (можно добавить ещё или опубликовать)';
+      return true;
     }
+
     function publishStory() {
       const title = document.getElementById('in-title').value.trim();
-      if (document.getElementById('in-text').value.trim()) addSceneStep();
-      if (!title || !draftSteps.length) return;
+      if (title.length < 4 || /(.)\1{3,}/i.test(title)) { showToast('Введите понятное название новеллы (минимум 4 символа).'); return; }
+      if (document.getElementById('in-text').value.trim()) {
+        if (!addSceneStep()) return;
+      }
+      if (draftSteps.length < 2) { showToast('Добавьте минимум 3 осмысленные сцены, чтобы получился сюжет!'); return; }
+
       draftSteps[draftSteps.length - 1].choices = [];
       const st = document.getElementById('in-style').value;
       const newStory = { title, authorId: uid, authorName: authorNick, genre: (st === 'manga' ? 'Манга • ' : 'Аниме • ') + authorNick, steps: draftSteps };
