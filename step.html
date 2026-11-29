@@ -229,8 +229,10 @@
       const cur = steps.item ? steps.item(stepIdx) : steps[stepIdx];
       const imgEl = document.getElementById('st-bg-img');
       if (cur.img) {
+        imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = 'story4_1.jpg'; };
         imgEl.src = cur.img;
         imgEl.style.display = 'block';
+
         imgEl.classList.remove('cam-zoom', 'cam-pan', 'cam-shake');
         void imgEl.offsetWidth;
         let camMode = cur.cam;
