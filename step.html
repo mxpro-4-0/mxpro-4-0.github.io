@@ -188,7 +188,7 @@
     </nav>
 
   </div>
-  <script src="stories.js?v=5"></script>
+  <script src="stories.js?v=6"></script>
   <script>
     function toggleEcoMenu() {
       const m = document.getElementById('eco-menu');
@@ -252,7 +252,7 @@
       document.getElementById('st-text').textContent = cur.text;
       const box = document.getElementById('st-choices');
       box.innerHTML = '';
-      const isPaidArc = steps.length >= 10 && stepIdx >= 6 && !unlockedStories[idx] && !isGod;
+      const isPaidArc = !s.free && steps.length >= 10 && stepIdx >= 6 && !unlockedStories[idx] && !isGod;
       if (isPaidArc) {
         const bPay = document.createElement('button');
         bPay.textContent = 'Открыть кульминацию и финал (500 Искр • 85% автору)';
