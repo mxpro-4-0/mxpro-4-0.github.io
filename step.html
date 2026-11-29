@@ -352,15 +352,9 @@
       if (!rawBmp) return;
       const cv = document.getElementById('fx-canvas'), cx = cv.getContext('2d');
       const st = document.getElementById('in-style').value;
-      const newStory = { title, authorId: uid, authorName: authorNick, genre: (st === 'manga' ? 'Манга • ' : 'Аниме • ') + authorNick, steps: draftSteps };
-      stories.unshift(newStory);
-      try {
-        const saved = JSON.parse(localStorage.getItem('mxs_user_stories') || '[]');
-        saved.unshift(newStory);
-        localStorage.setItem('mxs_user_stories', JSON.stringify(saved.slice(0, 15)));
-      } catch (e) {}
-
+      const w = 360, h = 480, targetRatio = w / h;
       const iw = rawBmp.width, ih = rawBmp.height, imgRatio = iw / ih;
+
       let sx = 0, sy = 0, sw = iw, sh = ih;
       if (imgRatio > targetRatio) { sw = ih * targetRatio; sx = (iw - sw) / 2; }
       else { sh = iw / targetRatio; sy = (ih - sh) / 2; }
@@ -421,8 +415,15 @@
       if (!title || !draftSteps.length) return;
       draftSteps[draftSteps.length - 1].choices = [];
       const st = document.getElementById('in-style').value;
-      stories.unshift({ title, authorId: uid, authorName: authorNick, genre: (st === 'manga' ? 'Манга • ' : 'Аниме • ') + authorNick, steps: draftSteps });
+      const newStory = { title, authorId: uid, authorName: authorNick, genre: (st === 'manga' ? 'Манга • ' : 'Аниме • ') + authorNick, steps: draftSteps };
+      stories.unshift(newStory);
+      try {
+        const saved = JSON.parse(localStorage.getItem('mxs_user_stories') || '[]');
+        saved.unshift(newStory);
+        localStorage.setItem('mxs_user_stories', JSON.stringify(saved.slice(0, 15)));
+      } catch (e) {}
       draftSteps = [];
+
       document.getElementById('in-title').value = '';
       document.getElementById('draft-count').textContent = 'Собрано сцен в новелле: 0';
       updateSparks(15000);
