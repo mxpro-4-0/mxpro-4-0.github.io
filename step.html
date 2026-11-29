@@ -38,11 +38,15 @@
     .step-dot { height:3px; flex:1; border-radius:2px; background:rgba(255,255,255,0.25); }
     .step-dot.on { background:#D97757; }
     .danger-banner { display:none; background:#FDECEA; border:2px solid #C62828; color:#C62828; padding:9px; border-radius:10px; font-size:13px; font-weight:700; margin-bottom:8px; text-align:center; }
-    @keyframes kenBurnsStep { 0% { transform:scale(1) translate(0,0); } 100% { transform:scale(1.1) translate(-2.5%,-2%); } }
-    @keyframes sceneEnterZoom { 0% { transform:scale(1.14); opacity:0.55; } 100% { transform:scale(1.03); opacity:1; } }
+    @keyframes camZoom { 0% { transform:scale(1.01) translate(0,0); } 100% { transform:scale(1.12) translate(-2%,-2%); } }
+    @keyframes camPan { 0% { transform:scale(1.08) translate(0%, -1%); } 100% { transform:scale(1.08) translate(-5%, -1%); } }
+    @keyframes camShake { 0% { transform:scale(1.12) translate(0,0); } 20% { transform:scale(1.14) translate(-2.5%, 1.5%); } 40% { transform:scale(1.14) translate(2.5%, -1.5%); } 60% { transform:scale(1.13) translate(-1.5%, -1%); } 80% { transform:scale(1.12) translate(1.5%, 1%); } 100% { transform:scale(1.06) translate(0,0); } }
     #story-stage { transition:transform 0.22s cubic-bezier(0.22,1,0.36,1), opacity 0.22s ease; will-change:transform, opacity; }
-    #st-bg-img { animation:kenBurnsStep 6.5s ease-in-out infinite alternate; will-change:transform, opacity; }
-    #st-bg-img.scene-step-anim { animation:sceneEnterZoom 0.65s ease-out forwards, kenBurnsStep 6.5s 0.65s ease-in-out infinite alternate; }
+    #st-bg-img { will-change:transform, opacity; }
+    #st-bg-img.cam-zoom { animation:camZoom 6s ease-out forwards; }
+    #st-bg-img.cam-pan { animation:camPan 7.5s ease-in-out infinite alternate; }
+    #st-bg-img.cam-shake { animation:camShake 0.55s ease-out forwards, camZoom 6s 0.55s ease-out forwards; }
+
     .ico-svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-2px; }
   </style>
 
@@ -120,10 +124,13 @@
         <option value="anime">Стиль: Аниме-реальность (Бесконечное лето)</option>
         <option value="manga">Стиль: Ч/Б Манга-хоррор (Зайчик)</option>
       </select>
-      <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:#141413; margin-bottom:8px; cursor:pointer;">
-        <input type="checkbox" id="in-motion" checked style="accent-color:#D97757; width:16px; height:16px;" />
-        Преобразовать фото в живую анимированную сцену
-      </label>
+      <select id="in-motion" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:13.5px; background:#FFF; color:#141413; font-weight:600;">
+        <option value="zoom">Камера: Наезд вперёд (Шаг / Дверь)</option>
+        <option value="pan">Камера: Плавная панорама локации</option>
+        <option value="shake">Камера: Вздрагивание (Скример / Удар)</option>
+        <option value="none">Камера: Статичный кадр</option>
+      </select>
+
       <input type="file" id="in-photo" accept="image/*" style="margin-bottom:8px; font-size:12px;" />
 
       <canvas id="fx-canvas" width="360" height="480" style="display:none; width:100%; border-radius:12px; margin-bottom:8px;"></canvas>
@@ -224,10 +231,18 @@
       if (cur.img) {
         imgEl.src = cur.img;
         imgEl.style.display = 'block';
-        imgEl.classList.remove('scene-step-anim');
+        imgEl.classList.remove('cam-zoom', 'cam-pan', 'cam-shake');
         void imgEl.offsetWidth;
-        if (cur.anim !== false) imgEl.classList.add('scene-step-anim');
+        let camMode = cur.cam;
+        if (!camMode && cur.anim !== false) {
+          const low = (cur.text || '').toLowerCase();
+          if (/крик|удар|резк|тень|вздрог|грохот|стук|страх|темнот/.test(low)) camMode = 'shake';
+          else if (/двер|шаг|откры|подош|заглян|вош|коридор|улик/.test(low)) camMode = 'zoom';
+          else camMode = 'pan';
+        }
+        if (camMode && camMode !== 'none') imgEl.classList.add('cam-' + camMode);
       } else { imgEl.style.display = 'none'; }
+
 
       document.getElementById('st-dots').innerHTML = steps.map((_, i) => `<div class="step-dot ${i <= stepIdx ? 'on' : ''}"></div>`).join('');
       document.getElementById('st-meta').textContent = `${s.genre} • «${s.title}» (${stepIdx + 1}/${steps.length})`;
@@ -364,8 +379,9 @@
       if (!text) return;
       const btnText = document.getElementById('in-c1').value.trim() || 'Далее';
       const stepNum = draftSteps.length;
-      const isMotion = document.getElementById('in-motion') ? document.getElementById('in-motion').checked : true;
-      draftSteps.push({ img: photoData, anim: isMotion, speaker: uid, text, choices: [{ t: btnText, next: stepNum + 1 }] });
+      const camVal = document.getElementById('in-motion') ? document.getElementById('in-motion').value : 'zoom';
+      draftSteps.push({ img: photoData, cam: camVal, speaker: uid, text, choices: [{ t: btnText, next: stepNum + 1 }] });
+
 
       document.getElementById('in-text').value = '';
       document.getElementById('in-c1').value = '';
