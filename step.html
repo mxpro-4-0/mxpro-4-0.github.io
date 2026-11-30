@@ -255,8 +255,24 @@
     updateSparks(0);
 
 
+    const SB_URL = 'https://supabase.co';
+    const SB_KEY = 'sb_publishable_484CL-Mg4p03f57FcZNMDA_aKYHQ7in';
     const userStories = JSON.parse(localStorage.getItem('mxs_user_stories') || '[]');
     let stories = [...userStories, ...(window.MX_STORIES || [])], idx = 0, stepIdx = 0, stepHistory = [], photoData = '', rawBmp = null, bag = [];
+    fetch(SB_URL + '?select=*&order=id.desc&limit=30', { headers: { apikey: SB_KEY } })
+      .then(r => r.ok ? r.json() : [])
+      .then(rows => {
+        if (!Array.isArray(rows) || !rows.length) return;
+        const localTitles = new Set(stories.map(s => s.title));
+        const cloud = rows.filter(r => !localTitles.has(r.title)).map(r => ({
+          title: r.title, authorId: r.author_id, authorName: r.author_name, genre: r.genre, steps: r.steps
+        }));
+        if (cloud.length) {
+          stories.splice(userStories.length, 0, ...cloud);
+          if (typeof renderMarket === 'function') renderMarket(curMktFlt);
+        }
+      }).catch(() => {});
+
 
     function prevStep() {
       if (!stepHistory.length) return;
@@ -477,7 +493,13 @@
         saved.unshift(newStory);
         localStorage.setItem('mxs_user_stories', JSON.stringify(saved.slice(0, 15)));
       } catch (e) {}
+      fetch(SB_URL, {
+        method: 'POST',
+        headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ title: newStory.title, author_id: newStory.authorId, author_name: newStory.authorName, genre: newStory.genre, steps: newStory.steps })
+      }).then(r => { if (r.ok) showToast('Новелла опубликована в общую облачную ленту!'); }).catch(() => {});
       draftSteps = [];
+
 
       document.getElementById('in-title').value = '';
       document.getElementById('draft-count').textContent = 'Собрано сцен в новелле: 0';
