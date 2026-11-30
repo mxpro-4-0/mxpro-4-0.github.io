@@ -264,19 +264,20 @@
       try { localStorage.setItem('mxs_progress', JSON.stringify({ idx, stepIdx, stepHistory, bag })); } catch (e) {}
     }
 
-    fetch(SB_URL + '?select=*&order=id.desc&limit=30', { headers: { apikey: SB_KEY } })
+    fetch(SB_URL + '?select=*&order=plays.desc,id.desc&limit=30', { headers: { apikey: SB_KEY } })
       .then(r => r.ok ? r.json() : [])
       .then(rows => {
         if (!Array.isArray(rows) || !rows.length) return;
         const localTitles = new Set(stories.map(s => s.title));
         const cloud = rows.filter(r => !localTitles.has(r.title)).map(r => ({
-          title: r.title, authorId: r.author_id, authorName: r.author_name, genre: r.genre, steps: r.steps
+          id: r.id, plays: r.plays || 1, title: r.title, authorId: r.author_id, authorName: r.author_name, genre: r.genre, steps: r.steps
         }));
         if (cloud.length) {
           stories.splice(userStories.length, 0, ...cloud);
           if (typeof renderMarket === 'function') renderMarket(curMktFlt);
         }
       }).catch(() => {});
+
 
 
     function prevStep() {
@@ -603,8 +604,20 @@
         unlockedStories[i] = 1;
         localStorage.setItem('mxs_unlocked', JSON.stringify(unlockedStories));
       }
-      idx = i; stepIdx = 0; renderStory(); switchTab('feed');
+      const stObj = stories[i];
+      if (stObj) {
+        stObj.plays = (stObj.plays || 1) + 1;
+        if (stObj.id) {
+          fetch(SB_URL + '?id=eq.' + stObj.id, {
+            method: 'PATCH',
+            headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            body: JSON.stringify({ plays: stObj.plays })
+          }).catch(() => {});
+        }
+      }
+      idx = i; stepIdx = 0; stepHistory = []; bag = []; renderStory(); switchTab('feed');
     }
+
     let offlineSaved = JSON.parse(localStorage.getItem('mxs_offline') || '{}');
     async function saveStoryOffline(i) {
       const s = stories[i];
@@ -660,7 +673,7 @@
         return `<div style="background:#FFF; border:1px solid #E5E2D9; border-radius:12px; padding:9px; display:flex; gap:10px; align-items:center;">
           <img src="${cover}" style="width:54px; height:72px; border-radius:8px; object-fit:cover; background:#141413; flex-shrink:0;" />
           <div style="flex:1; min-width:0;">
-            <div style="font-size:10.5px; font-weight:700; color:#D97757;">${s.genre} • Ядро ${98 - (i % 5)}/100</div>
+            <div style="font-size:10.5px; font-weight:700; color:#D97757;">${s.genre} • ${(s.plays || (180 - i * 17))} прохождений</div>
             <div style="font-size:14px; font-weight:800; color:#141413; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.title}</div>
             <div style="font-size:11px; color:#5E5D59; margin-top:2px; display:flex; align-items:center; gap:6px;">
               <span onclick="filterByAuthor('${auth}')" style="text-decoration:underline; cursor:pointer; font-weight:700;">${auth}</span>
