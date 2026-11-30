@@ -143,8 +143,14 @@
       </div>
       <input id="in-title" placeholder="Название истории (например: Попаданец в 8Б)" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px;" />
       <select id="in-style" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px; background:#FFF;">
-        <option value="anime">Стиль: Аниме-реальность (Бесконечное лето)</option>
-        <option value="manga">Стиль: Ч/Б Манга-хоррор (Зайчик)</option>
+        <option value="Аниме • Повседневность">Жанр: Аниме • Повседневность и школа</option>
+        <option value="Аниме • Киберпанк">Жанр: Аниме • Киберпанк и фантастика</option>
+        <option value="Аниме • Тёмное фэнтези">Жанр: Аниме • Тёмное фэнтези</option>
+        <option value="Аниме • Исекай">Жанр: Аниме • Исекай (Попаданцы)</option>
+        <option value="Аниме • Романтика">Жанр: Аниме • Романтика и драма</option>
+        <option value="Манга • Хоррор">Жанр: Ч/Б Манга • Хоррор и триллер</option>
+        <option value="Манга • Детектив">Жанр: Ч/Б Манга • Детектив и мистика</option>
+        <option value="Манга • Сёнэн-экшен">Жанр: Ч/Б Манга • Сёнэн-экшен</option>
       </select>
       <select id="in-motion" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:13.5px; background:#FFF; color:#141413; font-weight:600;">
         <option value="zoom">Камера: Наезд вперёд (Шаг / Дверь)</option>
@@ -152,15 +158,13 @@
         <option value="shake">Камера: Вздрагивание (Скример / Удар)</option>
         <option value="none">Камера: Статичный кадр</option>
       </select>
-
       <input type="file" id="in-photo" accept="image/*" style="margin-bottom:8px; font-size:12px;" />
-
       <canvas id="fx-canvas" width="360" height="480" style="display:none; width:100%; border-radius:12px; margin-bottom:8px;"></canvas>
       <img id="fx-anim" alt="" style="display:none; width:100%; border-radius:12px; margin-bottom:8px;" />
-
       <textarea id="in-text" rows="3" placeholder="Реплика героя..." style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px;"></textarea>
       <input id="in-c1" placeholder="Кнопка выбора (например: Открыть дверь)" style="width:100%; padding:9px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:13px;" />
-      <div id="draft-count" style="font-size:12px; font-weight:700; color:#D97757; margin-bottom:8px;">Собрано сцен в новелле: 0 (добавьте минимум 3 сцены)</div>
+      <div id="draft-count" style="font-size:12px; font-weight:700; color:#D97757; margin-bottom:8px;">Собрано сцен в новелле: 0 (добавьте минимум 8 сцен)</div>
+
       <div style="display:flex; gap:6px;">
         <button onclick="addSceneStep()" style="flex:1; padding:11px; border-radius:11px; border:1px solid #141413; background:#FFF; color:#141413; font-weight:700; font-size:13px; cursor:pointer;">+ Добавить сцену</button>
         <button onclick="publishStory()" style="flex:1; padding:11px; border-radius:11px; border:none; background:#D97757; color:#FFF; font-weight:700; font-size:13px; cursor:pointer;">Опубликовать (+15к ⚡)</button>
@@ -395,8 +399,10 @@
       cx.save();
       cx.clearRect(0, 0, w, h);
       cx.drawImage(rawBmp, sx, sy, sw, sh, 0, 0, w, h);
-      cx.globalCompositeOperation = st === 'manga' ? 'saturation' : 'overlay';
-      cx.fillStyle = st === 'manga' ? '#000' : 'rgba(255, 200, 130, 0.35)';
+      const isManga = st.startsWith('Манга');
+      cx.globalCompositeOperation = isManga ? 'saturation' : 'overlay';
+      cx.fillStyle = isManga ? '#000' : 'rgba(255, 200, 130, 0.35)';
+
       cx.fillRect(0, 0, w, h);
       cx.restore();
       cv.style.display = 'block';
@@ -460,11 +466,11 @@
       if (document.getElementById('in-text').value.trim()) {
         if (!addSceneStep()) return;
       }
-      if (draftSteps.length < 3) { showToast('Добавьте минимум 3 осмысленные сцены, чтобы получился сюжет!'); return; }
-
+      if (draftSteps.length < 8) { showToast('Добавьте минимум 8 сцен, чтобы получилась полноценная увлекательная новелла!'); return; }
       draftSteps[draftSteps.length - 1].choices = [];
       const st = document.getElementById('in-style').value;
-      const newStory = { title, authorId: uid, authorName: authorNick, genre: (st === 'manga' ? 'Манга • ' : 'Аниме • ') + authorNick, steps: draftSteps };
+      const newStory = { title, authorId: uid, authorName: authorNick, genre: st + ' • ' + authorNick, steps: draftSteps };
+
       stories.unshift(newStory);
       try {
         const saved = JSON.parse(localStorage.getItem('mxs_user_stories') || '[]');
