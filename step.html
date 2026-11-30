@@ -258,7 +258,12 @@
     const SB_URL = 'https://srflgmidyrzhenzzdzvc.supabase.co/rest/v1/stories';
     const SB_KEY = 'sb_publishable_484CL-Mg4p03f57FcZNMDA_aKYHQ7in';
     const userStories = JSON.parse(localStorage.getItem('mxs_user_stories') || '[]');
-    let stories = [...userStories, ...(window.MX_STORIES || [])], idx = 0, stepIdx = 0, stepHistory = [], photoData = '', rawBmp = null, bag = [];
+    const savedProg = JSON.parse(localStorage.getItem('mxs_progress') || '{}');
+    let stories = [...userStories, ...(window.MX_STORIES || [])], idx = savedProg.idx || 0, stepIdx = savedProg.stepIdx || 0, stepHistory = savedProg.stepHistory || [], photoData = '', rawBmp = null, bag = savedProg.bag || [];
+    function saveProgress() {
+      try { localStorage.setItem('mxs_progress', JSON.stringify({ idx, stepIdx, stepHistory, bag })); } catch (e) {}
+    }
+
     fetch(SB_URL + '?select=*&order=id.desc&limit=30', { headers: { apikey: SB_KEY } })
       .then(r => r.ok ? r.json() : [])
       .then(rows => {
@@ -282,7 +287,10 @@
     function renderStory() {
       const s = stories[idx % stories.length];
       const steps = s.steps;
+      if (stepIdx >= steps.length) stepIdx = 0;
+      saveProgress();
       const cur = steps.item ? steps.item(stepIdx) : steps[stepIdx];
+
       const backBtn = document.getElementById('btn-step-back');
       if (backBtn) backBtn.style.display = stepHistory.length > 0 ? 'inline-block' : 'none';
 
@@ -597,6 +605,25 @@
       }
       idx = i; stepIdx = 0; renderStory(); switchTab('feed');
     }
+    let offlineSaved = JSON.parse(localStorage.getItem('mxs_offline') || '{}');
+    async function saveStoryOffline(i) {
+      const s = stories[i];
+      if (!s || !s.steps) return;
+      showToast('Сохраняем новеллу «' + s.title + '» в память телефона...');
+      try {
+        if ('caches' in window) {
+          const cache = await caches.open('mx-step-offline-v1');
+          const imgs = [...new Set(s.steps.map(st => st.img).filter(u => u && !u.startsWith('data:')))];
+          await Promise.all(imgs.map(u => cache.add(u).catch(() => {})));
+        }
+        offlineSaved[s.title] = 1;
+        localStorage.setItem('mxs_offline', JSON.stringify(offlineSaved));
+        renderMarket(curMktFlt);
+        showToast('Готово! Новелла доступна без интернета.');
+      } catch (e) {
+        showToast('Не удалось сохранить в кэш браузера');
+      }
+    }
     let curMktFlt = 'all', subs = JSON.parse(localStorage.getItem('mxs_subs') || '{}');
     function toggleSub(auth) {
       if (subs[auth]) delete subs[auth]; else subs[auth] = 1;
@@ -629,7 +656,7 @@
         if (q && !(s.title.toLowerCase().includes(q) || auth.toLowerCase().includes(q) || s.genre.toLowerCase().includes(q))) return '';
         const firstStep = s.steps && s.steps.length ? (s.steps.item ? s.steps.item(0) : s.steps.at(0)) : null;
         const cover = (firstStep && firstStep.img) || 'story1_1.jpg';
-        const price = isPro ? 500 : 0, open = !price || unlockedStories[i] || isGod;
+        const price = isPro ? 500 : 0, open = !price || unlockedStories[i] || isGod, isOff = !!offlineSaved[s.title];
         return `<div style="background:#FFF; border:1px solid #E5E2D9; border-radius:12px; padding:9px; display:flex; gap:10px; align-items:center;">
           <img src="${cover}" style="width:54px; height:72px; border-radius:8px; object-fit:cover; background:#141413; flex-shrink:0;" />
           <div style="flex:1; min-width:0;">
@@ -640,8 +667,12 @@
               <button onclick="toggleSub('${auth}')" style="padding:1px 6px; border-radius:999px; border:1px solid #D97757; background:${subs[auth] ? '#D97757' : '#FFF'}; color:${subs[auth] ? '#FFF' : '#D97757'}; font-size:10px; font-weight:700; cursor:pointer;">${subs[auth] ? '✓ Подписан' : '+ Подписаться'}</button>
             </div>
           </div>
-          <button onclick="playFromMarket(${i}, ${price})" style="padding:7px 11px; border-radius:9px; border:none; background:${open ? '#141413' : '#D97757'}; color:#FAF9F5; font-size:11.5px; font-weight:700; cursor:pointer; flex-shrink:0;">${open ? 'Играть ▶' : '⚡ 500'}</button>
+          <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+            <button onclick="saveStoryOffline(${i})" title="Сохранить без интернета" style="padding:7px 8px; border-radius:9px; border:1px solid ${isOff ? '#D97757' : '#E5E2D9'}; background:${isOff ? 'rgba(217,119,87,0.12)' : '#FAF9F5'}; color:${isOff ? '#D97757' : '#5E5D59'}; font-size:11px; font-weight:700; cursor:pointer;">${isOff ? '✓' : '↓'}</button>
+            <button onclick="playFromMarket(${i}, ${price})" style="padding:7px 11px; border-radius:9px; border:none; background:${open ? '#141413' : '#D97757'}; color:#FAF9F5; font-size:11.5px; font-weight:700; cursor:pointer;">${open ? 'Играть ▶' : '⚡ 500'}</button>
+          </div>
         </div>`;
+
       }).join('');
     }
 
