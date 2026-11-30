@@ -593,7 +593,8 @@
       const box = document.getElementById('market-list');
       box.innerHTML = stories.map((s, i) => {
         const auth = s.authorName || (i % 2 === 0 ? '@Alisa_Novels' : '@DarkBunny_Ufa');
-        const isPro = i === 0 || i === 4 || i === 6;
+        const isPro = !s.free && (s.steps && s.steps.length >= 10);
+
         if (curMktFlt === 'sub' && !subs[auth]) return '';
         if (curMktFlt === 'hit' && i > 3) return '';
         if (curMktFlt === 'pro' && !isPro) return '';
