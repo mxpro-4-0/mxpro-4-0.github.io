@@ -297,9 +297,18 @@
     let sparks = parseInt(localStorage.getItem('mxs_sparks_v2') || '60', 10);
     let orangeSparks = parseInt(localStorage.getItem('mxs_orange_v2') || '0', 10);
     const params = new URLSearchParams(location.search);
-    if (params.get('admin') === 'MX_EDGAR_2026') localStorage.setItem('mxs_god', '1');
+    if (params.get('admin') && crypto.subtle) {
+      crypto.subtle.digest('SHA-256', new TextEncoder().encode(params.get('admin'))).then(buf => {
+        const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+        if (hex === '9067bc066753762535c6be9763c35f1beebdf3c16a4be9289bd8faef73580e9b') {
+          localStorage.setItem('mxs_god', '1');
+          location.replace(location.pathname);
+        }
+      });
+    }
     const isGod = localStorage.getItem('mxs_god') === '1';
     if (isGod) { sparks = 9999999; }
+
     if (params.get('ref') && params.get('ref') !== uid && !localStorage.getItem('mxs_ref_ok')) {
       sparks += 30;
       localStorage.setItem('mxs_ref_ok', '1');
