@@ -430,7 +430,17 @@
       document.getElementById('st-meta').textContent = `${s.genre} • «${s.title}» (${stepIdx + 1}/${steps.length})`;
       document.getElementById('st-speaker').textContent = cur.speaker;
       document.getElementById('st-text').textContent = cur.text;
-      if (cur.sfx) playSceneSfx(cur.sfx);
+      let sfxMode = cur.sfx;
+      if (!sfxMode) {
+        const lowSfx = (cur.text || '').toLowerCase();
+        if (/дожд|ливн|капл|лужа/.test(lowSfx)) sfxMode = 'rain';
+        else if (/двер|скрип|замок|шаг|половиц|коридор/.test(lowSfx)) sfxMode = 'creak';
+        else if (/удар|тревог|дрон|выстрел|крик|вздрог|страх|тьм/.test(lowSfx)) sfxMode = 'pulse';
+        else if (/ветер|крыш|облак|ноч|туман|мост/.test(lowSfx)) sfxMode = 'wind';
+        else sfxMode = 'drone';
+      }
+      if (sfxMode && sfxMode !== 'none') playSceneSfx(sfxMode);
+
 
       const bagEl = document.getElementById('st-bag');
       if (bagEl) {
