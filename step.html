@@ -179,17 +179,23 @@
         <option value="pulse">Звук: Удар сердца (Пульс)</option>
       </select>
 
-      <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
-        <input type="file" id="in-photo" accept="image/jpeg,image/png,image/webp,image/gif" style="flex:1; min-width:150px; font-size:11.5px;" />
-        <button id="btn-gen-img" onclick="generateAiImage()" style="padding:7px 10px; border-radius:9px; border:none; background:#D97757; color:#FFF; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap;">ИИ-кадр 9:16 (30 Искр)</button>
+      <div style="display:flex; gap:8px; align-items:center; background:#FFF; border:1px solid #E5E2D9; border-radius:12px; padding:8px; margin-bottom:8px; flex-shrink:0;">
+        <canvas id="fx-canvas" width="360" height="480" style="display:none; width:54px; height:76px; border-radius:8px; flex-shrink:0;"></canvas>
+        <img id="fx-anim" src="preview.jpg" onerror="this.onerror=null;this.src='story1_1.jpg';" alt="Превью кадра 9:16" style="display:block; width:54px; height:76px; object-fit:cover; border-radius:8px; border:1px solid #E5E2D9; flex-shrink:0;" />
+        <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:5px;">
+          <label style="display:inline-block; padding:5px 8px; border-radius:7px; border:1px solid #E5E2D9; background:#FAF9F5; color:#141413; font-size:11px; font-weight:700; cursor:pointer; text-align:center;">
+            Загрузить файл 9:16
+            <input type="file" id="in-photo" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;" />
+          </label>
+          <button id="btn-gen-img" onclick="generateAiImage()" style="padding:6px 8px; border-radius:7px; border:none; background:#D97757; color:#FFF; font-size:11px; font-weight:700; cursor:pointer;">ИИ-кадр 9:16 (30 Искр)</button>
+        </div>
       </div>
-      <div id="img-tools" style="display:none; gap:6px; margin-bottom:8px;">
+      <div id="img-tools" style="display:none; gap:6px; margin-bottom:8px; flex-shrink:0;">
         <button onclick="generateAiImage()" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid #141413; background:#FFF; color:#141413; font-size:11.5px; font-weight:700; cursor:pointer;">Перегенерировать (30 Искр)</button>
         <button onclick="clearSceneImage()" style="padding:6px 10px; border-radius:8px; border:1px solid #E5E2D9; background:#EFECE6; color:#5E5D59; font-size:11.5px; font-weight:700; cursor:pointer;">Удалить кадр</button>
       </div>
-      <canvas id="fx-canvas" width="360" height="480" style="display:none; width:100%; border-radius:12px; margin-bottom:8px;"></canvas>
-      <img id="fx-anim" src="preview.jpg" onerror="this.onerror=null;this.src='story1_1.jpg';" alt="Превью кадра 9:16" style="display:block; width:100%; max-height:190px; object-fit:cover; border-radius:12px; border:1px solid #E5E2D9; margin-bottom:8px;" />
-      <textarea id="in-text" rows="3" placeholder="Реплика героя (можно редактировать вручную)..." style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px;"></textarea>
+      <textarea id="in-text" rows="3" placeholder="Реплика героя (можно редактировать вручную)..." style="width:100%; min-height:76px; flex-shrink:0; background:#FFF; color:#141413; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px; line-height:1.35;"></textarea>
+
       <input id="in-c1" placeholder="Кнопка выбора (например: Открыть дверь)" style="width:100%; padding:9px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:13px;" />
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <div id="draft-count" style="font-size:12px; font-weight:700; color:#D97757;">Собрано сцен: 0 (минимум 8)</div>
