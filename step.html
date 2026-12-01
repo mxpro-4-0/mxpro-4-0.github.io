@@ -329,7 +329,18 @@
 
 
     const SB_URL = 'https://srflgmidyrzhenzzdzvc.supabase.co/rest/v1/stories';
+    const SB_W_URL = 'https://srflgmidyrzhenzzdzvc.supabase.co/rest/v1/wallets';
     const SB_KEY = 'sb_publishable_484CL-Mg4p03f57FcZNMDA_aKYHQ7in';
+    fetch(SB_W_URL + '?uid=eq.' + encodeURIComponent(uid) + '&select=*', { headers: { apikey: SB_KEY } })
+      .then(r => r.ok ? r.json() : [])
+      .then(rows => {
+        if (Array.isArray(rows) && rows.length) {
+          if (!isGod) sparks = rows[0].blue_sparks ?? sparks;
+          orangeSparks = rows[0].orange_sparks ?? orangeSparks;
+          updateSparks(0);
+        }
+      }).catch(() => {});
+
     const userStories = JSON.parse(localStorage.getItem('mxs_user_stories') || '[]');
     const savedProg = JSON.parse(localStorage.getItem('mxs_progress') || '{}');
     let stories = [...userStories, ...(window.MX_STORIES || [])], idx = savedProg.idx || 0, stepIdx = savedProg.stepIdx || 0, stepHistory = savedProg.stepHistory || [], photoData = '', rawBmp = null, bag = savedProg.bag || [];
@@ -643,15 +654,17 @@
       const btn = document.getElementById('btn-gen-img');
       btn.textContent = 'Генерация...'; btn.disabled = true;
       try {
-        const res = await fetch('https://srflgmidyrzhenzzdzvc.supabase.co/functions/v1/flux-gen', {
+        const adminHash = isGod ? '9067bc066753762535c6be9763c35f1beebdf3c16a4be9289bd8faef73580e9b' : '';
+        const res = await fetch('https:// srflgmidyrzhenzzdzvc . supabase . co /functions/v1/flux-gen', {
           method: 'POST',
           headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: buildFluxPrompt() })
+          body: JSON.stringify({ prompt: buildFluxPrompt(), uid, adminHash })
         });
         const data = await res.json();
-        if (!data.img) throw new Error('empty');
-        if (!isGod) updateSparks(-30);
+        if (!data.img) throw new Error(data.error || 'empty');
+        if (!isGod && typeof data.sparks === 'number') { sparks = data.sparks; updateSparks(0); }
         photoData = data.img;
+
         document.getElementById('fx-canvas').style.display = 'none';
         const im = document.getElementById('fx-anim');
         im.src = photoData; im.style.display = 'block';
