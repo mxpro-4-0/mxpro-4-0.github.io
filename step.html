@@ -8,14 +8,15 @@
   <link rel="icon" type="image/png" href="step_icon.png" />
   <link rel="apple-touch-icon" href="step_icon.png" />
   <meta name="theme-color" content="#141413" />
-  <meta name="description" content="MX-Step — вертикальная свайп-лента интерактивных визуальных новелл и No-Code конструктор историй в браузере телефона с проверкой текста по нормам ИРЯ РАН." />
+  <meta name="description" content="MX-Step — вертикальная свайп-лента интерактивных визуальных новелл и No-Code конструктор историй в браузере телефона с проверкой текста по академическим нормам русского языка." />
   <meta name="keywords" content="визуальные новеллы, свайп новеллы, интерактивные истории, создать новеллу, читать новеллы онлайн, MX-Step" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://mxpro-4-0.github.io/step.html"/>
+  <link rel="canonical" href="https://github.io"/>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="MX-Step • Экосистема MXPro" />
   <meta property="og:title" content="MX-Step — Свайп-лента интерактивных новелл" />
-  <meta property="og:description" content="Листай ветвящиеся истории свайпом, выбирай сюжет и создавай свои аниме-новеллы за 3 минуты без скачивания." />
+  <meta property="og:description" content="Листай ветвящиеся истории свайпом, выбирай сюжет и создавай свои новеллы 9:16 за 3 минуты без скачивания." />
+
   <meta property="og:url" content="https://mxpro-4-0.github.io/step.html"/>
   <meta property="og:image" content="https://mxpro-4-0.github.io/story1_1.jpg"/>
   <style>
@@ -75,19 +76,30 @@
       <div style="display:flex; align-items:center; gap:5px;">
         <button onclick="toggleEcoMenu()" class="vip-badge" style="cursor:pointer;">Сервисы</button>
         <button id="btn-install" onclick="installStepApp()" style="background:#D97757; border:none; color:#FFF; padding:5px 9px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer;">Установить</button>
-        <div class="wallet-pill" id="wallet-display" onclick="switchTab('profile')">1500 Искр</div>
+        <div class="wallet-pill" id="wallet-display" onclick="switchTab('profile')">60 Искр</div>
       </div>
     </div>
     <div id="mx-toast" style="display:none; position:absolute; top:52px; left:12px; right:12px; z-index:50; background:#141413; border:1px solid #D97757; border-left:4px solid #D97757; color:#FAF9F5; padding:9px 12px; border-radius:10px; font-size:12px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,0.65); white-space:pre-line;"></div>
-
-
-    <div id="eco-menu" style="display:none; position:absolute; top:48px; right:12px; z-index:40; width:230px; background:#FAF9F5; color:#141413; border:1px solid #E5E2D9; border-radius:14px; padding:8px; box-shadow:0 12px 32px rgba(0,0,0,0.5);">
+    <div id="eco-menu" style="display:none; position:absolute; top:48px; right:12px; z-index:40; width:245px; background:#FAF9F5; color:#141413; border:1px solid #E5E2D9; border-radius:14px; padding:8px; box-shadow:0 12px 32px rgba(0,0,0,0.5);">
+      <div style="font-size:10px; font-weight:800; color:#8E8C86; text-transform:uppercase; padding:4px 8px;">Документы и правила</div>
+      <button onclick="openInfoModal('guide')" style="display:block; width:100%; text-align:left; background:none; border:none; padding:8px; border-radius:8px; color:#D97757; font-size:12.5px; font-weight:700; cursor:pointer;">Памятка автора • Правила и цены</button>
+      <button onclick="openInfoModal('terms')" style="display:block; width:100%; text-align:left; background:none; border:none; padding:8px; border-radius:8px; color:#141413; font-size:12.5px; font-weight:700; cursor:pointer;">Пользовательское соглашение</button>
+      <div style="height:1px; background:#E5E2D9; margin:4px 8px;"></div>
       <div style="font-size:10px; font-weight:800; color:#8E8C86; text-transform:uppercase; padding:4px 8px;">Экосистема MXPro</div>
       <a href="world.html" style="display:block; padding:8px; border-radius:8px; text-decoration:none; color:#141413; font-size:12.5px; font-weight:700;">MX-Оазис • Открытый 3D-мир</a>
       <a href="index.html" style="display:block; padding:8px; border-radius:8px; text-decoration:none; color:#141413; font-size:12.5px; font-weight:700;">MXPro Text • Аудит текста</a>
       <a href="index.html" style="display:block; padding:8px; border-radius:8px; text-decoration:none; color:#141413; font-size:12.5px; font-weight:700;">MX-Engine • GameDev-студия</a>
-      <a href="world.html" style="display:block; padding:8px; border-radius:8px; text-decoration:none; color:#141413; font-size:12.5px; font-weight:700;">MX-Studio AI • Генератор сцен</a>
     </div>
+    <div id="info-modal" style="display:none; position:absolute; inset:0; z-index:60; background:rgba(13,13,12,0.82); padding:56px 14px 20px; overflow-y:auto;">
+      <div style="background:#FAF9F5; color:#141413; border-radius:16px; padding:16px; border:1px solid #E5E2D9; max-width:420px; margin:0 auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #E5E2D9; padding-bottom:8px;">
+          <b id="info-modal-title" style="font-size:15px; color:#141413;"></b>
+          <button onclick="document.getElementById('info-modal').style.display='none'" style="background:none; border:none; font-size:16px; font-weight:800; color:#5E5D59; cursor:pointer;">Закрыть</button>
+        </div>
+        <div id="info-modal-body" style="font-size:12.5px; line-height:1.45; color:#262523; display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+
 
 
 
@@ -111,7 +123,7 @@
             <div style="display:flex; justify-content:space-between; margin-top:4px; gap:5px; position:relative; z-index:5;">
         <button onclick="nextStory(-1)" aria-label="Предыдущая" style="padding:7px 10px; border-radius:9px; border:1px solid rgba(255,255,255,0.22); background:rgba(20,20,19,0.75); color:#FAF9F5; cursor:pointer;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg></button>
         <button onclick="toggleComments()" id="btn-comm" style="padding:7px 10px; border-radius:9px; border:1px solid rgba(255,255,255,0.22); background:rgba(20,20,19,0.75); color:#FAF9F5; font-size:11.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:4px;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>2</span></button>
-        <button onclick="shareStory()" style="flex:1; padding:7px 10px; border-radius:9px; border:1px solid #D97757; background:rgba(217,119,87,0.35); color:#FFD6C7; font-size:11.5px; font-weight:700; cursor:pointer;">Поделиться (+2 500 Искр)</button>
+        <button onclick="shareStory()" style="flex:1; padding:7px 10px; border-radius:9px; border:1px solid #D97757; background:rgba(217,119,87,0.35); color:#FFD6C7; font-size:11.5px; font-weight:700; cursor:pointer;">Поделиться (+30 Искр)</button>
         <button onclick="nextStory(1)" aria-label="Следующая" style="padding:7px 10px; border-radius:9px; border:none; background:#D97757; color:#FFF; cursor:pointer;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       </div>
       <div id="comm-drawer" style="display:none; position:absolute; left:0; right:0; bottom:0; max-height:62%; background:#FAF9F5; color:#141413; border-radius:16px 16px 0 0; padding:12px; z-index:25; flex-direction:column; box-shadow:0 -8px 24px rgba(0,0,0,0.6);">
@@ -134,12 +146,12 @@
     </div>
 
     <div id="scr-create" class="screen" style="background:#FAF9F5; color:#141413; padding:56px 14px 16px;">
-      <div style="font-size:20px; font-weight:800; margin-bottom:4px;">Создать микро-новеллу</div>
-      <div style="font-size:12px; color:#5E5D59; margin-bottom:10px;">Фото с камеры автоматом переводится в Аниме или Мангу (152-ФЗ)</div>
+      <div style="font-size:20px; font-weight:800; margin-bottom:4px;">Создать новеллу</div>
+      <div style="font-size:12px; color:#5E5D59; margin-bottom:10px;">Загрузите готовые файлы 9:16 (изображения или сжатый WebP/GIF)</div>
       <div id="censor-alert" class="danger-banner">Данный контент запрещено размещать</div>
       <div style="display:flex; gap:6px; margin-bottom:8px;">
-        <input id="ai-idea" placeholder="Идея для ИИ (напр.: детектив в ночном поезде)" style="flex:1; padding:9px 10px; border-radius:10px; border:1px solid #D97757; background:#FFF; font-size:13px;" />
-        <button id="btn-ai-gen" onclick="generateAiScene()" style="padding:9px 11px; border-radius:10px; border:none; background:#141413; color:#FAF9F5; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">✨ ИИ-сцена</button>
+        <input id="ai-idea" placeholder="Идея для ИИ-текста (напр.: детектив в поезде)" style="flex:1; padding:9px 10px; border-radius:10px; border:1px solid #D97757; background:#FFF; font-size:13px;" />
+        <button id="btn-ai-gen" onclick="generateAiScene()" style="padding:9px 11px; border-radius:10px; border:none; background:#141413; color:#FAF9F5; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">ИИ-текст</button>
       </div>
       <input id="in-title" placeholder="Название истории (например: Попаданец в 8Б)" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px;" />
       <select id="in-style" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px; background:#FFF;">
@@ -158,16 +170,49 @@
         <option value="shake">Камера: Вздрагивание (Скример / Удар)</option>
         <option value="none">Камера: Статичный кадр</option>
       </select>
-      <input type="file" id="in-photo" accept="image/*" style="margin-bottom:8px; font-size:12px;" />
-      <canvas id="fx-canvas" width="360" height="480" style="display:none; width:100%; border-radius:12px; margin-bottom:8px;"></canvas>
-      <img id="fx-anim" alt="" style="display:none; width:100%; border-radius:12px; margin-bottom:8px;" />
-      <textarea id="in-text" rows="3" placeholder="Реплика героя..." style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px;"></textarea>
-      <input id="in-c1" placeholder="Кнопка выбора (например: Открыть дверь)" style="width:100%; padding:9px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:13px;" />
-      <div id="draft-count" style="font-size:12px; font-weight:700; color:#D97757; margin-bottom:8px;">Собрано сцен в новелле: 0 (добавьте минимум 8 сцен)</div>
+      <select id="in-sound" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:13.5px; background:#FFF; color:#141413; font-weight:600;">
+        <option value="none">Звук сцены: Без звука</option>
+        <option value="wind">Звук: Ночной ветер</option>
+        <option value="drone">Звук: Тревожный гул (Саспенс)</option>
+        <option value="creak">Звук: Скрип половиц (Хоррор)</option>
+        <option value="rain">Звук: Дождь за окном</option>
+        <option value="pulse">Звук: Удар сердца (Пульс)</option>
+      </select>
 
+      <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+        <input type="file" id="in-photo" accept="image/jpeg,image/png,image/webp,image/gif" style="flex:1; min-width:150px; font-size:11.5px;" />
+        <button id="btn-gen-img" onclick="generateAiImage()" style="padding:7px 10px; border-radius:9px; border:none; background:#D97757; color:#FFF; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap;">ИИ-кадр 9:16 (30 Искр)</button>
+      </div>
+      <div id="img-tools" style="display:none; gap:6px; margin-bottom:8px;">
+        <button onclick="generateAiImage()" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid #141413; background:#FFF; color:#141413; font-size:11.5px; font-weight:700; cursor:pointer;">Перегенерировать (30 Искр)</button>
+        <button onclick="clearSceneImage()" style="padding:6px 10px; border-radius:8px; border:1px solid #E5E2D9; background:#EFECE6; color:#5E5D59; font-size:11.5px; font-weight:700; cursor:pointer;">Удалить кадр</button>
+      </div>
+      <canvas id="fx-canvas" width="360" height="480" style="display:none; width:100%; border-radius:12px; margin-bottom:8px;"></canvas>
+      <img id="fx-anim" src="preview.jpg" onerror="this.onerror=null;this.src='story1_1.jpg';" alt="Превью кадра 9:16" style="display:block; width:100%; max-height:190px; object-fit:cover; border-radius:12px; border:1px solid #E5E2D9; margin-bottom:8px;" />
+      <textarea id="in-text" rows="3" placeholder="Реплика героя (можно редактировать вручную)..." style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px;"></textarea>
+      <input id="in-c1" placeholder="Кнопка выбора (например: Открыть дверь)" style="width:100%; padding:9px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:13px;" />
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <div id="draft-count" style="font-size:12px; font-weight:700; color:#D97757;">Собрано сцен: 0 (минимум 8)</div>
+        <button onclick="saveDraftLocal()" style="padding:4px 9px; border-radius:7px; border:1px solid #E5E2D9; background:#FFF; color:#141413; font-size:11px; font-weight:700; cursor:pointer;">Сохранить черновик</button>
+      </div>
+      <div id="draft-strip" style="display:none; gap:6px; overflow-x:auto; padding:6px; background:#FFF; border:1px solid #E5E2D9; border-radius:10px; margin-bottom:8px;"></div>
+      <div style="background:#FFF; border:1px solid #E5E2D9; border-radius:10px; padding:8px 10px; margin-bottom:8px;">
+        <div style="display:flex; gap:8px; align-items:center; font-size:12px; font-weight:700;">
+          <label style="cursor:pointer;"><input type="radio" name="pub-mode" value="free" checked onchange="togglePriceBox()" style="accent-color:#D97757;" /> Бесплатно</label>
+          <label style="cursor:pointer;"><input type="radio" name="pub-mode" value="paid" onchange="togglePriceBox()" style="accent-color:#D97757;" /> Платно (50–2 000 Искр)</label>
+        </div>
+        <div id="price-box" style="display:none; margin-top:6px;">
+          <div id="paid-gate-hint" style="font-size:11px; color:#5E5D59; margin-bottom:4px;"></div>
+          <input id="in-price" type="number" min="50" max="2000" value="150" placeholder="Рекомендуем 150–300 (макс. 2000)" style="width:100%; padding:7px 9px; border-radius:8px; border:1px solid #E5E2D9; font-size:12.5px;" />
+        </div>
+      </div>
+      <label style="display:flex; align-items:flex-start; gap:7px; font-size:11px; color:#5E5D59; margin-bottom:8px; cursor:pointer; line-height:1.35;">
+        <input type="checkbox" id="in-terms" checked style="accent-color:#D97757; margin-top:2px;" />
+        <span>Подтверждаю авторские права на загруженные файлы 9:16 и соблюдение Пользовательского соглашения (152-ФЗ и 436-ФЗ).</span>
+      </label>
       <div style="display:flex; gap:6px;">
-        <button onclick="addSceneStep()" style="flex:1; padding:11px; border-radius:11px; border:1px solid #141413; background:#FFF; color:#141413; font-weight:700; font-size:13px; cursor:pointer;">+ Добавить сцену</button>
-        <button onclick="publishStory()" style="flex:1; padding:11px; border-radius:11px; border:none; background:#D97757; color:#FFF; font-weight:700; font-size:13px; cursor:pointer;">Опубликовать (+15к ⚡)</button>
+        <button id="btn-add-step" onclick="addSceneStep()" style="flex:1; padding:11px; border-radius:11px; border:1px solid #141413; background:#FFF; color:#141413; font-weight:700; font-size:13px; cursor:pointer;">+ Добавить сцену</button>
+        <button onclick="publishStory()" style="flex:1; padding:11px; border-radius:11px; border:none; background:#D97757; color:#FFF; font-weight:700; font-size:13px; cursor:pointer;">Опубликовать (+20 Искр)</button>
       </div>
     </div>
 
@@ -176,24 +221,21 @@
         <div style="font-size:20px; font-weight:800; letter-spacing:-0.02em;">Витрина миров</div>
         <span style="font-size:11px; font-weight:700; color:#D97757;">Выбор редакции</span>
       </div>
-      <div style="font-size:12px; color:#5E5D59; margin-bottom:8px;">Лучшие новеллы сообщества • Аудит текста ИРЯ РАН</div>
+      <div style="font-size:12px; color:#5E5D59; margin-bottom:8px;">Лучшие новеллы сообщества • Аудит текста по нормам русского языка</div>
       <input id="market-search" oninput="renderMarket(curMktFlt)" placeholder="Поиск по названию или @автору..." style="width:100%; padding:8px 11px; border-radius:10px; border:1px solid #E5E2D9; background:#FFF; font-size:13px; margin-bottom:8px;" />
-
       <div style="display:flex; gap:5px; margin-bottom:10px; overflow-x:auto;">
         <button onclick="renderMarket('all')" id="flt-all" style="padding:5px 10px; border-radius:999px; border:1px solid #141413; background:#141413; color:#FAF9F5; font-size:11px; font-weight:700; cursor:pointer;">Все миры</button>
-        <button onclick="renderMarket('sub')" id="flt-sub" style="padding:5px 10px; border-radius:999px; border:1px solid #E5E2D9; background:#FFF; color:#5E5D59; font-size:11px; font-weight:700; cursor:pointer;">★ Подписки</button>
-        <button onclick="renderMarket('hit')" id="flt-hit" style="padding:5px 10px; border-radius:999px; border:1px solid #E5E2D9; background:#FFF; color:#5E5D59; font-size:11px; font-weight:700; cursor:pointer;">🔥 Топ</button>
-        <button onclick="renderMarket('pro')" id="flt-pro" style="padding:5px 10px; border-radius:999px; border:1px solid #E5E2D9; background:#FFF; color:#5E5D59; font-size:11px; font-weight:700; cursor:pointer;">⚡ За Искры</button>
+        <button onclick="renderMarket('sub')" id="flt-sub" style="padding:5px 10px; border-radius:999px; border:1px solid #E5E2D9; background:#FFF; color:#5E5D59; font-size:11px; font-weight:700; cursor:pointer;">Подписки</button>
+        <button onclick="renderMarket('hit')" id="flt-hit" style="padding:5px 10px; border-radius:999px; border:1px solid #E5E2D9; background:#FFF; color:#5E5D59; font-size:11px; font-weight:700; cursor:pointer;">Популярное</button>
+        <button onclick="renderMarket('pro')" id="flt-pro" style="padding:5px 10px; border-radius:999px; border:1px solid #E5E2D9; background:#FFF; color:#5E5D59; font-size:11px; font-weight:700; cursor:pointer;">За Искры</button>
       </div>
-
       <div id="market-list" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
-
-
     <div id="scr-profile" class="screen" style="background:#FAF9F5; color:#141413; padding:56px 14px 16px;">
       <div style="background:#141413; color:#FAF9F5; border-radius:14px; padding:14px; margin-bottom:10px;">
-        <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#FFB89E;"><span>VIP 1000 • Основатель</span><span>ID: <b id="my-ref-code"></b></span></div>
-        <div style="font-size:24px; font-weight:800; color:#FFD580; margin:4px 0;" id="prof-sparks">1500 Искр</div>
+        <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#FFB89E;"><span>Курс: 1 ₽ = 10 Искр</span><span>ID: <b id="my-ref-code"></b></span></div>
+        <div style="font-size:22px; font-weight:800; color:#FFD580; margin:4px 0;" id="prof-sparks">60 Синих Искр</div>
+        <div style="font-size:13px; font-weight:700; color:#FF9E7D;" id="prof-orange">Оранжевые Искры: 0 (коммерческий счёт)</div>
         <div style="display:flex; gap:6px; margin-top:8px;">
           <input id="in-nick" placeholder="Ваш ник автора (напр. @Edgar)" style="flex:1; padding:7px 10px; border-radius:8px; border:1px solid #3A3936; background:#262523; color:#FAF9F5; font-size:12.5px;" />
           <button onclick="saveAuthorNick()" style="padding:7px 11px; border-radius:8px; border:none; background:#D97757; color:#FFF; font-size:12px; font-weight:700; cursor:pointer;">Сохранить</button>
@@ -203,6 +245,7 @@
       <div id="my-works-list" style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;"></div>
       <button disabled style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; background:#EFECE6; color:#8E8C86; font-size:12px; font-weight:700;">Вывод Оранжевых Искр по СБП (Открытие в феврале 2027)</button>
     </div>
+
 
 
 
@@ -226,29 +269,43 @@
       toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
     }
     function toggleEcoMenu() {
-
       const m = document.getElementById('eco-menu');
       m.style.display = m.style.display === 'block' ? 'none' : 'block';
     }
+    function openInfoModal(kind) {
+      document.getElementById('eco-menu').style.display = 'none';
+      const t = document.getElementById('info-modal-title');
+      const b = document.getElementById('info-modal-body');
+      if (kind === 'guide') {
+        t.textContent = 'Памятка автора • Правила и цены';
+        b.innerHTML = '<p><b>1. Сборка новеллы:</b> Введите название и реплику от 18 символов (или создайте текст через ИИ). Загрузите готовый кадр 9:16 (JPEG, PNG или сжатый WebP/GIF до 600 КБ) и выберите движение камеры. Минимум для публикации — 8 сцен.</p><p><b>2. Экономика Искр (1 ₽ = 10 Искр):</b> Синие Искры начисляются как бонусы за активность. Оранжевые Искры поступают только от покупок и продаж новелл. Комиссия платформы с платных глав и наград — 15% (85% автору).</p><p><b>3. Допуск к платным публикациям:</b> Платный режим (от 50 до 300 Искр) открывается после публикации 3 бесплатных новелл.</p>';
+      } else {
+        t.textContent = 'Пользовательское соглашение';
+        b.innerHTML = '<p><b>1. Авторские права:</b> Публикуя новеллу в MX-Step, автор подтверждает, что загружаемые изображения 9:16 и тексты созданы им лично или получены на законных основаниях (включая коммерческую лицензию нейросетей).</p><p><b>2. Запрещённый контент (152-ФЗ и 436-ФЗ):</b> Запрещена загрузка фотографий третьих лиц без их согласия, биометрических данных, нецензурной лексики, материалов 18+ и контента, нарушающего законодательство РФ.</p><p><b>3. Модерация:</b> Администрация вправе скрывать публикации, нарушающие правила сервиса.</p>';
+      }
+      document.getElementById('info-modal').style.display = 'block';
+    }
     const uid = localStorage.getItem('mxs_uid') || ('MX-' + Math.floor(1000 + Math.random() * 9000));
-
     localStorage.setItem('mxs_uid', uid);
-    let sparks = parseInt(localStorage.getItem('mxs_sparks') || '1500', 10);
+    let sparks = parseInt(localStorage.getItem('mxs_sparks_v2') || '60', 10);
+    let orangeSparks = parseInt(localStorage.getItem('mxs_orange_v2') || '0', 10);
     const params = new URLSearchParams(location.search);
     if (params.get('admin') === 'MX_EDGAR_2026') localStorage.setItem('mxs_god', '1');
     const isGod = localStorage.getItem('mxs_god') === '1';
-    if (isGod) sparks = 9999999;
+    if (isGod) { sparks = 9999999; orangeSparks = 9999999; }
     if (params.get('ref') && params.get('ref') !== uid && !localStorage.getItem('mxs_ref_ok')) {
-
-      sparks += 2500;
+      sparks += 30;
       localStorage.setItem('mxs_ref_ok', '1');
     }
     function updateSparks(delta) {
       sparks += delta;
-      localStorage.setItem('mxs_sparks', sparks);
+      localStorage.setItem('mxs_sparks_v2', sparks);
       document.getElementById('wallet-display').textContent = sparks.toLocaleString('ru-RU') + ' Искр';
-      document.getElementById('prof-sparks').textContent = sparks.toLocaleString('ru-RU') + ' Искр';
+      document.getElementById('prof-sparks').textContent = sparks.toLocaleString('ru-RU') + ' Синих Искр';
+      const orEl = document.getElementById('prof-orange');
+      if (orEl) orEl.textContent = 'Оранжевые Искры: ' + orangeSparks.toLocaleString('ru-RU') + ' (коммерческий счёт)';
     }
+
 
     document.getElementById('my-ref-code').textContent = uid;
     if (document.getElementById('my-id-top')) document.getElementById('my-id-top').textContent = uid;
@@ -280,12 +337,60 @@
 
 
 
+    let audioCtx = null;
+    function playSceneSfx(type) {
+      if (!type || type === 'none') return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        if (type === 'drone' || type === 'pulse') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type === 'drone' ? 'sawtooth' : 'sine';
+          osc.frequency.setValueAtTime(type === 'drone' ? 68 : 54, now);
+          if (type === 'pulse') osc.frequency.exponentialRampToValueAtTime(28, now + 0.35);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (type === 'drone' ? 2.4 : 0.45));
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + (type === 'drone' ? 2.4 : 0.45));
+        } else if (type === 'creak') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(145, now + 0.4);
+          osc.frequency.linearRampToValueAtTime(195, now + 0.85);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.9);
+        } else {
+          const dur = 2.2, buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
+          const src = audioCtx.createBufferSource();
+          const flt = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+          src.buffer = buf;
+          flt.type = type === 'rain' ? 'bandpass' : 'lowpass';
+          flt.frequency.setValueAtTime(type === 'rain' ? 1100 : 340, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          src.connect(flt); flt.connect(gain); gain.connect(audioCtx.destination);
+          src.start(now);
+        }
+      } catch (e) {}
+    }
     function prevStep() {
       if (!stepHistory.length) return;
       stepIdx = stepHistory.pop();
       renderStory();
     }
     function renderStory() {
+
       const s = stories[idx % stories.length];
       const steps = s.steps;
       if (stepIdx >= steps.length) stepIdx = 0;
@@ -318,6 +423,8 @@
       document.getElementById('st-meta').textContent = `${s.genre} • «${s.title}» (${stepIdx + 1}/${steps.length})`;
       document.getElementById('st-speaker').textContent = cur.speaker;
       document.getElementById('st-text').textContent = cur.text;
+      if (cur.sfx) playSceneSfx(cur.sfx);
+
       const bagEl = document.getElementById('st-bag');
       if (bagEl) {
         bagEl.style.display = bag.length ? 'block' : 'none';
@@ -326,14 +433,15 @@
       const box = document.getElementById('st-choices');
 
       box.innerHTML = '';
+      const storyCost = s.price || 50;
       const isPaidArc = !s.free && steps.length >= 10 && stepIdx >= 6 && !unlockedStories[idx] && !isGod;
       if (isPaidArc) {
         const bPay = document.createElement('button');
-        bPay.textContent = 'Открыть кульминацию и финал (500 Искр • 85% автору)';
+        bPay.textContent = `Открыть кульминацию и финал (${storyCost} Искр • 85% автору)`;
         bPay.style.cssText = 'padding:11px 12px;border-radius:9px;border:none;background:#D97757;color:#FFF;font-weight:700;text-align:center;cursor:pointer;font-size:12.5px;';
         bPay.onclick = () => {
-          if (sparks < 500) { showToast('Недостаточно Искр! Поделитесь ссылкой (+2500 Искр)'); return; }
-          updateSparks(-500);
+          if (sparks < storyCost) { showToast('Недостаточно Искр! Поделитесь ссылкой (+30 Искр)'); return; }
+          updateSparks(-storyCost);
           unlockedStories[idx] = 1;
           localStorage.setItem('mxs_unlocked', JSON.stringify(unlockedStories));
           renderStory();
@@ -350,21 +458,22 @@
             if (ch.item && !bag.includes(ch.item)) bag.push(ch.item);
             stepHistory.push(stepIdx);
             stepIdx = ch.next; renderStory();
-            if (!(steps[stepIdx].choices && steps[stepIdx].choices.length)) { bag = []; updateSparks(500); }
+            if (!(steps[stepIdx].choices && steps[stepIdx].choices.length)) { bag = []; updateSparks(5); }
           };
           box.appendChild(b);
         });
       } else {
         const bTip = document.createElement('button');
-        bTip.textContent = 'Наградить автора (500 Искр)';
+        bTip.textContent = 'Наградить автора (50 Искр)';
         bTip.style.cssText = 'padding:9px 12px;border-radius:9px;border:none;background:#D97757;color:#FFF;font-weight:700;text-align:center;cursor:pointer;font-size:12.5px;';
         bTip.onclick = () => {
-          if (!isGod && sparks < 500) { showToast('Недостаточно Искр для награды'); return; }
-          if (!isGod) updateSparks(-500);
+          if (!isGod && sparks < 50) { showToast('Недостаточно Искр для награды'); return; }
+          if (!isGod) updateSparks(-50);
           renderComments();
-          commStore[idx].unshift(`<b>${uid}:</b> Отправил автору награду (425 Искр автору, 75 Искр платформе)`);
+          commStore[idx].unshift(`<b>${uid}:</b> Отправил автору награду (42.5 Искр автору, 7.5 Искр платформе)`);
           showToast('Награда отправлена автору (85% зачислено автору, 15% комиссия платформы)!');
         };
+
 
         const bNext = document.createElement('button');
         bNext.textContent = 'Пройти заново или свайпните к следующей';
@@ -407,8 +516,9 @@
     function shareStory() {
       const link = location.origin + location.pathname + '?ref=' + uid;
       if (navigator.clipboard) navigator.clipboard.writeText(link);
-      showToast('Ссылка скопирована! Вы оба получите +2500 Искр:\n' + link);
+      showToast('Ссылка скопирована! Вы оба получите +30 Искр:\n' + link);
     }
+
 
 
     function applyToonFilter() {
@@ -431,7 +541,65 @@
       cx.fillRect(0, 0, w, h);
       cx.restore();
       cv.style.display = 'block';
+      document.getElementById('img-tools').style.display = 'flex';
       photoData = cv.toDataURL('image/jpeg', 0.6);
+    }
+    function clearSceneImage() {
+      photoData = '';
+      if (rawBmp && rawBmp.close) { rawBmp.close(); rawBmp = null; }
+      document.getElementById('fx-canvas').style.display = 'none';
+      const im = document.getElementById('fx-anim');
+      im.src = 'preview.jpg'; im.style.display = 'block';
+      document.getElementById('img-tools').style.display = 'none';
+      document.getElementById('in-photo').value = '';
+    }
+    function buildFluxPrompt() {
+      const st = document.getElementById('in-style').value;
+      const genreMap = {
+        'Аниме • Повседневность': 'slice of life school anime style, Makoto Shinkai lighting, vertical 9:16',
+        'Аниме • Киберпанк': 'cyberpunk neon city anime style, Blade Runner atmosphere, vertical 9:16',
+        'Аниме • Тёмное фэнтези': 'dark gothic fantasy anime style, Castlevania atmosphere, vertical 9:16',
+        'Аниме • Исекай': 'isekai fantasy world anime style, epic magic scenery, vertical 9:16',
+        'Аниме • Романтика': 'romantic emotional anime style, sunset warm colors, vertical 9:16',
+        'Манга • Хоррор': 'black and white psychological horror manga art, dramatic ink shadows, vertical 9:16',
+        'Манга • Детектив': 'black and white noir mystery manga art, atmospheric shadows, vertical 9:16',
+        'Манга • Сёнэн-экшен': 'dynamic shonen action manga art, high contrast ink, vertical 9:16'
+      };
+      const dict = {
+        'поезд': 'night train', 'лес': 'dark forest', 'город': 'futuristic city', 'школа': 'school classroom',
+        'дождь': 'rainy night', 'ночь': 'midnight', 'замок': 'ancient castle', 'дверь': 'mysterious door',
+        'детектив': 'detective', 'девушка': 'anime girl', 'парень': 'anime boy', 'меч': 'glowing sword',
+        'робот': 'cyborg', 'космос': 'starry space', 'дом': 'old house', 'комната': 'room interior'
+      };
+      const raw = (document.getElementById('in-text').value || document.getElementById('ai-idea').value || document.getElementById('in-title').value || 'mysterious scene').toLowerCase();
+      let enWords = [];
+      Object.keys(dict).forEach(k => { if (raw.includes(k)) enWords.push(dict[k]); });
+      const baseDesc = enWords.length ? enWords.join(', ') : 'cinematic dramatic scene';
+      return `${genreMap[st] || 'high quality anime illustration, vertical 9:16'}, ${baseDesc}, safe for work, PG-13, no text, no watermark`;
+    }
+    async function generateAiImage() {
+      if (!isGod && sparks < 30) { showToast('Нужно 30 Искр для генерации кадра 9:16'); return; }
+      const btn = document.getElementById('btn-gen-img');
+      btn.textContent = 'Генерация...'; btn.disabled = true;
+      try {
+        const res = await fetch('https://supabase.co', {
+          method: 'POST',
+          headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: buildFluxPrompt() })
+        });
+        const data = await res.json();
+        if (!data.img) throw new Error('empty');
+        if (!isGod) updateSparks(-30);
+        photoData = data.img;
+        document.getElementById('fx-canvas').style.display = 'none';
+        const im = document.getElementById('fx-anim');
+        im.src = photoData; im.style.display = 'block';
+        document.getElementById('img-tools').style.display = 'flex';
+        showToast('Кадр 9:16 готов! Можно оставить, перегенерировать или удалить.');
+      } catch (e) {
+        showToast('Не удалось сгенерировать кадр. Проверьте баланс или попробуйте снова.');
+      }
+      btn.textContent = 'ИИ-кадр 9:16 (30 Искр)'; btn.disabled = false;
     }
     document.getElementById('in-style').addEventListener('change', applyToonFilter);
     document.getElementById('in-photo').addEventListener('change', async function(e) {
@@ -446,6 +614,7 @@
           document.getElementById('fx-canvas').style.display = 'none';
           const im = document.getElementById('fx-anim');
           im.src = photoData; im.style.display = 'block';
+          document.getElementById('img-tools').style.display = 'flex';
         };
         r.readAsDataURL(file);
         return;
@@ -455,66 +624,158 @@
       rawBmp = await createImageBitmap(file, { resizeWidth: 420, resizeQuality: 'medium' });
       applyToonFilter();
     });
-    let draftSteps = [];
+
+    let draftSteps = [], needsModeration = false;
+    function checkImageNsfw(ctx, w, h) {
+      try {
+        const px = ctx.getImageData(0, 0, w, h).data;
+        let skin = 0, total = px.length / 4;
+        for (let i = 0; i < px.length; i += 4) {
+          const r = px[i], g = px[i + 1], b = px[i + 2];
+          if (r > 95 && g > 40 && b > 20 && r > g && r > b && Math.abs(r - g) > 15) skin++;
+        }
+        return (skin / total) > 0.58;
+      } catch (e) { return false; }
+    }
     function checkStoryClarity(txt) {
       if (!txt || txt.length < 18) return 'Напишите реплику героя (минимум 18 символов), картинка без сюжета не добавляется.';
+      if (/(порно|эротик|секс|насил|суицид|наркот|героин|кокаин|хуй|пизд|бляд|ебат|мудак)/i.test(txt)) return 'Фильтр безопасности 436-ФЗ: недопустимая лексика или тематика.';
       const words = txt.split(/\s+/).filter(w => /[а-яёa-z]{2,}/i.test(w));
       if (words.length < 3) return 'Сформулируйте осмысленную фразу минимум из 3 слов.';
-      if (/(.)\1{3,}/i.test(txt) || /[бвгджзйклмнпрстфхцчшщ]{6,}/i.test(txt)) return 'Ядро качества ИРЯ РАН: обнаружен случайный набор букв.';
+      if (/(.)\1{3,}/i.test(txt) || /[бвгджзйклмнпрстфхцчшщ]{6,}/i.test(txt)) return 'Аудит текста: обнаружен случайный набор букв.';
       const letters = txt.replace(/[^а-яёa-z]/gi, '');
       const vowels = letters.replace(/[^аеёиоуыэюяaeiouy]/gi, '');
       if (letters.length > 0 && (vowels.length / letters.length) < 0.2) return 'Текст не похож на живую речь — проверьте ясность реплики.';
       if (draftSteps.some(s => s.text.toLowerCase() === txt.toLowerCase())) return 'Такая сцена уже есть в этой новелле — придумайте продолжение сюжета.';
       return '';
     }
+    let editStepIdx = -1;
+    function renderDraftStrip() {
+      const strip = document.getElementById('draft-strip');
+      document.getElementById('draft-count').textContent = 'Собрано сцен: ' + draftSteps.length + ' (минимум 8)';
+      if (!strip) return;
+      if (!draftSteps.length) { strip.style.display = 'none'; return; }
+      strip.style.display = 'flex';
+      strip.innerHTML = draftSteps.map((st, i) => `<div onclick="loadDraftStep(${i})" style="width:46px; flex-shrink:0; cursor:pointer; text-align:center;">
+        <img src="${st.img || 'preview.jpg'}" onerror="this.onerror=null;this.src='story1_1.jpg';" style="width:46px; height:64px; object-fit:cover; border-radius:6px; border:2px solid ${editStepIdx === i ? '#D97757' : '#E5E2D9'};" />
+        <div style="font-size:10px; font-weight:700; color:#141413;">${i + 1}</div>
+      </div>`).join('');
+    }
+    function loadDraftStep(i) {
+      const st = draftSteps[i];
+      if (!st) return;
+      editStepIdx = i;
+      document.getElementById('in-text').value = st.text;
+      document.getElementById('in-c1').value = (st.choices && st.choices[0]) ? st.choices[0].t : 'Далее';
+      if (st.cam) document.getElementById('in-motion').value = st.cam;
+      if (st.sfx) document.getElementById('in-sound').value = st.sfx;
+      photoData = st.img || '';
+      document.getElementById('fx-canvas').style.display = 'none';
+      const im = document.getElementById('fx-anim');
+      im.src = photoData || 'preview.jpg'; im.style.display = 'block';
+      document.getElementById('img-tools').style.display = photoData ? 'flex' : 'none';
+      document.getElementById('btn-add-step').textContent = 'Сохранить сцену #' + (i + 1);
+      renderDraftStrip();
+    }
+    function saveDraftLocal() {
+      try {
+        localStorage.setItem('mxs_draft_wip', JSON.stringify({ title: document.getElementById('in-title').value, style: document.getElementById('in-style').value, steps: draftSteps }));
+        showToast('Черновик сохранён в памяти телефона (' + draftSteps.length + ' сцен).');
+      } catch (e) { showToast('Недостаточно памяти для черновика.'); }
+    }
+    (function restoreDraftWip() {
+      try {
+        const wip = JSON.parse(localStorage.getItem('mxs_draft_wip') || 'null');
+        if (wip && Array.isArray(wip.steps) && wip.steps.length) {
+          draftSteps = wip.steps;
+          if (wip.title) document.getElementById('in-title').value = wip.title;
+          if (wip.style) document.getElementById('in-style').value = wip.style;
+          renderDraftStrip();
+        }
+      } catch (e) {}
+    })();
+    function togglePriceBox() {
+      const isPaid = document.querySelector('input[name="pub-mode"]:checked').value === 'paid';
+      const box = document.getElementById('price-box');
+      box.style.display = isPaid ? 'block' : 'none';
+      if (isPaid) {
+        const freePubs = stories.filter(s => s.authorId === uid && !s.price).length;
+        const hint = document.getElementById('paid-gate-hint');
+        if (!isGod && freePubs < 3) {
+          hint.style.color = '#C62828';
+          hint.textContent = `Платный доступ откроется после 3 бесплатных новелл (опубликовано: ${freePubs} из 3).`;
+        } else {
+          hint.style.color = '#5E5D59';
+          hint.textContent = 'Доступ открыт. Рекомендуем цену 150–300 Искр (85% автору, 15% платформе).';
+        }
+      }
+    }
     function addSceneStep() {
       const text = document.getElementById('in-text').value.trim();
       const err = checkStoryClarity(text);
       if (err) { showToast(err); return false; }
+      const cv = document.getElementById('fx-canvas');
+      if (cv && cv.style.display === 'block' && checkImageNsfw(cv.getContext('2d'), cv.width, cv.height)) {
+        needsModeration = true;
+        showToast('Кадр помечен фильтром NSFW и после публикации пройдёт ручную проверку.');
+      }
       const btnText = document.getElementById('in-c1').value.trim() || 'Далее';
-      const stepNum = draftSteps.length;
       const camVal = document.getElementById('in-motion') ? document.getElementById('in-motion').value : 'zoom';
-      draftSteps.push({ img: photoData, cam: camVal, speaker: uid, text, choices: [{ t: btnText, next: stepNum + 1 }] });
+      const sfxVal = document.getElementById('in-sound') ? document.getElementById('in-sound').value : 'none';
+      if (editStepIdx >= 0 && draftSteps[editStepIdx]) {
+        draftSteps[editStepIdx] = { img: photoData, cam: camVal, sfx: sfxVal, speaker: uid, text, choices: [{ t: btnText, next: editStepIdx + 1 }] };
+        editStepIdx = -1;
+        document.getElementById('btn-add-step').textContent = '+ Добавить сцену';
+      } else {
+        const stepNum = draftSteps.length;
+        draftSteps.push({ img: photoData, cam: camVal, sfx: sfxVal, speaker: uid, text, choices: [{ t: btnText, next: stepNum + 1 }] });
+      }
       document.getElementById('in-text').value = '';
       document.getElementById('in-c1').value = '';
-      document.getElementById('fx-canvas').style.display = 'none';
-      document.getElementById('fx-anim').style.display = 'none';
-      if (rawBmp && rawBmp.close) { rawBmp.close(); rawBmp = null; }
-      photoData = '';
-      document.getElementById('draft-count').textContent = 'Собрано сцен в новелле: ' + draftSteps.length + ' (можно добавить ещё или опубликовать)';
+      clearSceneImage();
+      renderDraftStrip();
       return true;
     }
-
     function publishStory() {
+      const termsOk = document.getElementById('in-terms') ? document.getElementById('in-terms').checked : true;
+      if (!termsOk) { showToast('Подтвердите авторские права и соблюдение Пользовательского соглашения.'); return; }
       const title = document.getElementById('in-title').value.trim();
       if (title.length < 4 || /(.)\1{3,}/i.test(title)) { showToast('Введите понятное название новеллы (минимум 4 символа).'); return; }
       if (document.getElementById('in-text').value.trim()) {
         if (!addSceneStep()) return;
       }
-      if (draftSteps.length < 8) { showToast('Добавьте минимум 8 сцен, чтобы получилась полноценная увлекательная новелла!'); return; }
-      draftSteps[draftSteps.length - 1].choices = [];
+      if (draftSteps.length < 8) { showToast('Добавьте минимум 8 сцен, чтобы получилась полноценная новелла!'); return; }
+      const isPaid = document.querySelector('input[name="pub-mode"]:checked').value === 'paid';
+      let storyPrice = 0;
+      if (isPaid) {
+        const freePubs = stories.filter(s => s.authorId === uid && !s.price).length;
+        if (!isGod && freePubs < 3) { showToast(`Сначала опубликуйте 3 бесплатные новеллы (сейчас: ${freePubs} из 3).`); return; }
+        storyPrice = parseInt(document.getElementById('in-price').value || '150', 10);
+        if (storyPrice < 50 || storyPrice > 2000) { showToast('Укажите цену строго в диапазоне от 50 до 2 000 Искр.'); return; }
+      }
+      draftSteps.forEach((st, i) => { st.choices = i < draftSteps.length - 1 ? [{ t: (st.choices && st.choices[0] ? st.choices[0].t : 'Далее'), next: i + 1 }] : []; });
       const st = document.getElementById('in-style').value;
-      const newStory = { title, authorId: uid, authorName: authorNick, genre: st + ' • ' + authorNick, steps: draftSteps };
-
+      const newStory = { title, authorId: uid, authorName: authorNick, genre: st + ' • ' + authorNick, price: storyPrice, free: storyPrice === 0, steps: draftSteps };
       stories.unshift(newStory);
       try {
         const saved = JSON.parse(localStorage.getItem('mxs_user_stories') || '[]');
         saved.unshift(newStory);
         localStorage.setItem('mxs_user_stories', JSON.stringify(saved.slice(0, 15)));
+        localStorage.removeItem('mxs_draft_wip');
       } catch (e) {}
       fetch(SB_URL, {
         method: 'POST',
         headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ title: newStory.title, author_id: newStory.authorId, author_name: newStory.authorName, genre: newStory.genre, steps: newStory.steps })
-      }).then(r => { if (r.ok) showToast('Новелла опубликована в общую облачную ленту!'); }).catch(() => {});
-      draftSteps = [];
-
-
+        body: JSON.stringify({ title: newStory.title, author_id: newStory.authorId, author_name: newStory.authorName, genre: newStory.genre, steps: newStory.steps, is_approved: !needsModeration })
+      }).then(r => { if (r.ok) showToast(needsModeration ? 'Новелла отправлена на проверку модератору.' : 'Новелла опубликована в общую облачную ленту!'); needsModeration = false; }).catch(() => {});
+      draftSteps = []; editStepIdx = -1;
       document.getElementById('in-title').value = '';
-      document.getElementById('draft-count').textContent = 'Собрано сцен в новелле: 0';
-      updateSparks(15000);
+      renderDraftStrip();
+      updateSparks(20);
       idx = 0; stepIdx = 0; renderStory(); switchTab('feed');
     }
+
+
 
 
     let touchStartY = 0, isDraggingFeed = false;
@@ -598,9 +859,9 @@
     const unlockedStories = JSON.parse(localStorage.getItem('mxs_unlocked') || '{}');
     function playFromMarket(i, price) {
       if (price > 0 && !unlockedStories[i] && !isGod) {
-        if (sparks < price) { showToast('Недостаточно Искр! Поделитесь ссылкой (+2500 Искр)'); return; }
-
+        if (sparks < price) { showToast('Недостаточно Искр! Поделитесь ссылкой (+30 Искр)'); return; }
         updateSparks(-price);
+
         unlockedStories[i] = 1;
         localStorage.setItem('mxs_unlocked', JSON.stringify(unlockedStories));
       }
@@ -669,7 +930,7 @@
         if (q && !(s.title.toLowerCase().includes(q) || auth.toLowerCase().includes(q) || s.genre.toLowerCase().includes(q))) return '';
         const firstStep = s.steps && s.steps.length ? (s.steps.item ? s.steps.item(0) : s.steps.at(0)) : null;
         const cover = (firstStep && firstStep.img) || 'story1_1.jpg';
-        const price = isPro ? 500 : 0, open = !price || unlockedStories[i] || isGod, isOff = !!offlineSaved[s.title];
+        const price = isPro ? (s.price || 50) : 0, open = !price || unlockedStories[i] || isGod, isOff = !!offlineSaved[s.title];
         return `<div style="background:#FFF; border:1px solid #E5E2D9; border-radius:12px; padding:9px; display:flex; gap:10px; align-items:center;">
           <img src="${cover}" style="width:54px; height:72px; border-radius:8px; object-fit:cover; background:#141413; flex-shrink:0;" />
           <div style="flex:1; min-width:0;">
@@ -682,8 +943,9 @@
           </div>
           <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
             <button onclick="saveStoryOffline(${i})" title="Сохранить без интернета" style="padding:7px 8px; border-radius:9px; border:1px solid ${isOff ? '#D97757' : '#E5E2D9'}; background:${isOff ? 'rgba(217,119,87,0.12)' : '#FAF9F5'}; color:${isOff ? '#D97757' : '#5E5D59'}; font-size:11px; font-weight:700; cursor:pointer;">${isOff ? '✓' : '↓'}</button>
-            <button onclick="playFromMarket(${i}, ${price})" style="padding:7px 11px; border-radius:9px; border:none; background:${open ? '#141413' : '#D97757'}; color:#FAF9F5; font-size:11.5px; font-weight:700; cursor:pointer;">${open ? 'Играть ▶' : '⚡ 500'}</button>
+            <button onclick="playFromMarket(${i}, ${price})" style="padding:7px 11px; border-radius:9px; border:none; background:${open ? '#141413' : '#D97757'}; color:#FAF9F5; font-size:11.5px; font-weight:700; cursor:pointer;">${open ? 'Играть' : price + ' Искр'}</button>
           </div>
+
         </div>`;
 
       }).join('');
@@ -695,7 +957,7 @@
       const today = new Date().toISOString().slice(0, 10);
       const used = parseInt(localStorage.getItem('mxs_ai_' + today) || '0', 10);
       if (!isGod && used >= 3) { showToast('Суточный лимит Open Beta: 3 ИИ-сцены в день'); return; }
-      if (!isGod && sparks < 2500) { showToast('Нужно 2 500 Искр (поделитесь ссылкой с другом)'); return; }
+      if (!isGod && sparks < 10) { showToast('Нужно 10 Искр (поделитесь ссылкой с другом)'); return; }
 
       const btn = document.getElementById('btn-ai-gen');
       btn.textContent = '⏳...'; btn.disabled = true;
@@ -707,20 +969,21 @@
         if (!document.getElementById('in-title').value) document.getElementById('in-title').value = (data && data.title) || idea;
         document.getElementById('in-text').value = (data && data.text) || ('Загадочная история началась: ' + idea + '. Впереди ждал непростой выбор...');
         document.getElementById('in-c1').value = (data && data.btn) || 'Сделать шаг вперёд';
-        if (!isGod) { localStorage.setItem('mxs_ai_' + today, used + 1); updateSparks(-2500); }
+        if (!isGod) { localStorage.setItem('mxs_ai_' + today, used + 1); updateSparks(-10); }
       } catch (e) {
         if (!document.getElementById('in-title').value) document.getElementById('in-title').value = idea;
         document.getElementById('in-text').value = 'Новая глава: ' + idea + '. Тень скользнула за спиной, заставив сердце биться быстрее...';
         document.getElementById('in-c1').value = 'Обернуться и проверить';
       }
-      btn.textContent = '✨ ИИ-сцена'; btn.disabled = false;
+      btn.textContent = 'ИИ-текст'; btn.disabled = false;
     }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     renderStory();
   </script>
   <article class="sr-only">
     <h1>MX-Step — вертикальная свайп-лента визуальных новелл и No-Code конструктор историй в браузере</h1>
-    <p>Играйте в интерактивные аниме и манга новеллы онлайн на смартфоне за 0,2 секунды без скачивания и регистрации. Создавайте свои ветвящиеся квесты с камерой и проверкой текста по нормам ИРЯ РАН.</p>
+    <p>Играйте в интерактивные аниме и манга новеллы онлайн на смартфоне за 0,2 секунды без скачивания и регистрации. Создавайте свои ветвящиеся квесты 9:16 и проверяйте текст по академическим нормам русского языка.</p>
+
     <h2>Каталог интерактивных новелл MX-Step</h2>
     <ul>
       <li><strong>Стальной Ангел: Код Небесного Города</strong> (Киберпанк-экшен, 3 финала) — история девушки-киборга в Железном Городе, трек Моторбола, поиск Ядра Берсерка и путь в Небесный Город.</li>
