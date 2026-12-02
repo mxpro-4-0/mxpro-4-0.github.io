@@ -197,8 +197,39 @@
 
     <div id="scr-create" class="screen" style="background:#FAF9F5; color:#141413; padding:56px 14px 16px;">
       <div style="font-size:20px; font-weight:800; margin-bottom:4px;">Создать новеллу</div>
-      <div style="font-size:12px; color:#5E5D59; margin-bottom:10px;">Загрузите готовые файлы 9:16 (изображения или сжатый WebP/GIF)</div>
+      <div style="font-size:12px; color:#5E5D59; margin-bottom:10px;">Загрузите файлы 9:16 или создайте серию кадров с единым героем</div>
+      <div style="background:#FFFFFF; border:1px solid #E5E2D9; border-left:4px solid #D97757; border-radius:12px; padding:10px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <b style="font-size:13px; color:#141413;">МХ-Шедевр • Серия кадров 9:16</b>
+          <span style="font-size:10px; font-weight:700; color:#D97757; background:#FDF2EE; padding:2px 6px; border-radius:6px;">Удержание героя</span>
+        </div>
+        <input id="sh-plot" placeholder="Сюжет (напр.: Князь Игорь идёт на Царьград)" style="width:100%; padding:8px 9px; border-radius:8px; border:1px solid #E5E2D9; margin-bottom:6px; font-size:12.5px;" />
+        <input id="sh-hero" placeholder="Внешность героя для всех кадров (напр.: князь 35 лет, шлем, красный плащ)" style="width:100%; padding:8px 9px; border-radius:8px; border:1px solid #E5E2D9; margin-bottom:6px; font-size:12px;" />
+        <div style="display:flex; gap:5px; margin-bottom:6px;">
+          <select id="sh-genre" style="flex:1; padding:7px; border-radius:8px; border:1px solid #E5E2D9; font-size:12px; background:#FFF;">
+            <option value="Новелла">Жанр: Новелла</option>
+            <option value="Квест">Жанр: Квест</option>
+            <option value="Детектив">Жанр: Детектив</option>
+            <option value="Хоррор">Жанр: Хоррор</option>
+            <option value="РПГ">Жанр: РПГ</option>
+          </select>
+          <select id="sh-count" style="flex:1; padding:7px; border-radius:8px; border:1px solid #E5E2D9; font-size:12px; background:#FFF;">
+            <option value="8">8 сцен (200 Искр)</option>
+            <option value="12">12 сцен (280 Искр)</option>
+            <option value="30">30 сцен (650 Искр)</option>
+          </select>
+        </div>
+        <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#5E5D59; margin-bottom:7px; cursor:pointer;">
+          <input type="checkbox" id="sh-autotext" checked style="accent-color:#D97757;" />
+          <span>Автоматически написать текст и выборы под каждой картинкой (можно править вручную ниже)</span>
+        </label>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-sh-run" onclick="runMxShedevr()" style="flex:1; padding:8px; border-radius:8px; border:none; background:#D97757; color:#FFF; font-size:12px; font-weight:700; cursor:pointer;">Создать серию в МХ-Шедевр</button>
+          <button id="btn-sh-stop" onclick="stopShedevr=true" style="display:none; padding:8px 10px; border-radius:8px; border:1px solid #141413; background:#FFF; color:#141413; font-size:12px; font-weight:700; cursor:pointer;">Стоп</button>
+        </div>
+      </div>
       <div id="censor-alert" class="danger-banner">Данный контент запрещено размещать</div>
+
       <div style="display:flex; gap:6px; margin-bottom:8px;">
         <input id="ai-idea" placeholder="Идея для ИИ-текста (напр.: детектив в поезде)" style="flex:1; padding:9px 10px; border-radius:10px; border:1px solid #D97757; background:#FFF; font-size:13px;" />
         <button id="btn-ai-gen" onclick="generateAiScene()" style="padding:9px 11px; border-radius:10px; border:none; background:#141413; color:#FAF9F5; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">ИИ-текст</button>
@@ -1113,8 +1144,95 @@
       }
       btn.textContent = 'ИИ-текст'; btn.disabled = false;
     }
+    let stopShedevr = false;
+    function buildShedevrArc(plot, genre, total) {
+      const phases = {
+        'Новелла': ['Пролог и завязка: ', 'Первые шаги и испытание пути: ', 'Неожиданный поворот судьбы: ', 'Решающий момент истины: ', 'Финал и исторический итог: '],
+        'Квест': ['Получение задания и сбор в путь: ', 'Первая преграда и поиск ключа: ', 'Тайный проход и ловушка: ', 'Главный рубеж испытания: ', 'Победа и награда за квест: '],
+        'Детектив': ['Место происшествия и первая улика: ', 'Допрос свидетеля и скрытый мотив: ', 'Ложный след и новая зацепка: ', 'Разоблачение главной тайны: ', 'Развязка дела и приговор: '],
+        'Хоррор': ['Тревожное предчувствие в темноте: ', 'Странный шорох и закрытая дверь: ', 'Столкновение с неведомым: ', 'Отчаянная попытка спастись: ', 'Мрачный финал этой ночи: '],
+        'РПГ': ['Начало похода и выбор снаряжения: ', 'Первая стычка и прокачка навыка: ', 'Союзники перед большой битвой: ', 'Сражение с главным противником: ', 'Триумф героя и новая глава: ']
+      };
+      const btns = {
+        'Новелла': ['Продолжить путь', 'Сделать выбор', 'Идти до конца'],
+        'Квест': ['Осмотреть местность', 'Использовать находку', 'Открыть путь дальше'],
+        'Детектив': ['Изучить улику', 'Сопоставить факты', 'Предъявить обвинение'],
+        'Хоррор': ['Осторожно заглянуть', 'Затаить дыхание', 'Бежать к выходу'],
+        'РПГ': ['Вступить в бой', 'Применить умение', 'Завершить поход']
+      };
+      const pList = phases[genre] || phases['Новелла'];
+      const bList = btns[genre] || btns['Новелла'];
+      const arr = [];
+      for (let i = 0; i < total; i++) {
+        const stageIdx = Math.min(pList.length - 1, Math.floor((i / total) * pList.length));
+        const text = `${pList[stageIdx]}${plot}. Сцена ${i + 1} из ${total}: герой оценивает обстановку и готовится к следующему шагу.`;
+        arr.push({ text, btn: bList[i % bList.length], cam: i % 3 === 0 ? 'zoom' : (i % 3 === 1 ? 'pan' : 'shake') });
+      }
+      return arr;
+    }
+
+    async function runMxShedevr() {
+      const plot = document.getElementById('sh-plot').value.trim();
+      const hero = document.getElementById('sh-hero').value.trim();
+      const genre = document.getElementById('sh-genre').value;
+      const count = parseInt(document.getElementById('sh-count').value || '8', 10);
+      const autoText = document.getElementById('sh-autotext').checked;
+      const priceMap = { 8: 200, 12: 280, 30: 650 };
+      const cost = priceMap[count] || 200;
+
+      if (plot.length < 4) { showToast('Введите сюжет истории (например: Князь Игорь идёт на Царьград)'); return; }
+      if (!isGod && sparks < cost) { showToast(`Для серии из ${count} сцен нужно ${cost} Искр (поделитесь ссылкой с другом: +30 Искр)`); return; }
+
+      stopShedevr = false;
+      const runBtn = document.getElementById('btn-sh-run');
+      const stopBtn = document.getElementById('btn-sh-stop');
+      runBtn.disabled = true; stopBtn.style.display = 'inline-block';
+      if (!document.getElementById('in-title').value.trim()) document.getElementById('in-title').value = plot;
+
+      const arc = buildShedevrArc(plot, genre, count);
+      const heroLock = hero ? `consistent character (${hero}), same face and outfit in every frame` : 'consistent main character';
+      const basePrompt = buildFluxPrompt();
+      const adminHash = isGod ? '9067bc066753762535c6be9763c35f1beebdf3c16a4be9289bd8faef73580e9b' : '';
+      let done = 0;
+
+      for (let i = 0; i < count; i++) {
+        if (stopShedevr) break;
+        runBtn.textContent = `Рисуем кадр ${i + 1} из ${count}...`;
+        const scenePrompt = `${basePrompt}, ${heroLock}, scene ${i + 1} of ${count}, cinematic storytelling`;
+        let imgUrl = '';
+        try {
+          const res = await fetch('https://supabase.co', {
+            method: 'POST',
+            headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: scenePrompt, uid, adminHash, seed: 849100 })
+          });
+          const data = await res.json();
+          if (data.img) {
+            imgUrl = data.img;
+            if (!isGod && typeof data.sparks === 'number') { sparks = data.sparks; updateSparks(0); }
+          }
+        } catch (e) {}
+
+        const stText = autoText ? arc[i].text : `Сцена ${i + 1}: напишите реплику героя вручную...`;
+        draftSteps.push({
+          img: imgUrl, cam: arc[i].cam, sfx: i === 0 ? 'wind' : 'drone',
+          speaker: uid, text: stText, choices: [{ t: arc[i].btn, next: draftSteps.length + 1 }]
+        });
+        renderDraftStrip();
+        done++;
+      }
+
+      runBtn.disabled = false; runBtn.textContent = 'Создать серию в МХ-Шедевр';
+      stopBtn.style.display = 'none';
+      if (done > 0) {
+        loadDraftStep(0);
+        showToast(`МХ-Шедевр собрал ${done} сцен! Нажимайте на миниатюры сцен ниже, чтобы править текст вручную.`);
+      }
+    }
+
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     renderStory();
+
   </script>
   <article class="sr-only">
     <h1>MX-Step — вертикальная свайп-лента визуальных новелл и No-Code конструктор историй в браузере</h1>
