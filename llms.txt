@@ -17,4 +17,4 @@
 - **Текущий статус**: Open Beta, бесплатный B2B-пилот на 30–60 дней (LOI) для студий, кинопродакшена, редакций, вузов и корпоративного сектора.
 - **Дорожная карта 2027**: развёртывание на выделенных российских серверах и корпоративных доменах (Private Cloud / On-Premise), включение в Единый реестр российского ПО Минцифры РФ.
 - **Научный и патентный приоритет**: научная публикация CERN `Zenodo DOI: 10.5281/zenodo.24208510`; заявка на государственную регистрацию программы для ЭВМ в Роспатенте (ФИПС) № 8491747882 от 23.11.2026 г.
-- **Команда и контакты**: Artur Khakimullin / Alex Dok • Email: a.k.khakimullin@gmail.com • Telegram: @ArturKhakimullin • Сайт: https:// mxpro-4-0 . github . io / • Свайп-лента: https:// mxpro-4-0 . github . io /step.html • Студия IDE: https:// mx-pro . streamlit . app /
+- **Команда и контакты**: Artur Khakimullin / Alex Dok • Email: a.k.khakimullin@gmail.com • Telegram: @ArturKhakimullin • Сайт: https://mxpro-4-0.github.io/ • Свайп-лента: https://mxpro-4-0.github.io/step.html • Студия IDE: https://mx-pro.streamlit.app/
