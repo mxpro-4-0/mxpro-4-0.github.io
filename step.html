@@ -1201,7 +1201,7 @@
         const scenePrompt = `${basePrompt}, ${heroLock}, scene ${i + 1} of ${count}, cinematic storytelling`;
         let imgUrl = '';
         try {
-          const res = await fetch('https://supabase.co', {
+          const res = await fetch('https://srflgmidyrzhenzzdzvc.supabase.co/functions/v1/flux-gen', {
             method: 'POST',
             headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify({ prompt: scenePrompt, uid, adminHash, seed: 849100 })
