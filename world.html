@@ -725,10 +725,10 @@
     };
     let curLoc = 'street', onRoof = false, shardTaken = false;
     let timeCapsule = localStorage.getItem('mxs_capsule') || 'Добро пожаловать в MX-Оазис! Оставь здесь своё послание для других игроков.';
-    function getBlueSparks() { return parseInt(localStorage.getItem('mxs_sparks') || '250000', 10); }
+    function getBlueSparks() { return parseInt(localStorage.getItem('mxs_sparks_v2') || '60', 10); }
+    function getOrangeSparks() { return parseInt(localStorage.getItem('mxs_orange_v2') || '0', 10); }
+    function addBlueSparks(d) { localStorage.setItem('mxs_sparks_v2', Math.max(0, getBlueSparks() + d)); updHud(); }
 
-    function getOrangeSparks() { return parseInt(localStorage.getItem('mxs_orange_sparks') || '0', 10); }
-    function addBlueSparks(d) { localStorage.setItem('mxs_sparks', Math.max(0, getBlueSparks() + d)); updHud(); }
     function updHud() {
       const place = onRoof ? 'Крыша башни (60м)' : 'Площадь';
       document.getElementById('hud-stat').textContent = `${place} • Синие: ${getBlueSparks().toLocaleString('ru-RU')} • Оранжевые: ${getOrangeSparks().toLocaleString('ru-RU')}`;
