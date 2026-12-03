@@ -455,20 +455,7 @@
           }
         }).catch(() => {});
     }, 1200);
-    if (false) fetch('')
 
-      .then(r => r.ok ? r.json() : [])
-      .then(rows => {
-        if (!Array.isArray(rows) || !rows.length) return;
-        const localTitles = new Set(stories.map(s => s.title));
-        const cloud = rows.filter(r => !localTitles.has(r.title)).map(r => ({
-          id: r.id, plays: r.plays || 1, title: r.title, authorId: r.author_id, authorName: r.author_name, genre: r.genre, steps: r.steps
-        }));
-        if (cloud.length) {
-          stories.splice(userStories.length, 0, ...cloud);
-          if (typeof renderMarket === 'function') renderMarket(curMktFlt);
-        }
-      }).catch(() => {});
 
 
 
