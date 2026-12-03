@@ -440,8 +440,23 @@
     function saveProgress() {
       try { localStorage.setItem('mxs_progress', JSON.stringify({ idx, stepIdx, stepHistory, bag })); } catch (e) {}
     }
+    setTimeout(() => {
+      fetch(SB_URL + '?select=*&order=plays.desc,id.desc&limit=30', { headers: { apikey: SB_KEY } })
+        .then(r => r.ok ? r.json() : [])
+        .then(rows => {
+          if (!Array.isArray(rows) || !rows.length) return;
+          const localTitles = new Set(stories.map(s => s.title));
+          const cloud = rows.filter(r => !localTitles.has(r.title)).map(r => ({
+            id: r.id, plays: r.plays || 1, title: r.title, authorId: r.author_id, authorName: r.author_name, genre: r.genre, steps: r.steps
+          }));
+          if (cloud.length) {
+            stories.splice(userStories.length, 0, ...cloud);
+            if (typeof renderMarket === 'function') renderMarket(curMktFlt);
+          }
+        }).catch(() => {});
+    }, 1200);
+    if (false) fetch('')
 
-    fetch(SB_URL + '?select=*&order=plays.desc,id.desc&limit=30', { headers: { apikey: SB_KEY } })
       .then(r => r.ok ? r.json() : [])
       .then(rows => {
         if (!Array.isArray(rows) || !rows.length) return;
@@ -667,14 +682,25 @@
       const mine = stories.filter(s => s.authorId === uid);
       box.innerHTML = mine.length ? mine.map(s => `<div style="background:#FFF; border:1px solid #E5E2D9; border-radius:10px; padding:8px 10px; font-size:12.5px;"><b>${s.title}</b> • ${s.steps.length} сцен (${authorNick})</div>`).join('') : '<div style="font-size:12px; color:#8E8C86;">Пока нет опубликованных миров. Создайте первый во вкладке «＋ Создать».</div>';
     }
+    function stopBgAudio() {
+      clearInterval(bgMusicTimer);
+      bgMusicTimer = null;
+      curMood = '';
+      if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopBgAudio(); });
+    window.addEventListener('pagehide', stopBgAudio);
     function switchTab(t) {
       ['feed','create','top','profile'].forEach(k => {
         document.getElementById('scr-' + k).classList.toggle('active', k === t);
         document.getElementById('nav-' + k).classList.toggle('active', k === t);
       });
+      if (t !== 'feed') stopBgAudio();
+      else renderStory();
       if (t === 'top') renderMarket('all');
       if (t === 'profile') renderMyWorks();
     }
+
 
 
 
