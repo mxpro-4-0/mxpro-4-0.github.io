@@ -765,7 +765,7 @@
       try {
         const adminHash = isGod ? '9067bc066753762535c6be9763c35f1beebdf3c16a4be9289bd8faef73580e9b' : '';
         const res = await fetch('https://srflgmidyrzhenzzdzvc.supabase.co/functions/v1/flux-gen', {
-          method: 'POST',
+          method: 'POST', 
           headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
           body: JSON.stringify({ prompt: buildFluxPrompt(), uid, adminHash })
         });
