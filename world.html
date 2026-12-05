@@ -781,12 +781,9 @@
         const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.15, 10), new THREE.MeshBasicMaterial({ color: 0xfef3c7 })); cup.position.set(0.28, 1.16, 0.28);
         g.add(body, head, cap, glasses, donut, cup); g.position.set(x, 0, z); scene.add(g); return g;
       }
-      const cop1 = make3DNpc('Mike.gltf', 0.34);
-      cop1.position.set(-2.6, 0, -4.2);
-      scene.add(cop1);
-
-
+      let cop1 = null;
         function makeRealistic3DChar(isFemale, suitCol) {
+
         const g = new THREE.Group();
         const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.78, 12), new THREE.MeshStandardMaterial({ color: 0x0f172a })); legL.position.set(-0.11, 0.39, 0);
         const legR = legL.clone(); legR.position.x = 0.11;
@@ -843,7 +840,11 @@
         attachGlbModel(g, file, scaleVal, false);
         return g;
       }
+      cop1 = make3DNpc('Mike.gltf', 0.34);
+      cop1.position.set(-2.6, 0, -4.2);
+      scene.add(cop1);
       const lootboxMesh = make3DNpc('Lootbox.gltf', 1.35);
+
       lootboxMesh.position.set(3.6, 0, -5.8);
       lootboxMesh.rotation.y = -0.45;
       scene.add(lootboxMesh);
@@ -1016,9 +1017,10 @@
     function toggleRoof(up) {
       onRoof = up;
       player.y = up ? 28 : 0;
-      if (up) { player.x = -11; player.z = 0; }
+      if (up) { player.x = -22; player.z = 0; }
       updHud();
     }
+
     function openFaqMenu() {
       openVnCard('Стойка Информации • FAQ MX-Оазиса', 'Выберите вопрос о правилах и возможностях мира:', [
         { label: 'В чём разница Синих и Оранжевых Искр?', fn: () => openVnCard('Двухконтурные Искры', 'Синие Искры — бесплатные бонусы за игры и квесты. Оранжевые Искры приобретаются по СБП и выводятся на карту по закону РФ (422-ФЗ) при наличии лицензии.', [{ label: 'Назад к FAQ', fn: openFaqMenu }]) },
