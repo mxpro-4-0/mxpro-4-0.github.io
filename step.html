@@ -770,29 +770,29 @@
     async function generateAiImage() {
       if (!isGod && sparks < 30) { showToast('Нужно 30 Искр для генерации кадра 9:16'); return; }
       const btn = document.getElementById('btn-gen-img');
-      btn.textContent = 'Генерация...'; btn.disabled = true;
+      btn.textContent = 'GigaChat рисует...'; btn.disabled = true;
       try {
         const adminHash = isGod ? '9067bc066753762535c6be9763c35f1beebdf3c16a4be9289bd8faef73580e9b' : '';
         const res = await fetch('https://srflgmidyrzhenzzdzvc.supabase.co/functions/v1/flux-gen', {
-          method: 'POST', 
+          method: 'POST',
           headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: buildFluxPrompt(), uid, adminHash })
+          body: JSON.stringify({ prompt: buildFluxPrompt(), uid, adminHash, provider: 'gigachat' })
         });
         const data = await res.json();
         if (!data.img) throw new Error(data.error || 'empty');
         if (!isGod && typeof data.sparks === 'number') { sparks = data.sparks; updateSparks(0); }
         photoData = data.img;
-
         document.getElementById('fx-canvas').style.display = 'none';
         const im = document.getElementById('fx-anim');
         im.src = photoData; im.style.display = 'block';
         document.getElementById('img-tools').style.display = 'flex';
-        showToast('Кадр 9:16 готов! Можно оставить, перегенерировать или удалить.');
+        showToast('Кадр 9:16 готов (GigaChat / Kandinsky)!');
       } catch (e) {
-        showToast('Не удалось сгенерировать кадр. Проверьте баланс или попробуйте снова.');
+        showToast('Ответ сервера: ' + (e.message || e));
       }
       btn.textContent = 'ИИ-кадр 9:16 (30 Искр)'; btn.disabled = false;
     }
+
     document.getElementById('in-style').addEventListener('change', applyToonFilter);
     document.getElementById('in-photo').addEventListener('change', async function(e) {
       const file = e.target.files.item(0);
