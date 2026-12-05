@@ -823,7 +823,7 @@
       if (near) {
         if (near.isFaq) { openFaqMenu(); return; }
         openVnCard(near.name, `«${near.lines}»`, [
-          { label: 'Угостить кофе (-100 Синих Искр)', fn: () => { const audit = BellAntifraudEngine.verifyTx(near.name, 100, 'coffee'); if (!audit.ok) { openVnCard('Фильтр Белла (S = ' + audit.s + ')', 'Обнаружена аномальная частота однотипных транзакций (S > 2.0). Операция временно приостановлена.', [{ label: 'Понятно' }]); return; } addBlueSparks(-100); openVnCard(near.name, `Спасибо за тёплый кофе! Индекс честности сделки S = ${audit.s} ≤ 2.0.`, [{ label: 'Продолжить' }]); } },
+          { label: 'Угостить кофе (-100 Синих Искр)', fn: () => { const audit = BellAntifraudEngine.verifyTx(near.name, 100, 'coffee'); if (!audit.ok) { openVnCard('Антифрод-защита MXPro', 'Обнаружена аномальная частота однотипных операций. Действие временно приостановлено.', [{ label: 'Понятно' }]); return; } addBlueSparks(-100); openVnCard(near.name, 'Спасибо за тёплый кофе! Операция подтверждена контуром безопасности MXPro.', [{ label: 'Продолжить' }]); } },
           { label: 'Завершить разговор' }
         ]);
 
