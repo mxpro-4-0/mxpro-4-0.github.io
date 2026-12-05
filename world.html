@@ -571,11 +571,33 @@
         g.userData = { legL, legR };
         return g;
       }
+      const mixers = [];
+      function attachGlbModel(targetGroup, fileName, scaleVal, isHeroFlag) {
+        if (!window.THREE || !THREE.GLTFLoader) return;
+        new THREE.GLTFLoader().load(fileName, gltf => {
+          targetGroup.clear();
+          const m = gltf.scene; m.scale.set(scaleVal, scaleVal, scaleVal);
+          targetGroup.add(m);
+          if (fileName === 'Lootbox.gltf') {
+            m.traverse(o => { if (o.name && o.name.toLowerCase().includes('top')) targetGroup.userData.lid = o; });
+          }
+          if (gltf.animations && gltf.animations.length) {
+            const mx = new THREE.AnimationMixer(m);
+            const idleClip = gltf.animations.find(a => /idle_neutral|idle/i.test(a.name)) || gltf.animations[0];
+            const walkClip = gltf.animations.find(a => /run|walk/i.test(a.name)) || idleClip;
+            const idleAct = mx.clipAction(idleClip);
+            const walkAct = mx.clipAction(walkClip);
+            idleAct.play();
+            targetGroup.userData.idleAct = idleAct;
+            targetGroup.userData.walkAct = walkAct;
+            targetGroup.userData.isHero = !!isHeroFlag;
+            mixers.push(mx);
+          }
+        }, undefined, () => {});
+      }
       const heroMesh = makeRealistic3DChar(playerGender === 'female', playerGender === 'female' ? 0xf472b6 : 0x38bdf8);
       scene.add(heroMesh);
-      const heroGlb = playerGender === 'female' ? 'hero_female.glb' : 'hero_male.glb';
-      attachGlbModel(heroMesh, heroGlb, 1.05);
-
+      attachGlbModel(heroMesh, playerGender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true);
       const loungeGroup = [];
       const traffic = [0x38bdf8, 0xf472b6].map((col, idx) => {
         const car = new THREE.Group();
@@ -588,96 +610,28 @@
         scene.add(car);
         return { m: car, x: 9.2, z: cz };
       });
-
-
-
-      function makeCitizenMesh(grpType, idx) {
-        const g = new THREE.Group();
-        const palettes = {
-          elder: [0x78716c, 0x57534e, 0x64748b, 0x92400e, 0x475569],
-          girl: [0xf472b6, 0xe879f9, 0x38bdf8, 0xfb7185, 0xa855f7, 0xfacc15, 0x2dd4bf],
-          guy: [0x0284c7, 0x4f46e5, 0x16a34a, 0xea580c, 0x0891b2, 0x7c3aed, 0x2563eb],
-          office: [0x0f172a, 0x1e293b, 0x334155, 0x172554, 0x1e1b4b, 0x27272a, 0x0c4a6e],
-          tourist: [0xf59e0b, 0x10b981, 0xf97316, 0x06b6d4, 0x84cc16, 0xec4899, 0x6366f1, 0xeab308]
-        };
-        const col = palettes[grpType][idx % palettes[grpType].length];
-        const hScale = grpType === 'elder' ? 0.92 : (grpType === 'girl' ? 0.96 : 1.02);
-        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.68, 0.16), new THREE.MeshStandardMaterial({ color: grpType === 'office' ? 0x090d16 : 0x1e293b })); legL.position.set(-0.11, 0.34, 0);
-        const legR = legL.clone(); legR.position.x = 0.11;
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.66, 0.24), new THREE.MeshStandardMaterial({ color: col })); torso.position.y = 1.01;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfde6d8 })); head.position.y = 1.54;
-        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 10), new THREE.MeshStandardMaterial({ color: grpType === 'elder' ? 0xe2e8f0 : (idx % 2 ? 0x1e1b4b : 0x78350f) })); hair.position.set(0, 1.59, -0.03);
-        g.add(legL, legR, torso, head, hair);
-        if (grpType === 'office' || grpType === 'tourist') {
-          const bag = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, grpType === 'tourist' ? 0.2 : 0.08), new THREE.MeshBasicMaterial({ color: grpType === 'tourist' ? 0xfde047 : 0x451a03 }));
-          bag.position.set(grpType === 'tourist' ? 0 : 0.26, grpType === 'tourist' ? 1.05 : 0.55, grpType === 'tourist' ? -0.18 : 0);
-          g.add(bag);
-        }
-        g.scale.set(1, hScale, 1); return g;
-      }
-      const mixers = [];
-      function attachGlbModel(targetGroup, fileName, scaleVal) {
-        if (!window.THREE || !THREE.GLTFLoader) return;
-        new THREE.GLTFLoader().load(fileName, gltf => {
-          targetGroup.clear();
-          const m = gltf.scene; m.scale.set(scaleVal, scaleVal, scaleVal);
-          targetGroup.add(m);
-          m.traverse(o => {
-            if (o.isBone) {
-              const n = o.name.toLowerCase();
-              const isHero = fileName.startsWith('hero_');
-              const ang = isHero ? -1.25 : 1.22;
-              if (n.includes('upperarm') && (n.includes('_l_') || n.includes('left') || n.startsWith('l_'))) { o.rotation.z = ang; targetGroup.userData.armL = o; }
-              if (n.includes('upperarm') && (n.includes('_r_') || n.includes('right') || n.startsWith('r_'))) { o.rotation.z = -ang; targetGroup.userData.armR = o; }
-              if (n.includes('upperleg') && (n.includes('_l_') || n.includes('left') || n.startsWith('l_'))) { targetGroup.userData.legL = o; }
-              if (n.includes('upperleg') && (n.includes('_r_') || n.includes('right') || n.startsWith('r_'))) { targetGroup.userData.legR = o; }
-            }
-          });
-
-          if (gltf.animations && gltf.animations.length) {
-            const mx = new THREE.AnimationMixer(m);
-            mx.clipAction(gltf.animations[0]).play();
-            mixers.push(mx);
-          }
-        }, undefined, () => {});
-      }
-
-      traffic.forEach((tr, i) => attachGlbModel(tr.m, i % 2 ? 'car_cyber.glb' : 'car_sport.glb', 1));
-      [
-        ['girl', 0, 7.3, -10.2, 1.3, 'bot_girl.glb'], ['guy', 1, 7.5, -11.4, 2.8, 'bot_guy.glb'],
-        ['girl', 2, 7.2, -14.8, 1.5, ''], ['guy', 3, 7.6, -15.9, 2.9, '']
-      ].forEach(([tp, ix, gx, gz, rot, glb], idx) => {
-        const gm = makeCitizenMesh(tp, ix);
-        gm.position.set(gx, 0, gz); gm.rotation.y = rot; scene.add(gm);
-        if (glb) attachGlbModel(gm, glb, 1.05);
-        loungeGroup.push({ m: gm, phase: idx * 1.4, baseRot: rot });
-      });
-
       const walkers = [];
-      const specs = [
-        ['elder', 2, 0.004, 'Пожилой горожанин', 'Отдыхает у сакуры и любуется закатом'],
-        ['girl', 4, 0.008, 'Девушка', 'Рассматривает платья в витрине бутика'],
-        ['guy', 4, 0.010, 'Парень', 'Идёт вдоль неоновых вывесок к клубу'],
-        ['office', 3, 0.013, 'Офисный сотрудник', 'Спешит в бизнес-центр с кейсом'],
-        ['tourist', 3, 0.006, 'Турист', 'Фотографирует небоскрёбы и Млечный Путь']
-      ];
-      specs.forEach(([type, count, speed, label, act], gIdx) => {
-        for (let k = 0; k < count; k++) {
-          const m = makeCitizenMesh(type, k);
-          const sx = ((gIdx * 5 + k * 3) % 21) - 10, sz = ((gIdx * 7 + k * 4) % 23) - 11;
-          m.position.set(sx, 0, sz); scene.add(m);
-          walkers.push({ m, type, label: `${label} #${k + 1}`, act, sp: speed, tx: -sx, tz: -sz, pause: (k * 40) % 120 });
-        }
-      });
-
-
+      function make3DNpc(file, scaleVal) {
+        const g = new THREE.Group();
+        attachGlbModel(g, file, scaleVal, false);
+        return g;
+      }
+      const lootboxMesh = make3DNpc('Lootbox.gltf', 1.35);
+      lootboxMesh.position.set(3.6, 0, -5.8);
+      lootboxMesh.rotation.y = -0.45;
+      scene.add(lootboxMesh);
+      let lootboxOpened = false;
       npcs = [
         { name: 'Патруль MX-Оазиса', mesh: cop1, isCop: true, x: -1.35, z: 5.3, lines: ['Соблюдайте правила MX-Оазиса. Добро пожаловать в мегаполис!', 'Отличный кофе и пончики сегодня в Сакуре, правда, напарник?'] },
-        { name: 'Гид Стойки FAQ', mesh: makeCharPlane('npc2', 1.75, 0xbae6fd), isFaq: true, x: 0, z: -8.2, lines: ['Привет! Я бот-консультант MX-Оазиса. Нажми «ДЕЙСТВИЕ», чтобы открыть FAQ по игре!', 'На площади гуляют 34 жителя с разными ролями — подойди к любому!'] },
-        { name: 'Бариста Сакуры', mesh: makeCharPlane('npc1', 1.75, 0xfbcfe8), x: -11.5, z: 0, lines: ['Заходи в Кафе «Сакура»! Угости друга кофе или купи пирожное.', 'С крыши башни открывается лучший вид на Млечный Путь!'] },
-        { name: 'Охранник Клуба Аксис', mesh: makeCharPlane('npc1', 1.85, 0x94a3b8), x: 11.5, z: -10, lines: ['Ночной клуб «Аксис» открыт. Вход по пропуску или за Искры.', 'Соблюдайте порядок на площади — патруль рядом!'] }
+        { name: 'Гид Стойки FAQ', mesh: make3DNpc('Suit.gltf', 1.08), isFaq: true, x: 0, z: -8.0, lines: ['Привет! Я 3D-консультант MX-Оазиса. Нажми «ДЕЙСТВИЕ», чтобы открыть FAQ по игре!', 'На площади появились новые 3D-жители и интерактивный сундук!'] },
+        { name: 'Бариста Сакуры', mesh: make3DNpc('Punk.gltf', 1.08), x: -11.2, z: 0, lines: ['Заходи в Кафе «Сакура»! Угости друга кофе или поднимись на крышу.', 'С крыши башни открывается лучший вид на Млечный Путь!'] },
+        { name: 'Охранник Клуба Аксис', mesh: make3DNpc('SciFi.gltf', 1.1), x: 11.2, z: -10, lines: ['Ночной клуб «Аксис» открыт. Периметр под надёжной охраной!', 'Соблюдайте порядок на площади — патруль рядом!'] },
+        { name: 'Инженер Сектора', mesh: make3DNpc('Worker.gltf', 1.08), x: 8.5, z: 4.5, lines: ['Проверяю энергосети Нео-Уфы и стабильность голограммы!', 'Не забудь открыть сундук с трофеями неподалёку от центра площади.'] },
+        { name: 'Хранитель Эпоса', mesh: make3DNpc('Medieval.gltf', 1.1), x: -7.5, z: -11.5, lines: ['Приветствую тебя, путник! В MX-Step оживают великие исторические саги.', 'Честь и отвага ведут нас к новым победам!'] }
       ];
       npcs.forEach(n => { if (!n.isCop) { n.mesh.position.set(n.x, 0, n.z); scene.add(n.mesh); } });
+
+
 
       let camYaw = 0, camPitch = 0.22, dragCam = false, lx = 0, ly = 0, copSpoken = false;
       ren.domElement.onmousedown = e => { dragCam = true; lx = e.clientX; ly = e.clientY; };
@@ -716,26 +670,26 @@
         if (canStep(nx, player.z)) player.x = nx;
         if (canStep(player.x, nz)) player.z = nz;
         const isMoving = (Math.abs(move.x) + Math.abs(move.z) > 0.05);
-        const walkBob = isMoving ? Math.abs(Math.sin(t * 0.012)) * 0.06 : Math.sin(t * 0.003) * 0.015;
-        if (heroMesh.userData.legL) {
-          heroMesh.userData.legL.rotation.x = isMoving ? Math.sin(t * 0.012) * 0.55 : 0;
-          heroMesh.userData.legR.rotation.x = isMoving ? -Math.sin(t * 0.012) * 0.55 : 0;
+        if (heroMesh.userData.walkAct && heroMesh.userData.idleAct && heroMesh.userData.walkAct !== heroMesh.userData.idleAct) {
+          if (isMoving && !heroMesh.userData.wasMoving) { heroMesh.userData.idleAct.stop(); heroMesh.userData.walkAct.play(); }
+          if (!isMoving && heroMesh.userData.wasMoving) { heroMesh.userData.walkAct.stop(); heroMesh.userData.idleAct.play(); }
+          heroMesh.userData.wasMoving = isMoving;
         }
-        if (heroMesh.userData.armL && heroMesh.userData.armR) {
-          heroMesh.userData.armL.rotation.x = isMoving ? -Math.sin(t * 0.012) * 0.45 : Math.sin(t * 0.003) * 0.04;
-          heroMesh.userData.armR.rotation.x = isMoving ? Math.sin(t * 0.012) * 0.45 : -Math.sin(t * 0.003) * 0.04;
+        heroMesh.position.set(player.x, player.y, player.z);
+        heroMesh.rotation.y = camYaw + Math.PI;
+        if (lootboxOpened && lootboxMesh.userData.lid && lootboxMesh.userData.lid.rotation.x > -1.35) {
+          lootboxMesh.userData.lid.rotation.x -= 0.05;
         }
-
-        heroMesh.position.set(player.x, player.y + walkBob, player.z); heroMesh.rotation.y = camYaw + Math.PI;
-        loungeGroup.forEach(lg => {
-          lg.m.position.y = Math.abs(Math.sin(t * 0.007 + lg.phase)) * 0.045;
-          lg.m.rotation.y = lg.baseRot + Math.sin(t * 0.003 + lg.phase) * 0.28;
+        cam.position.set(player.x + Math.sin(camYaw) * 6.5, player.y + 2.5 + camPitch * 4.8, player.z + Math.cos(camYaw) * 6.5);
+        cam.lookAt(player.x - Math.sin(camYaw) * 6, player.y + 2.0 - camPitch * 6.2, player.z - Math.cos(camYaw) * 6);
+        npcs.forEach(n => {
+          if (!n.isCop) {
+            const distToPlayer = Math.hypot(n.x - player.x, n.z - player.z);
+            if (distToPlayer < 6.0) n.mesh.rotation.y = Math.atan2(player.x - n.x, player.z - n.z);
+          }
         });
 
-        cam.position.set(player.x + Math.sin(camYaw) * 6.5, player.y + 2.5 + camPitch * 4.8, player.z + Math.cos(camYaw) * 6.5);
 
-        cam.lookAt(player.x - Math.sin(camYaw) * 6, player.y + 2.0 - camPitch * 6.2, player.z - Math.cos(camYaw) * 6);
-        npcs.forEach(n => { if (!n.isCop) n.mesh.rotation.y = camYaw; });
         cafeGuests.forEach(cg => { cg.arm.rotation.x = Math.sin(t * 0.006 + cg.phase) * 0.65; });
         walkers.forEach(w => {
           if (w.pause > 0) { w.pause--; w.m.rotation.y += 0.015; return; }
@@ -854,7 +808,18 @@
         openVnCard('Найден Квантовый осколок!', 'Вы собрали ежедневную аномалию площади и получили +1 000 Синих Искр!', [{ label: 'Отлично' }]);
         return;
       }
+      if (Math.hypot(player.x - 3.6, player.z + 5.8) < 3.2) {
+        if (!lootboxOpened) {
+          lootboxOpened = true;
+          addBlueSparks(250);
+          openVnCard('Сундук трофеев MX-Оазиса!', 'Крышка сундука открылась! Вы получили +250 Синих Искр за исследование площади.', [{ label: 'Забрать награду' }]);
+        } else {
+          openVnCard('Сундук трофеев открыт', 'Вы уже забрали награду из этого сундука. Загляните позже за новыми бонусами!', [{ label: 'Понятно' }]);
+        }
+        return;
+      }
       const near = npcs.find(n => Math.hypot(n.x - player.x, n.z - player.z) < 4.5);
+
       if (near) {
         if (near.isFaq) { openFaqMenu(); return; }
         openVnCard(near.name, `«${near.lines}»`, [
