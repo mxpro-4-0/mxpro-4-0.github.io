@@ -404,62 +404,135 @@
       wBox.appendChild(ren.domElement);
       scene.add(new THREE.AmbientLight(0xffffff, 0.95));
       const dL = new THREE.DirectionalLight(0x38bdf8, 1.1); dL.position.set(14, 30, 18); scene.add(dL);
-      const skyDome = new THREE.Mesh(new THREE.SphereGeometry(120, 32, 20), new THREE.MeshBasicMaterial({ map: makeSpaceTex(), side: THREE.BackSide }));
-      scene.add(skyDome);
-      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(42, 42), new THREE.MeshStandardMaterial({ map: makeRoadTex(), roughness: 0.42 }));
-      plaza.rotation.x = -Math.PI / 2; scene.add(plaza);
-      const towers = [
-        [-20, -13, 'БАР «НЕОН»', '酒場', '#F472B6', 12, 9.5, 'cyber', 'cafe', 'ул. Кибернетики, д. 2'],
-        [-20, 0, 'КАФЕ «САКУРА»', '喫茶', '#38BDF8', 14, 10.5, 'wood', 'cafe', 'ул. Летняя, д. 4'],
-        [-20, 13, 'БУТИК ОДЕЖДЫ', '衣装', '#FDE047', 11, 9, 'glass', 'shop', 'ул. Реализма, д. 6'],
-        [20, -13, 'КЛУБ «АКСИС» • ШОУРУМ', 'クラブ', '#F472B6', 15, 11, 'cyber', 'cafe', 'ул. Кибернетики, д. 1'],
-        [20, 0, 'MX-STEP • ШОУРУМ', '展示', '#D97757', 17, 10.5, 'glass', 'office', 'пл. Создателей, д. 1'],
-        [20, 13, 'РЕСТОРАН «ОАЗИС»', '食堂', '#A855F7', 12, 9, 'cyber', 'cafe', 'ул. Летняя, д. 7'],
-        [-8, -22, 'ПОРТАЛ МИРОВ', '転送', '#38BDF8', 18, 10, 'cyl', 'office', 'пл. Создателей, д. 3'],
-        [8, -22, 'ПАЛАТА ЛИЦЕНЗИЙ', '免許', '#FDE047', 16, 9.5, 'glass', 'office', 'ул. Реализма, д. 5']
-      ];
+      // === 3D-КОСМОС: ЗВЁЗДЫ, МЛЕЧНЫЙ ПУТЬ, 3D-ЛУНА И ПЛАНЕТА С КОЛЬЦАМИ ===
+      const spaceGroup = new THREE.Group();
+      const skyDome = new THREE.Mesh(new THREE.SphereGeometry(145, 32, 20), new THREE.MeshBasicMaterial({ color: 0x040711, side: THREE.BackSide }));
+      spaceGroup.add(skyDome);
+      const starGeo = new THREE.BufferGeometry();
+      const starPos = new Float32Array(1800 * 3), starCol = new Float32Array(1800 * 3);
+      for (let i = 0; i < 1800; i++) {
+        const u = Math.random(), v = Math.random();
+        const theta = 2 * Math.PI * u, phi = Math.acos(2 * v - 1);
+        const r = 122 + (i % 7) * 2;
+        starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        starPos[i * 3 + 1] = Math.abs(r * Math.cos(phi)) + 14;
+        starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+        const isWarm = i % 4 === 0, isBlue = i % 5 === 0;
+        starCol[i * 3] = isBlue ? 0.65 : 1.0;
+        starCol[i * 3 + 1] = isWarm ? 0.92 : 0.98;
+        starCol[i * 3 + 2] = isWarm ? 0.55 : 1.0;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+      spaceGroup.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 1.15, vertexColors: true, transparent: true, opacity: 0.95 })));
+      // 3D-Млечный Путь (объёмная дуга из 900 светящихся частиц)
+      const mwGeo = new THREE.BufferGeometry();
+      const mwPos = new Float32Array(900 * 3);
+      for (let i = 0; i < 900; i++) {
+        const a = (i / 900) * Math.PI - Math.PI / 2;
+        const spread = (Math.random() - 0.5) * 18;
+        mwPos[i * 3] = Math.sin(a) * 118 + spread * 0.4;
+        mwPos[i * 3 + 1] = Math.cos(a) * 78 + 26 + spread * 0.6;
+        mwPos[i * 3 + 2] = -68 + spread;
+      }
+      mwGeo.setAttribute('position', new THREE.BufferAttribute(mwPos, 3));
+      spaceGroup.add(new THREE.Points(mwGeo, new THREE.PointsMaterial({ color: 0xc7d2fe, size: 1.5, transparent: true, opacity: 0.45 })));
+      // Объёмная 3D-Луна со свечением
+      const moon3D = new THREE.Mesh(new THREE.SphereGeometry(5.8, 28, 28), new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, emissiveIntensity: 0.65, roughness: 0.8 }));
+      moon3D.position.set(-46, 54, -76);
+      const moonHalo = new THREE.Mesh(new THREE.SphereGeometry(8.2, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.14 }));
+      moonHalo.position.copy(moon3D.position);
+      spaceGroup.add(moon3D, moonHalo);
+      // Объёмная 3D-Планета с кольцами
+      const planetGrp = new THREE.Group();
+      const planetBody = new THREE.Mesh(new THREE.SphereGeometry(7.2, 32, 32), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x1e1b4b, emissiveIntensity: 0.5, roughness: 0.4 }));
+      const planetRing = new THREE.Mesh(new THREE.RingGeometry(9.4, 14.2, 48), new THREE.MeshBasicMaterial({ color: 0xf472b6, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
+      planetRing.rotation.x = Math.PI * 0.38; planetRing.rotation.y = 0.25;
+      planetGrp.add(planetBody, planetRing);
+      planetGrp.position.set(52, 48, -82);
+      spaceGroup.add(planetGrp);
+      scene.add(spaceGroup);
 
+      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(88, 88), new THREE.MeshStandardMaterial({ map: makeRoadTex(), roughness: 0.42 }));
+      plaza.rotation.x = -Math.PI / 2; scene.add(plaza);
+
+      // Функция пышного 3D-дерева (сакура или клён)
+      function spawn3DTree(tx, tz, isSakura) {
+        const tg = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 2.4, 8), new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 }));
+        trunk.position.y = 1.2; tg.add(trunk);
+        const leafCol = isSakura ? 0xf9a8d4 : 0x22c55e;
+        const leafMat = new THREE.MeshStandardMaterial({ color: leafCol, emissive: isSakura ? 0x831843 : 0x064e3b, emissiveIntensity: 0.22, roughness: 0.7 });
+        [[0, 3.1, 0, 1.55], [-0.85, 2.6, 0.45, 1.1], [0.85, 2.65, -0.4, 1.15], [0, 3.85, 0, 1.05]].forEach(([cx, cy, cz, cr]) => {
+          const crw = new THREE.Mesh(new THREE.DodecahedronGeometry(cr, 1), leafMat);
+          crw.position.set(cx, cy, cz); tg.add(crw);
+        });
+        tg.position.set(tx, 0, tz); scene.add(tg);
+      }
+
+      // Здания с широкими улицами между ними (можно свободно бегать между домами!)
+      const towers = [
+        [-22, -16, 'БАР «НЕОН»', '酒場', '#F472B6', 14, 9.0, 'cyber', 'cafe', 'ул. Кибернетики, д. 2'],
+        [-22, 0,   'КАФЕ «САКУРА»', '喫茶', '#38BDF8', 16, 9.5, 'wood', 'cafe', 'ул. Летняя, д. 4'],
+        [-22, 16,  'БУТИК ОДЕЖДЫ', '衣装', '#FDE047', 13, 8.8, 'glass', 'shop', 'ул. Реализма, д. 6'],
+        [22, -16,  'КЛУБ «АКСИС»', 'クラブ', '#F472B6', 17, 9.5, 'cyber', 'cafe', 'ул. Кибернетики, д. 1'],
+        [22, 0,    'MX-STEP • ШОУРУМ', '展示', '#D97757', 19, 9.5, 'glass', 'office', 'пл. Создателей, д. 1'],
+        [22, 16,   'РЕСТОРАН «ОАЗИС»', '食堂', '#A855F7', 14, 9.0, 'cyber', 'cafe', 'ул. Летняя, д. 7'],
+        [-10, -26, 'ПОРТАЛ МИРОВ', '転送', '#38BDF8', 20, 9.2, 'cyl', 'office', 'пл. Создателей, д. 3'],
+        [10, -26,  'ПАЛАТА ЛИЦЕНЗИЙ', '免許', '#FDE047', 18, 9.0, 'glass', 'office', 'ул. Реализма, д. 5']
+      ];
       const banners = {
         1: ['СВАЙП-ЛЕНТА MX-STEP', 'Создай новеллу за 3 минуты', '#38BDF8'],
         4: ['ЭКОСИСТЕМА MXPRO 5.0', 'ИИ-синтез миров из текста', '#D97757'],
         6: ['БИРЖА АРТЕФАКТОВ', 'Торгуй за Оранжевые Искры', '#F472B6']
       };
-      const treeTex = SPR.tree ? new THREE.CanvasTexture(SPR.tree) : null;
+      const buildingBoxes = [];
+      let realLightsCount = 0;
       towers.forEach(([bx, bz, ruT, jpT, col, bh, bw, style, kind, addr], i) => {
+        buildingBoxes.push({ x: bx, z: bz, half: bw / 2 + 0.7 });
         const tex = makeTowerTex(i, style, col);
         const geo = style === 'cyl' ? new THREE.CylinderGeometry(bw * 0.48, bw * 0.54, bh, 20) : new THREE.BoxGeometry(bw, bh, bw);
-        const bM = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex }));
+        const bM = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 }));
         bM.position.set(bx, bh / 2, bz); scene.add(bM);
+        // Детализация крыши: карниз, надстройка и неоновый шпиль
+        const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.5, 0.45, bw + 0.5), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        roofTrim.position.set(bx, bh + 0.22, bz);
+        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 3.6, 8), new THREE.MeshBasicMaterial({ color: col }));
+        spire.position.set(bx, bh + 2.0, bz);
+        scene.add(roofTrim, spire);
+
         const sf = new THREE.Mesh(new THREE.PlaneGeometry(bw * 0.94, 4.6), new THREE.MeshBasicMaterial({ map: makeStorefrontTex(ruT, jpT, col, kind), side: THREE.DoubleSide }));
-        sf.position.set(bx + (bx < 0 ? bw / 2 + 0.08 : (bx > 0 && Math.abs(bx) === 20 ? -bw / 2 - 0.08 : 0)), 2.3, bz + (Math.abs(bx) < 20 ? bw / 2 + 0.08 : 0));
-        sf.rotation.y = bx === -20 ? Math.PI / 2 : (bx === 20 ? -Math.PI / 2 : 0);
+        sf.position.set(bx + (bx < 0 ? bw / 2 + 0.08 : (bx > 0 && Math.abs(bx) === 22 ? -bw / 2 - 0.08 : 0)), 2.3, bz + (Math.abs(bx) < 22 ? bw / 2 + 0.08 : 0));
+        sf.rotation.y = bx === -22 ? Math.PI / 2 : (bx === 22 ? -Math.PI / 2 : 0);
         scene.add(sf);
         if (addr) {
           const adPl = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex(addr, 'НЕО-УФА • 2099', '#090D16', col), side: THREE.DoubleSide }));
           adPl.position.set(sf.position.x, 5.1, sf.position.z); adPl.rotation.y = sf.rotation.y; scene.add(adPl);
         }
-
         if (banners[i]) {
           const [bt, bs, bc] = banners[i];
           const bn = new THREE.Mesh(new THREE.PlaneGeometry(bw * 0.86, 4.4), new THREE.MeshBasicMaterial({ map: makeBannerTex(bt, bs, bc), side: THREE.DoubleSide }));
           bn.position.set(sf.position.x, 7.4, sf.position.z); bn.rotation.y = sf.rotation.y; scene.add(bn);
         }
-
-        if (Math.abs(bx) === 20) {
-          const sx = bx < 0 ? -12.6 : 12.6;
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 4.2), new THREE.MeshBasicMaterial({ color: 0x334155 }));
-          const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-          post.position.set(sx, 2.1, bz - 3.4); lamp.position.set(sx, 4.3, bz - 3.4);
-          const bench = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.44, 2.2), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-          bench.position.set(sx, 0.22, bz + 1.4); scene.add(post, lamp, bench);
-          if (treeTex) {
-            [0, Math.PI / 2].forEach(ang => {
-              const tp = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 5.2), new THREE.MeshBasicMaterial({ map: treeTex, transparent: true, alphaTest: 0.1, side: THREE.DoubleSide }));
-              tp.position.set(sx, 2.6, bz + 4.1); tp.rotation.y = ang; scene.add(tp);
-            });
+        if (Math.abs(bx) === 22) {
+          const sx = bx < 0 ? -13.4 : 13.4;
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 4.4), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+          const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          const halo = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.25 }));
+          post.position.set(sx, 2.2, bz - 4.2); lamp.position.set(sx, 4.45, bz - 4.2); halo.position.copy(lamp.position);
+          scene.add(post, lamp, halo);
+          if (realLightsCount < 4) {
+            const pLight = new THREE.PointLight(0xfef08a, 1.45, 16);
+            pLight.position.set(sx, 4.2, bz - 4.2);
+            scene.add(pLight);
+            realLightsCount++;
           }
+          const bench = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.44, 2.2), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+          bench.position.set(sx, 0.22, bz + 1.4); scene.add(bench);
+          spawn3DTree(sx, bz + 4.4, i % 2 === 1);
         }
       });
+
       const bridge = new THREE.Mesh(new THREE.BoxGeometry(36, 2.4, 3.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 }));
       bridge.position.set(0, 18, 0); scene.add(bridge);
       // Бордюры, знаки «Пешеходный переход» и указатели улиц на перекрёстках
@@ -558,7 +631,9 @@
         const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.15, 10), new THREE.MeshBasicMaterial({ color: 0xfef3c7 })); cup.position.set(0.28, 1.16, 0.28);
         g.add(body, head, cap, glasses, donut, cup); g.position.set(x, 0, z); scene.add(g); return g;
       }
-      const cop1 = makeCop3D(-1.8, 5.2), cop2 = makeCop3D(-0.9, 5.4);
+      const cop1 = make3DNpc('SciFi.gltf', 1.1);
+      cop1.position.set(-1.8, 0, 5.2);
+      scene.add(cop1);
         function makeRealistic3DChar(isFemale, suitCol) {
         const g = new THREE.Group();
         const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.78, 12), new THREE.MeshStandardMaterial({ color: 0x0f172a })); legL.position.set(-0.11, 0.39, 0);
@@ -647,9 +722,11 @@
         });
       });
       function canStep(nx, nz) {
-        if (onRoof) return Math.abs(nx + 11) < 4 && Math.abs(nz) < 4;
-        if (Math.abs(nx) > 13.8 || Math.abs(nz) > 15.8) return false;
+        if (onRoof) return Math.abs(nx + 22) < 4.5 && Math.abs(nz) < 4.5;
+        if (Math.abs(nx) > 34 || Math.abs(nz) > 34) return false;
+        if (buildingBoxes.some(b => Math.abs(nx - b.x) < b.half && Math.abs(nz - b.z) < b.half)) return false;
         if (solidObjs.some(o => Math.hypot(o.x - nx, o.z - nz) < o.r)) return false;
+
         if (traffic.some(tr => Math.abs(tr.x - nx) < 1.35 && Math.abs(tr.z - nz) < 2.3)) return false;
         if (loungeGroup.some(lg => Math.hypot(lg.m.position.x - nx, lg.m.position.z - nz) < 0.75)) return false;
         if (npcs.some(n => !n.isCop && Math.hypot(n.x - nx, n.z - nz) < 0.85)) return false;
@@ -659,7 +736,9 @@
 
         animId = requestAnimationFrame(loop);
         mixers.forEach(mx => mx.update(0.016));
-        skyDome.rotation.y = t * 0.000018;
+        spaceGroup.rotation.y = t * 0.000009;
+        planetBody.rotation.y = t * 0.00015;
+
 
         shard.rotation.y = t * 0.003; shard.position.y = 1.0 + Math.sin(t * 0.004) * 0.14;
         rider.rotation.y = t * 0.0008; rider.position.y = Math.sin(t * 0.003) * 0.12;
