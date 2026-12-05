@@ -1224,25 +1224,30 @@
       let done = 0;
 
       const styleLabel = document.getElementById('in-style').value;
+      const safeEnv = ['у древней морской гавани на рассвете', 'на палубе деревянной ладьи среди волн', 'у высоких каменных стен старого города', 'в тронном зале при свете факелов', 'на смотровой башне над морем'];
       for (let i = 0; i < count; i++) {
         if (stopShedevr) break;
         runBtn.textContent = `GigaChat рисует кадр ${i + 1} из ${count}...`;
-        const ruHero = hero ? `Главный герой (сохраняй внешность, лицо и одежду на всех кадрах): ${hero}.` : '';
-        const scenePrompt = `Стиль: ${styleLabel}. Сюжет: ${plot}. ${ruHero} Эпизод ${i + 1} из ${count}: ${arc[i].text}. Вертикальный кадр 9:16, высокая детализация, кинематографичный свет, без текста.`;
+        const ruHero = hero ? `Главный герой (сохраняй черты лица и образ на всех кадрах): ${hero}.` : 'Главный герой: благородный правитель в историческом плаще.';
+        const envNote = safeEnv[i % safeEnv.length];
+        const scenePrompt = `Художественная иллюстрация, стиль: ${styleLabel}. ${ruHero} Локация: ${envNote}, кадр ${i + 1} из ${count}. Вертикальный формат 9:16, мягкий кинематографичный свет, высокая детализация, без текста и надписей.`;
         let imgUrl = '';
         try {
-          const res = await fetch('https://supabase.co', {
+          const res = await fetch('https://srflgmidyrzhenzzdzvc.supabase.co/functions/v1/flux-gen', {
             method: 'POST',
             headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify({ prompt: scenePrompt, uid, adminHash, provider: 'gigachat' })
           });
+          const rawTxt = await res.text();
+          if (!rawTxt) throw new Error('Пустой ответ сервера (HTTP ' + res.status + ')');
+          const data = JSON.parse(rawTxt);
+          if (!data.img) throw new Error(data.error || 'Кадр не получен');
+          imgUrl = data.img;
+          if (!isGod && typeof data.sparks === 'number') { sparks = data.sparks; updateSparks(0); }
+        } catch (e) {
+          showToast('Кадр ' + (i + 1) + ': ' + (e.message || e));
+        }
 
-          const data = await res.json();
-          if (data.img) {
-            imgUrl = data.img;
-            if (!isGod && typeof data.sparks === 'number') { sparks = data.sparks; updateSparks(0); }
-          }
-        } catch (e) {}
 
         const stText = autoText ? arc[i].text : `Сцена ${i + 1}: напишите реплику героя вручную...`;
         draftSteps.push({
