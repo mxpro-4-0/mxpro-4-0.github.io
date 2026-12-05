@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>  
 <html lang="ru"> 
 <head>
   <meta charset="UTF-8" />
@@ -778,8 +778,11 @@
           headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
           body: JSON.stringify({ prompt: buildFluxPrompt(), uid, adminHash, provider: 'gigachat' })
         });
-        const data = await res.json();
+        const rawTxt = await res.text();
+        if (!rawTxt) throw new Error('Сервер вернул пустой ответ (HTTP ' + res.status + '). Попробуйте ещё раз.');
+        const data = JSON.parse(rawTxt);
         if (!data.img) throw new Error(data.error || 'empty');
+
         if (!isGod && typeof data.sparks === 'number') { sparks = data.sparks; updateSparks(0); }
         photoData = data.img;
         document.getElementById('fx-canvas').style.display = 'none';
