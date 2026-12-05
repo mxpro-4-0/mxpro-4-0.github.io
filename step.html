@@ -661,16 +661,19 @@
     function saveAuthorNick() {
       const v = document.getElementById('in-nick').value.trim();
       if (!v) return;
-      if (v.toLowerCase() === 'mxpro8491') {
+      if (v.replace(/^@+/, '').toLowerCase() === 'mxpro8491') {
         localStorage.setItem('mxs_god', '1');
-        location.reload();
+        showToast('Режим владельца активирован! Перезагружаем кошелёк...');
+        setTimeout(() => location.reload(), 600);
         return;
       }
       authorNick = v.startsWith('@') ? v : ('@' + v);
       localStorage.setItem('mxs_nick', authorNick);
       document.getElementById('in-nick').value = authorNick;
       renderMyWorks();
+      showToast('Ник автора сохранён: ' + authorNick);
     }
+
 
     function renderMyWorks() {
       const box = document.getElementById('my-works-list');
@@ -1217,17 +1220,20 @@
       const adminHash = isGod ? '9067bc066753762535c6be9763c35f1beebdf3c16a4be9289bd8faef73580e9b' : '';
       let done = 0;
 
+      const styleLabel = document.getElementById('in-style').value;
       for (let i = 0; i < count; i++) {
         if (stopShedevr) break;
-        runBtn.textContent = `Рисуем кадр ${i + 1} из ${count}...`;
-        const scenePrompt = `${basePrompt}, ${heroLock}, scene ${i + 1} of ${count}, cinematic storytelling`;
+        runBtn.textContent = `GigaChat рисует кадр ${i + 1} из ${count}...`;
+        const ruHero = hero ? `Главный герой (сохраняй внешность, лицо и одежду на всех кадрах): ${hero}.` : '';
+        const scenePrompt = `Стиль: ${styleLabel}. Сюжет: ${plot}. ${ruHero} Эпизод ${i + 1} из ${count}: ${arc[i].text}. Вертикальный кадр 9:16, высокая детализация, кинематографичный свет, без текста.`;
         let imgUrl = '';
         try {
-          const res = await fetch('https://srflgmidyrzhenzzdzvc.supabase.co/functions/v1/flux-gen', {
+          const res = await fetch('https://supabase.co', {
             method: 'POST',
             headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: scenePrompt, uid, adminHash, seed: 849100 })
+            body: JSON.stringify({ prompt: scenePrompt, uid, adminHash, provider: 'gigachat' })
           });
+
           const data = await res.json();
           if (data.img) {
             imgUrl = data.img;
