@@ -1662,12 +1662,8 @@
             heroMesh.userData.curAnim = heroMesh.userData.idleAct;
           }
         }
-
-          if (isMoving && !heroMesh.userData.wasMoving) { heroMesh.userData.idleAct.stop(); heroMesh.userData.walkAct.play(); }
-          if (!isMoving && heroMesh.userData.wasMoving) { heroMesh.userData.walkAct.stop(); heroMesh.userData.idleAct.play(); }
-          heroMesh.userData.wasMoving = isMoving;
-        }
         heroMesh.position.set(player.x, player.y, player.z);
+
         // === ЖИВОЙ СЕТЕВОЙ МУЛЬТИПЛЕЕР (SUPABASE REALTIME) ===
         if (!window._rtInit && window.supabase) {
           window._rtInit = true;
