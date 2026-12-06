@@ -633,20 +633,31 @@
 
 
       const treeColliders = [];
+      const treeInstances = [];
       function spawn3DTree(tx, tz, isSakura) {
         treeColliders.push({ x: tx, z: tz, r: 0.72 });
-        const tg = new THREE.Group();
-
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 2.4, 8), new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 }));
-        trunk.position.y = 1.2; tg.add(trunk);
-        const leafCol = isSakura ? 0xf9a8d4 : 0x22c55e;
-        const leafMat = new THREE.MeshStandardMaterial({ color: leafCol, emissive: isSakura ? 0x831843 : 0x064e3b, emissiveIntensity: 0.22, roughness: 0.7 });
-        [[0, 3.1, 0, 1.55], [-0.85, 2.6, 0.45, 1.1], [0.85, 2.65, -0.4, 1.15], [0, 3.85, 0, 1.05]].forEach(([cx, cy, cz, cr]) => {
-          const crw = new THREE.Mesh(new THREE.DodecahedronGeometry(cr, 1), leafMat);
-          crw.position.set(cx, cy, cz); tg.add(crw);
-        });
-        tg.position.set(tx, 0, tz); scene.add(tg);
+        treeInstances.push({ x: tx, z: tz, isSakura: !!isSakura });
       }
+      function flushInstancedTrees() {
+        if (!treeInstances.length) return;
+        const cnt = treeInstances.length;
+        const trunkInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.28, 2.4, 8), new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 }), cnt);
+        const crownInst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.65, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65 }), cnt);
+        const dummy = new THREE.Object3D();
+        const colSakura = new THREE.Color(0xf9a8d4), colGreen = new THREE.Color(0x22c55e);
+        treeInstances.forEach((tr, idx) => {
+          dummy.position.set(tr.x, 1.2, tr.z); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+          trunkInst.setMatrixAt(idx, dummy.matrix);
+          dummy.position.set(tr.x, 3.15, tr.z); dummy.scale.set(1.15, 0.95, 1.15); dummy.updateMatrix();
+          crownInst.setMatrixAt(idx, dummy.matrix);
+          crownInst.setColorAt(idx, tr.isSakura ? colSakura : colGreen);
+        });
+        trunkInst.instanceMatrix.needsUpdate = true;
+        crownInst.instanceMatrix.needsUpdate = true;
+        if (crownInst.instanceColor) crownInst.instanceColor.needsUpdate = true;
+        scene.add(trunkInst, crownInst);
+      }
+
 
       // Густой зелёный бульвар из 34 пышных 3D-деревьев вдоль всех проспектов и переулков
       [
@@ -1009,6 +1020,8 @@
         scene.add(dm);
         if (d % 2 === 0) spawn3DTree(Math.cos(ang) * 47, Math.sin(ang) * 47, d % 4 === 0);
       }
+      flushInstancedTrees();
+
       // Пустые летние столики у Кафе «Сакура» (без старых примитивных ботов)
       const cafeGuests = [];
       [-2.2, 2.2].forEach((cz) => {
@@ -1244,13 +1257,31 @@
         return !walkers.some(w => Math.hypot(w.m.position.x - nx, w.m.position.z - nz) < 0.78);
       }
       let playerVy = 0, playerVxJump = 0, playerVzJump = 0;
-      function playQuakeSfx(kind) {
+      function playQuakeSfx(kind, sx, sz) {
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
           if (!window._qAudio) window._qAudio = new AC();
           const ctx = window._qAudio, osc = ctx.createOscillator(), gain = ctx.createGain();
           const now = ctx.currentTime;
+          if (ctx.listener && ctx.listener.positionX) {
+            ctx.listener.positionX.value = player.x;
+            ctx.listener.positionZ.value = player.z;
+          }
+          let outNode = gain;
+          if (typeof sx === 'number' && typeof sz === 'number' && ctx.createPanner) {
+            const panner = ctx.createPanner();
+            panner.panningModel = 'HRTF';
+            panner.distanceModel = 'inverse';
+            panner.refDistance = 3;
+            panner.maxDistance = 45;
+            panner.positionX.value = sx;
+            panner.positionZ.value = sz;
+            gain.connect(panner);
+            panner.connect(ctx.destination);
+          } else {
+            gain.connect(ctx.destination);
+          }
           if (kind === 'jump') {
             osc.type = 'sine'; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(520, now + 0.25);
             gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
@@ -1267,9 +1298,10 @@
             osc.type = 'square'; osc.frequency.setValueAtTime(680, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
             gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
           }
-          osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.38);
+          osc.connect(outNode); osc.start(now); osc.stop(now + 0.38);
         } catch (e) {}
       }
+
       function loop(t) {
         animId = requestAnimationFrame(loop);
         window._camYaw = camYaw;
@@ -1364,7 +1396,13 @@
           for (let s = arenaShots.length - 1; s >= 0; s--) {
             const sh = arenaShots[s];
             sh.m.position.x += sh.vx; sh.m.position.z += sh.vz; sh.life--;
-            if (sh.fromPlayer) {
+            const slx = sh.m.position.x - 120, slz = sh.m.position.z - 120;
+            const hitWall = Math.abs(slx) > 22.3 || Math.abs(slz) > 22.3 || (sh.m.position.y < 2.6 && arenaCovers.some(([cx, cz, cw, ch, cd]) => Math.abs(slx - cx) < cw / 2 + 0.15 && Math.abs(slz - cz) < cd / 2 + 0.15));
+            if (hitWall) {
+              if (sh.wType === 'rocket') playQuakeSfx('rocket', sh.m.position.x, sh.m.position.z);
+              sh.life = 0;
+            } else if (sh.fromPlayer) {
+
               const hitRadius = sh.wType === 'rocket' ? 2.4 : 1.25;
               const hit = arenaEnemies.find(en => en.hp > 0 && Math.hypot(en.m.position.x - sh.m.position.x, en.m.position.z - sh.m.position.z) < hitRadius);
               if (hit) {
@@ -1473,7 +1511,8 @@
       }
       window.spawnArenaBolt = function (sx, sz, dirX, dirZ, fromPlayer, wType) {
         const wt = fromPlayer ? (wType || curWeapon) : 'enemy';
-        if (fromPlayer) playQuakeSfx(wt);
+        playQuakeSfx(wt, sx, sz);
+
         const bolt = new THREE.Group();
         if (wt === 'rocket') {
           const core = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
@@ -1495,6 +1534,37 @@
         arenaShots.push({ m: bolt, vx: dirX * spd, vz: dirZ * spd, life: 60, fromPlayer, wType: wt });
       };
 
+      function setArenaControlsLayout(active) {
+        const jzEl = document.getElementById('joy-zone');
+        const actEl = document.getElementById('act-btn');
+        const chatEl = document.getElementById('chat-bar');
+        let tip = document.getElementById('orient-tip');
+        if (!tip) {
+          tip = document.createElement('div');
+          tip.id = 'orient-tip';
+          tip.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:25;background:rgba(20,20,19,0.9);color:#FAF9F5;border:1px solid #D97757;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;display:none;pointer-events:none;';
+          tip.textContent = 'Поверните телефон горизонтально для полного обзора арены';
+          document.getElementById('ui-world').appendChild(tip);
+        }
+        if (active) {
+          jzEl.style.left = 'auto'; jzEl.style.right = '24px';
+          actEl.style.right = 'auto'; actEl.style.left = '24px';
+          if (chatEl) chatEl.style.display = 'none';
+          try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+          try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+          tip.style.display = innerHeight > innerWidth ? 'block' : 'none';
+        } else {
+          jzEl.style.right = 'auto'; jzEl.style.left = '24px';
+          actEl.style.left = 'auto'; actEl.style.right = '24px';
+          if (chatEl) chatEl.style.display = 'flex';
+          tip.style.display = 'none';
+          try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+        }
+      }
+      window.addEventListener('resize', () => {
+        const tip = document.getElementById('orient-tip');
+        if (tip) tip.style.display = (inArena && innerHeight > innerWidth) ? 'block' : 'none';
+      });
       window.startArenaBattle = function (team, mapId) {
         buildArenaTheme(mapId || 'crates');
         arenaTeam = team; inArena = true; onRoof = false; arenaHp = 300; arenaScore = 0;
@@ -1512,12 +1582,14 @@
           arenaEnemies.push({ m: em, hp: 150, hpBar, isMoving: false });
         });
         if (window._equipHeroWeapon) window._equipHeroWeapon(curWeapon);
+        setArenaControlsLayout(true);
         document.getElementById('act-btn').textContent = 'ОГОНЬ';
         updHud();
       };
       window.exitArena = function () {
         if (!inArena) return;
         inArena = false;
+        setArenaControlsLayout(false);
         heroGunHolder.clear();
         heroHpSprite.visible = false;
         arenaEnemies.forEach(e => scene.remove(e.m)); arenaEnemies = [];
@@ -1526,6 +1598,7 @@
         document.getElementById('act-btn').textContent = 'ДЕЙСТВИЕ';
         updHud();
       };
+
 
       loop(0);
     }
