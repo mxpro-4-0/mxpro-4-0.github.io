@@ -624,8 +624,10 @@
       skyTerrace.add(pot, tTrunk, tCrown);
       scene.add(skyTerrace);
 
-      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(88, 88), new THREE.MeshStandardMaterial({ map: makeRoadTex(), roughness: 0.42 }));
+      const roadTexBig = makeRoadTex(); roadTexBig.repeat.set(10, 10);
+      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ map: roadTexBig, roughness: 0.45 }));
       plaza.rotation.x = -Math.PI / 2; scene.add(plaza);
+
 
       function spawn3DTree(tx, tz, isSakura) {
         const tg = new THREE.Group();
@@ -740,10 +742,21 @@
         bGroup.add(spire);
         scene.add(bGroup);
 
-        const sf = new THREE.Mesh(new THREE.PlaneGeometry(bw * 0.94, 4.6), new THREE.MeshBasicMaterial({ map: makeStorefrontTex(ruT, jpT, col, kind), side: THREE.DoubleSide }));
-        sf.position.set(bx + (bx < 0 ? bw / 2 + 0.36 : (bx > 0 && Math.abs(bx) === 22 ? -bw / 2 - 0.36 : 0)), 2.4, bz + (Math.abs(bx) < 22 ? bw / 2 + 0.36 : 0));
+        const sf = new THREE.Group();
+        sf.position.set(bx + (bx < 0 ? bw / 2 + 0.32 : (bx > 0 && Math.abs(bx) === 22 ? -bw / 2 - 0.32 : 0)), 0, bz + (Math.abs(bx) < 22 ? bw / 2 + 0.32 : 0));
         sf.rotation.y = bx === -22 ? Math.PI / 2 : (bx === 22 ? -Math.PI / 2 : 0);
+        // Объёмная 3D-витрина: светящийся зал внутри, прилавок, лампы и панорамное стекло
+        const winBack = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.88, 3.8, 0.9), new THREE.MeshStandardMaterial({ color: kind === 'cafe' ? 0x451a03 : 0x0f172a, emissive: kind === 'cafe' ? 0xf59e0b : 0x38bdf8, emissiveIntensity: 0.38 }));
+        winBack.position.set(0, 2.0, -0.35);
+        const counter3D = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.68, 0.95, 0.65), new THREE.MeshStandardMaterial({ color: kind === 'cafe' ? 0xfef3c7 : 0x1e293b }));
+        counter3D.position.set(0, 0.52, -0.1);
+        const glassPane = new THREE.Mesh(new THREE.PlaneGeometry(bw * 0.9, 3.9), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.24, metalness: 0.85, roughness: 0.1, side: THREE.DoubleSide }));
+        glassPane.position.set(0, 2.0, 0.14);
+        const topSign = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.94, 0.78, 0.24), new THREE.MeshBasicMaterial({ map: makeSignTex(ruT, jpT, '#060913', col) }));
+        topSign.position.set(0, 4.35, 0.12);
+        sf.add(winBack, counter3D, glassPane, topSign);
         scene.add(sf);
+
         if (addr) {
           const adPl = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex(addr, 'НЕО-УФА • 2099', '#090D16', col), side: THREE.DoubleSide }));
           adPl.position.set(sf.position.x, 5.2, sf.position.z); adPl.rotation.y = sf.rotation.y; scene.add(adPl);
@@ -823,35 +836,69 @@
       rider.add(horseBody, horseNeck, heroTorso, heroHead, spear);
       holoGroup.add(ped, pedRing, rider); scene.add(holoGroup);
 
-      // Дальний горизонт мегаполиса за пределами площади (как в Cyberpunk 2077)
-      for (let d = 0; d < 28; d++) {
-        const ang = (d / 28) * Math.PI * 2, dist = 58 + (d % 4) * 16;
-        const dh = 45 + (d % 5) * 22, dw = 10 + (d % 3) * 4;
+      // Сплошной горизонт мегаполиса и зелёный пояс без провалов (все башни стоят строго на y = 0)
+      for (let d = 0; d < 36; d++) {
+        const ang = (d / 36) * Math.PI * 2, dist = 62 + (d % 4) * 18;
+        const dh = 46 + (d % 5) * 20, dw = 11 + (d % 3) * 4;
         const dCol = d % 3 === 0 ? 0x38bdf8 : (d % 3 === 1 ? 0xf472b6 : 0xfde047);
         const dm = new THREE.Mesh(new THREE.BoxGeometry(dw, dh, dw), new THREE.MeshStandardMaterial({ map: makeTowerTex(d, 'glass', '#' + dCol.toString(16).padStart(6, '0')) }));
-        dm.position.set(Math.cos(ang) * dist, dh / 2 - 4, Math.sin(ang) * dist);
+        dm.position.set(Math.cos(ang) * dist, dh / 2, Math.sin(ang) * dist);
         scene.add(dm);
+        if (d % 2 === 0) spawn3DTree(Math.cos(ang) * 47, Math.sin(ang) * 47, d % 4 === 0);
       }
-
-
+      // Пустые летние столики у Кафе «Сакура» (без старых примитивных ботов)
       const cafeGuests = [];
-      [-2.2, 2.2].forEach((cz, idx) => {
+      [-2.2, 2.2].forEach((cz) => {
         const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.06, 16), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 0.75, 10), new THREE.MeshStandardMaterial({ color: 0x334155 }));
         tbl.position.set(-12.5, 0.75, cz); leg.position.set(-12.5, 0.37, cz);
         const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.14, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
         cup.position.set(-12.3, 0.85, cz + 0.15); scene.add(tbl, leg, cup);
-        const guest = new THREE.Group();
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.65, 10), new THREE.MeshStandardMaterial({ color: idx ? 0xec4899 : 0x0284c7 })); torso.position.y = 0.75;
-        const hd = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfde6d8 })); hd.position.y = 1.28;
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.42, 0.1), new THREE.MeshStandardMaterial({ color: idx ? 0xec4899 : 0x0284c7 })); arm.position.set(0.24, 0.9, 0.15);
-        guest.add(torso, hd, arm); guest.position.set(-13.2, 0, cz); scene.add(guest);
-        cafeGuests.push({ arm, phase: idx * 2 });
       });
+      // === ЗАДНИЙ КВАРТАЛ: 5 ОТКРЫТЫХ 3D-ЗАВЕДЕНИЙ С ОСВЕЩЁННЫМ ИНТЕРЬЕРОМ ВНУТРИ ===
+      const backShops = [
+        { name: 'ПЕКАРНЯ', sub: 'Свежий хлеб и круассаны', x: -34, z: -14, rot: Math.PI / 2, col: '#F59E0B', wall: 0x451a03, floor: 0x78350f, itemCol: 0xfbbf24, desc: 'Аромат тёплого хлеба, деревянные полки с выпечкой и кирпичная печь!' },
+        { name: 'СЛАДОСТИ', sub: 'Торты, пирожные и какао', x: -34, z: 0, rot: Math.PI / 2, col: '#F472B6', wall: 0x500724, floor: 0xfce7f3, itemCol: 0xf472b6, desc: 'Стеклянные витрины с пирожными, кремовыми тортами и тёплой подсветкой!' },
+        { name: 'МАГАЗИН «СКИНЫ»', sub: 'Кибер-костюмы и образы', x: -34, z: 14, rot: Math.PI / 2, col: '#38BDF8', wall: 0x0c4a6e, floor: 0x0f172a, itemCol: 0x38bdf8, desc: 'Неоновые подиумы с коллекцией костюмов и футуристических образов MX-Оазиса!' },
+        { name: 'КУЗНИЦА', sub: 'Клинки, доспехи и горн', x: 34, z: -10, rot: -Math.PI / 2, col: '#EA580C', wall: 0x1c1917, floor: 0x292524, itemCol: 0xf97316, desc: 'Жар пылающего горна, наковальня и стойки с коваными мечами!' },
+        { name: 'ТАВЕРНА', sub: 'Дубовые столы и отдых', x: 34, z: 10, rot: -Math.PI / 2, col: '#FACC15', wall: 0x422006, floor: 0x713f12, itemCol: 0xfef08a, desc: 'Уютный зал с дубовыми бочками, лавками и мягким светом ламп!' }
+      ];
+      backShops.forEach((sh) => {
+        const sg = new THREE.Group();
+        sg.position.set(sh.x, 0, sh.z); sg.rotation.y = sh.rot;
+        const wMat = new THREE.MeshStandardMaterial({ color: sh.wall, roughness: 0.7 });
+        const fMat = new THREE.MeshStandardMaterial({ color: sh.floor, roughness: 0.5 });
+        const neonM = new THREE.MeshBasicMaterial({ color: sh.col });
+        // Пол, потолок и 3 стены (передняя стена открыта — можно свободно зайти внутрь!)
+        const fl = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.16, 6.8), fMat); fl.position.y = 0.08;
+        const rf = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.35, 7.2), wMat); rf.position.y = 4.6;
+        const bk = new THREE.Mesh(new THREE.BoxGeometry(7.6, 4.5, 0.3), wMat); bk.position.set(0, 2.25, -3.25);
+        const sL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.5, 6.8), wMat); sL.position.set(-3.65, 2.25, 0);
+        const sR = sL.clone(); sR.position.x = 3.65;
+        // Внутренний прилавок, стеллаж с товарами и светящаяся лампа под потолком
+        const cntr = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.05, 0.95), new THREE.MeshStandardMaterial({ color: 0x1e293b })); cntr.position.set(0, 0.6, -1.2);
+        const goods = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.35, 0.6), new THREE.MeshBasicMaterial({ color: sh.itemCol })); goods.position.set(0, 1.28, -1.2);
+        const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfef9c3 })); lampBulb.position.set(0, 4.1, 0);
+        const intLight = new THREE.PointLight(0xfef08a, 1.2, 11); intLight.position.set(0, 3.8, 0.2);
+        // Неоновая вывеска и уличный фонарь у входа
+        const signBrd = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.95, 0.22), new THREE.MeshBasicMaterial({ map: makeSignTex(sh.name, sh.sub, '#060913', sh.col) }));
+        signBrd.position.set(0, 5.1, 3.4);
+        const porchLantern = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), neonM); porchLantern.position.set(3.2, 3.8, 3.6);
+        sg.add(fl, rf, bk, sL, sR, cntr, goods, lampBulb, intLight, signBrd, porchLantern);
+        scene.add(sg);
+      });
+      // === НЕОНОВОЕ ТАБЛО «ИНФОРМАЦИЯ» С ЖИВОЙ БЕГУЩЕЙ СТРОКОЙ ===
       const desk = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.1, 1.1), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
       desk.position.set(0, 0.55, -9);
-      const deskSign = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.5, 0.2), new THREE.MeshBasicMaterial({ map: makeTowerTex(1, 'ИНФОРМАЦИЯ • FAQ', '案内', '#38BDF8') }));
-      deskSign.position.set(0, 2.55, -9); scene.add(desk, deskSign);
+      const infoCv = document.createElement('canvas'); infoCv.width = 1024; infoCv.height = 160;
+      const infoCtx = infoCv.getContext('2d');
+      const infoTex = new THREE.CanvasTexture(infoCv);
+      const deskSign = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.72, 0.24), new THREE.MeshBasicMaterial({ map: infoTex }));
+      deskSign.position.set(0, 2.65, -9);
+      const deskFrame = new THREE.Mesh(new THREE.BoxGeometry(4.56, 0.86, 0.18), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      deskFrame.position.set(0, 2.65, -9.04);
+      scene.add(desk, deskFrame, deskSign);
+
       const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.4), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
       shard.position.set(-7.5, 1.0, 6.5); scene.add(shard);
       function makeCharPlane(key, h, tintHex) {
@@ -937,21 +984,36 @@
       cop1.position.set(-2.6, 0, -4.2);
       scene.add(cop1);
       const lootboxMesh = make3DNpc('Lootbox.gltf', 1.35);
-
       lootboxMesh.position.set(3.6, 0, -5.8);
       lootboxMesh.rotation.y = -0.45;
       scene.add(lootboxMesh);
       let lootboxOpened = false;
+      // 3D-персонажи из твоего репозитория у всех магазинов, на площади и в новом квартале
       npcs = [
         { name: 'Робот-патруль (Mike)', mesh: cop1, isCop: true, x: -2.6, z: -4.2, lines: ['Привет! Я робот Mike, слежу за порядком в MX-Оазисе!', 'Загляни в сундук трофеев рядом с центром площади!'] },
-        { name: 'Гид Стойки FAQ', mesh: make3DNpc('Suit.gltf', 1.08), isFaq: true, x: 0, z: -8.0, lines: ['Привет! Я 3D-консультант MX-Оазиса. Нажми «ДЕЙСТВИЕ», чтобы открыть FAQ по игре!', 'На площади появились новые роботы Mike, George, Leela и интерактивный сундук!'] },
-        { name: 'Бариста Сакуры (Leela)', mesh: make3DNpc('Leela.gltf', 0.34), x: -6.8, z: -3.5, lines: ['Привет, я Leela! Поднимись на лифте в Кафе «Сакура» на 50-й этаж — там открылась новая терраса с диванчиками!', 'С нашей террасы открывается потрясающий вид на яркую Луну и планету с кольцами!'] },
-        { name: 'Кибер-страж (George)', mesh: make3DNpc('George.gltf', 0.34), x: 6.8, z: -4.5, lines: ['Привет, я андроид George! Периметр Нео-Уфы под надёжной охраной.', 'Соблюдайте порядок на площади и исследуйте улицы между небоскрёбами!'] },
-
-
-        { name: 'Инженер Сектора', mesh: make3DNpc('Worker.gltf', 1.08), x: 8.5, z: 4.5, lines: ['Проверяю энергосети Нео-Уфы и стабильность голограммы!', 'Не забудь открыть сундук с трофеями неподалёку от центра площади.'] },
-        { name: 'Хранитель Эпоса', mesh: make3DNpc('Medieval.gltf', 1.1), x: -7.5, z: -11.5, lines: ['Приветствую тебя, путник! В MX-Step оживают великие исторические саги.', 'Честь и отвага ведут нас к новым победам!'] }
+        { name: 'Гид Стойки Информации', mesh: make3DNpc('Suit.gltf', 1.08), isFaq: true, x: 0, z: -8.0, lines: ['Привет! Над нами светится табло «ИНФОРМАЦИЯ». Нажми «ДЕЙСТВИЕ», чтобы открыть FAQ!', 'За небоскрёбами открылся новый квартал: Пекарня, Сладости, Скины, Кузница и Таверна!'] },
+        { name: 'Бариста Сакуры (Leela)', mesh: make3DNpc('Leela.gltf', 0.34), x: -16.2, z: -1.5, lines: ['Добро пожаловать в Кафе «Сакура»! Поднимайся на лифте на 50-й этаж — там уютная терраса!', 'С террасы открывается вид на яркое Солнце днём и Луну ночью!'] },
+        { name: 'Охранник Клуба (George)', mesh: make3DNpc('George.gltf', 0.34), x: 16.2, z: -15.5, lines: ['Клуб «Аксис» и Шоурум открыты! Роботизированная охрана на посту.', 'Обойди небоскрёбы справа — там открылись Кузница и Таверна!'] },
+        { name: 'Стилист Бутика (Punk)', mesh: make3DNpc('Punk.gltf', 1.08), x: -16.2, z: 15.5, lines: ['Загляни в витрину Бутика Одежды или пройди за дом в Магазин «Скины»!', 'Подберём яркий киберпанк-образ для прогулок по Нео-Уфе!'] },
+        { name: 'Пекарь и Кондитер (Worker)', mesh: make3DNpc('Worker.gltf', 1.08), x: -29.2, z: -7.0, lines: ['В нашей Пекарне и Сладостях только что из печи свежие круассаны и торты!', 'Заходи прямо внутрь здания — двери открыты!'] },
+        { name: 'Кузнец и Трактирщик (Medieval)', mesh: make3DNpc('Medieval.gltf', 1.1), x: 29.2, z: 0, lines: ['Слева от меня — жаркая Кузница с клинками, а справа — уютная Таверна!', 'Заходи внутрь, погрейся у горна или отдохни за дубовым столом!'] },
+        { name: 'Кибер-агент Шоурума (SciFi)', mesh: make3DNpc('SciFi.gltf', 1.08), x: 16.2, z: 1.5, lines: ['Добро пожаловать в Шоурум MX-Step! Здесь рождаются интерактивные миры.', 'Нажми «ДЕЙСТВИЕ» у входа в Шоурум, чтобы узнать новости платформы!'] }
       ];
+      // Живые 3D-пешеходы из корневого репозитория, гуляющие по проспектам и переулкам
+      [
+        ['Suit.gltf', 1.05, 'Горожанин в костюме', 'Гуляет по центральной аллее', -10, -14, 10, 14, 0.014],
+        ['Punk.gltf', 1.05, 'Жительница Нео-Уфы', 'Идёт вдоль витрин магазинов', 11, -18, -11, 18, 0.015],
+        ['Leela.gltf', 0.33, 'Гостья Оазиса (Leela)', 'Осматривает переулок за небоскрёбами', -28, -20, -28, 20, 0.013],
+        ['George.gltf', 0.33, 'Дроид-курьер (George)', 'Доставляет заказы из Пекарни и Таверны', 28, 20, 28, -20, 0.016],
+        ['Worker.gltf', 1.05, 'Мастер квартала', 'Проверяет уличные фонари', -18, 22, 18, 22, 0.012],
+        ['Mike.gltf', 0.33, 'Робот-гид (Mike)', 'Сопровождает гостей по площади', 12, -22, -12, -22, 0.014]
+      ].forEach(([file, sc, lbl, act, sx, sz, tx, tz, sp]) => {
+        const wm = make3DNpc(file, sc);
+        wm.position.set(sx, 0, sz);
+        scene.add(wm);
+        walkers.push({ m: wm, type: 'gltf', label: lbl, act, sp, tx, tz, pause: 0 });
+      });
+
       npcs.forEach(n => { if (!n.isCop) { n.mesh.position.set(n.x, 0, n.z); scene.add(n.mesh); } });
 
 
@@ -971,7 +1033,8 @@
       });
       function canStep(nx, nz) {
         if (onRoof) return Math.abs(nx + 22) < 4.5 && Math.abs(nz) < 4.5;
-        if (Math.abs(nx) > 34 || Math.abs(nz) > 34) return false;
+        if (Math.abs(nx) > 46 || Math.abs(nz) > 46) return false;
+
         if (buildingBoxes.some(b => Math.abs(nx - b.x) < b.half && Math.abs(nz - b.z) < b.half)) return false;
         if (solidObjs.some(o => Math.hypot(o.x - nx, o.z - nz) < o.r)) return false;
 
@@ -987,6 +1050,16 @@
         spaceGroup.rotation.y = t * 0.000009;
         dayGroup.rotation.y = t * 0.000012;
         planetBody.rotation.y = t * 0.00015;
+        if (Math.floor(t / 40) !== Math.floor((t - 16) / 40)) {
+          infoCtx.fillStyle = '#060913'; infoCtx.fillRect(0, 0, 1024, 160);
+          infoCtx.strokeStyle = '#38bdf8'; infoCtx.lineWidth = 10; infoCtx.strokeRect(8, 8, 1008, 144);
+          infoCtx.fillStyle = '#38bdf8'; infoCtx.font = '900 54px system-ui';
+          const scrollTxt = '★ ИНФОРМАЦИЯ • FAQ MX-ОАЗИСА • НАЖМИ «ДЕЙСТВИЕ» У СТОЙКИ ★   ';
+          const shiftX = -((t * 0.14) % 1450);
+          infoCtx.fillText(scrollTxt + scrollTxt, 1024 + shiftX, 102);
+          infoTex.needsUpdate = true;
+        }
+
 
 
         shard.rotation.y = t * 0.003; shard.position.y = 1.0 + Math.sin(t * 0.004) * 0.14;
@@ -1171,9 +1244,20 @@
           { label: 'Палата Лицензий РФ (ИНН / 422-ФЗ)', fn: () => openVnCard('Палата Лицензий', 'Оформление лицензии Строителя, Бармена или Автора для вывода Оранжевых Искр по СБП доступно после проверки ИНН.', [{ label: 'Назад', fn: triggerAction }]) },
           { label: 'Выйти на площадь' }
         ]);
+      } else if (Math.abs(player.x) > 29 && Math.abs(player.z) < 19) {
+        const shopInfo = player.x < 0
+          ? (player.z < -7 ? ['ПЕКАРНЯ «ЗОЛОТОЙ КОЛОС»', 'Свежие круассаны и тёплый хлеб прямо из кирпичной печи! (-80 Синих Искр)']
+            : (player.z < 7 ? ['КОНДИТЕРСКАЯ «СЛАДОСТИ»', 'Нежные пирожные, ягоды и горячий шоколад под тёплыми лампами! (-90 Синих Искр)']
+              : ['МАГАЗИН «СКИНЫ»', 'Коллекция футуристических костюмов и неоновых образов MX-Оазиса! (-120 Синих Искр)']))
+          : (player.z < 0 ? ['КУЗНИЦА МАСТЕРА', 'В горне пылает огонь, а на стойках блестят кованые клинки и щиты! (-150 Синих Искр)']
+            : ['УЮТНАЯ ТАВЕРНА', 'Дубовые столы, бочки и тёплый свет фонарей для отдыха путников! (-100 Синих Искр)']);
+        openVnCard(shopInfo[0], shopInfo[1], [
+          { label: 'Приобрести / Воспользоваться', fn: () => { addBlueSparks(-100); openVnCard(shopInfo[0], 'Отличный выбор! Бонус и настроение вашего героя в MX-Оазисе повышены!', [{ label: 'Продолжить' }]); } },
+          { label: 'Осмотреть интерьер' }
+        ]);
       } else {
-
         openVnCard('Тайная капсула площади', `Последнее послание игроков: «${timeCapsule}»`, [
+
           { label: 'Оставить своё послание (+50 Синих Искр)', fn: () => { const msg = prompt('Ваше послание:'); if (msg) { timeCapsule = msg.slice(0, 120); localStorage.setItem('mxs_capsule', timeCapsule); addBlueSparks(50); } } },
           { label: 'Продолжить прогулку' }
         ]);
