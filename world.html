@@ -554,8 +554,27 @@
         dayGroup.add(cg); clouds.push(cg);
       }
       scene.add(dayGroup);
+      // Панорамная стеклянная шахта скоростного лифта от 1-го до 50-го этажа
+      const liftShaft = new THREE.Mesh(
+        new THREE.BoxGeometry(2.2, 28, 2.2),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, metalness: 0.8, roughness: 0.15 })
+      );
+      liftShaft.position.set(-26.1, 14, 0);
+      const liftGuide = new THREE.Mesh(new THREE.BoxGeometry(0.18, 28, 0.18), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      liftGuide.position.set(-25.1, 14, 0);
+      scene.add(liftShaft, liftGuide);
 
+      window._setSkyMode = (dayMode) => {
+        spaceGroup.visible = !dayMode;
+        dayGroup.visible = dayMode;
+        scene.fog.color.setHex(dayMode ? 0xbae6fd : 0x060913);
+        scene.fog.density = dayMode ? 0.0042 : 0.011;
+        dL.color.setHex(dayMode ? 0xfffbeb : 0x38bdf8);
+        dL.intensity = dayMode ? 1.85 : 1.15;
+      };
+      window._setSkyMode(!isNight);
       // === УЮТНАЯ СМОТРОВАЯ ТЕРРАСА НА 50-М ЭТАЖЕ (y = 28) + ДВЕРЬ ШАХТЫ ЛИФТА ===
+
       const skyTerrace = new THREE.Group();
       skyTerrace.position.set(-22, 28, 0);
       // Реалистичный павильон выхода из скоростного лифта на краю террасы
@@ -1191,22 +1210,13 @@
     onkeyup = () => { move = { x: 0, z: 0 }; };
     window.toggleDayNight = function () {
       isNight = !isNight;
-      const sc = document.querySelector('#ui-world canvas');
-      buildWorld();
-      setTimeout(() => {
-        const pill = document.getElementById('time-pill');
-        if (pill) pill.textContent = isNight ? 'Ночь (Звёзды)' : 'День (Солнце)';
-      }, 30);
-    };
-    const _origBuild = buildWorld;
-    buildWorld = function () {
-      _origBuild();
-      setTimeout(() => {
-        const cv = document.querySelector('#ui-world canvas');
-        if (!cv) return;
-      }, 10);
+      const dayMode = !isNight;
+      if (window._setSkyMode) window._setSkyMode(dayMode);
+      const pill = document.getElementById('time-pill');
+      if (pill) pill.textContent = dayMode ? 'День (Солнце)' : 'Ночь (Звёзды)';
     };
     setTimeout(buildWorld, 60);
+
   </script>
 
 
