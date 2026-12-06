@@ -1986,15 +1986,13 @@
         } else {
           cam.fov = 76;
           if (window._syncViewportSize) { window._syncViewportSize(); setTimeout(window._syncViewportSize, 180); }
-}
-
-
           jzEl.style.right = 'auto'; jzEl.style.left = '24px';
           actEl.style.left = 'auto'; actEl.style.right = '24px';
           if (chatEl) chatEl.style.display = 'flex';
           tip.style.display = 'none';
           try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
         }
+
       }
       window.addEventListener('resize', () => {
         const tip = document.getElementById('orient-tip');
