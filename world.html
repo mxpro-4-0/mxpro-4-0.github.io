@@ -8,7 +8,7 @@
   <title>MX-Оазис 3D — Неоновый мегаполис</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
 
 
@@ -423,12 +423,24 @@
       const scene = new THREE.Scene();
       scene.fog = new THREE.FogExp2(0x060913, 0.011);
       const cam = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 520);
-      const ren = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-      ren.setSize(innerWidth, innerHeight); ren.setPixelRatio(1);
-
+      const ren = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+      ren.setSize(innerWidth, innerHeight); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      ren.shadowMap.enabled = true;
+      ren.shadowMap.type = THREE.PCFSoftShadowMap;
+      ren.toneMapping = THREE.ACESFilmicToneMapping;
+      ren.toneMappingExposure = 1.12;
       wBox.appendChild(ren.domElement);
-      scene.add(new THREE.AmbientLight(0xffffff, 0.95));
-      const dL = new THREE.DirectionalLight(0x38bdf8, 1.1); dL.position.set(14, 30, 18); scene.add(dL);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const dL = new THREE.DirectionalLight(0x38bdf8, 1.25);
+      dL.position.set(22, 42, 24);
+      dL.castShadow = true;
+      dL.shadow.mapSize.set(1024, 1024);
+      dL.shadow.camera.near = 2; dL.shadow.camera.far = 140;
+      const dCam = 48;
+      dL.shadow.camera.left = -dCam; dL.shadow.camera.right = dCam;
+      dL.shadow.camera.top = dCam; dL.shadow.camera.bottom = -dCam;
+      scene.add(dL);
+
       // === ДАЛЬНИЙ 3D-КОСМОС (ВЫСОКО НАД КРЫШАМИ, НИКОГДА НЕ ПЕРЕСЕКАЕТ ДОМА) ===
       function makeStarGlowTex() {
         const c = document.createElement('canvas'); c.width = 64; c.height = 64;
@@ -632,8 +644,9 @@
       scene.add(skyTerrace);
 
       const roadTexBig = makeRoadTex(); roadTexBig.repeat.set(10, 10);
-      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ map: roadTexBig, roughness: 0.45 }));
-      plaza.rotation.x = -Math.PI / 2; scene.add(plaza);
+      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ map: roadTexBig, roughness: 0.35, metalness: 0.15 }));
+      plaza.rotation.x = -Math.PI / 2; plaza.receiveShadow = true; scene.add(plaza);
+
 
 
       const treeColliders = [];
@@ -1152,7 +1165,9 @@
       }
 
       const heroMesh = makeRealistic3DChar(playerGender === 'female', playerGender === 'female' ? 0xf472b6 : 0x38bdf8);
+      heroMesh.traverse(o => { if (o.isMesh) o.castShadow = true; });
       scene.add(heroMesh);
+
       attachGlbModel(heroMesh, playerGender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true);
       const heroHpSprite = makeHpBarSprite();
       heroHpSprite.position.set(0, 2.35, 0);
@@ -1385,7 +1400,63 @@
           heroMesh.userData.wasMoving = isMoving;
         }
         heroMesh.position.set(player.x, player.y, player.z);
+        // === ЖИВОЙ СЕТЕВОЙ МУЛЬТИПЛЕЕР (SUPABASE REALTIME) ===
+        if (!window._rtInit && window.supabase) {
+          window._rtInit = true;
+          window._remotePeers = {};
+          const sbUrl = 'https:// srflgmidyrzhenzzdzvc . supabase . co'.replace(/\s+/g, '');
+          const sbAnon = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNyZmxnbWlkeXJ6aGVuenpkenZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzI3OTUyNzAsImV4cCI6MjA0ODM3MTI3MH0.S_C3S13r02rU5B4bN65s99vF_jL8eD5hS9j0gW6gE9o';
+          const myPeerId = localStorage.getItem('mxs_uid') || ('u_' + Math.random().toString(36).slice(2, 8));
+          const myNick = localStorage.getItem('mxs_nick') || ('Игрок #' + myPeerId.slice(-4));
+          try {
+            const sb = window.supabase.createClient(sbUrl, sbAnon);
+            const ch = sb.channel('mx-oasis-live', { config: { broadcast: { self: false } } });
+            ch.on('broadcast', { event: 'state' }, ({ payload }) => {
+              if (!payload || !payload.id || payload.id === myPeerId) return;
+              let peer = window._remotePeers[payload.id];
+              if (!peer) {
+                const pm = make3DNpc(payload.gender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true);
+                const lblCv = document.createElement('canvas'); lblCv.width = 256; lblCv.height = 64;
+                const lCtx = lblCv.getContext('2d');
+                const lTex = new THREE.CanvasTexture(lblCv);
+                const lSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: lTex, transparent: true }));
+                lSpr.position.set(0, 2.35, 0); lSpr.scale.set(2.4, 0.6, 1);
+                pm.add(lSpr);
+                scene.add(pm);
+                peer = window._remotePeers[payload.id] = { m: pm, tx: payload.x, ty: payload.y || 0, tz: payload.z, trot: payload.rot || 0, lCtx, lTex, lastText: '', seen: performance.now() };
+              }
+              peer.tx = payload.x; peer.ty = payload.y || 0; peer.tz = payload.z; peer.trot = payload.rot || 0; peer.seen = performance.now();
+              const topLine = payload.chat ? `${payload.nick}: ${payload.chat}` : payload.nick;
+              if (peer.lastText !== topLine) {
+                peer.lastText = topLine;
+                peer.lCtx.clearRect(0, 0, 256, 64);
+                peer.lCtx.fillStyle = 'rgba(15,23,42,0.85)'; peer.lCtx.fillRect(8, 12, 240, 40);
+                peer.lCtx.strokeStyle = payload.chat ? '#D97757' : '#38BDF8'; peer.lCtx.lineWidth = 3; peer.lCtx.strokeRect(8, 12, 240, 40);
+                peer.lCtx.fillStyle = '#FAF9F5'; peer.lCtx.font = 'bold 18px system-ui'; peer.lCtx.textAlign = 'center';
+                peer.lCtx.fillText(topLine.slice(0, 24), 128, 38);
+                peer.lTex.needsUpdate = true;
+              }
+            });
+            ch.subscribe();
+            setInterval(() => {
+              const activeChat = performance.now() < myBubble.until ? myBubble.txt : '';
+              ch.send({ type: 'broadcast', event: 'state', payload: { id: myPeerId, nick: myNick, gender: playerGender, x: +player.x.toFixed(2), y: +player.y.toFixed(2), z: +player.z.toFixed(2), rot: +heroMesh.rotation.y.toFixed(2), chat: activeChat } });
+            }, 120);
+          } catch (e) {}
+        }
+        if (window._remotePeers) {
+          const nowMs = performance.now(); 
+          Object.keys(window._remotePeers).forEach(pid => {
+            const p = window._remotePeers[pid];
+            if (nowMs - p.seen > 12000) { scene.remove(p.m); delete window._remotePeers[pid]; return; }
+            p.m.position.x += (p.tx - p.m.position.x) * 0.22;
+            p.m.position.y += (p.ty - p.m.position.y) * 0.22;
+            p.m.position.z += (p.tz - p.m.position.z) * 0.22;
+            p.m.rotation.y = p.trot;
+          });
+        }
         heroHpSprite.visible = inArena;
+
         if (inArena) {
           heroHpSprite.position.set(player.x, player.y + 2.35, player.z);
           updateHpBarSprite(heroHpSprite, arenaHp, 300);
