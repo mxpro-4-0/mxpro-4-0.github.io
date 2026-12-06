@@ -629,8 +629,11 @@
       plaza.rotation.x = -Math.PI / 2; scene.add(plaza);
 
 
+      const treeColliders = [];
       function spawn3DTree(tx, tz, isSakura) {
+        treeColliders.push({ x: tx, z: tz, r: 0.72 });
         const tg = new THREE.Group();
+
         const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 2.4, 8), new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 }));
         trunk.position.y = 1.2; tg.add(trunk);
         const leafCol = isSakura ? 0xf9a8d4 : 0x22c55e;
@@ -863,8 +866,16 @@
         { name: 'КУЗНИЦА', sub: 'Клинки, доспехи и горн', x: 34, z: -10, rot: -Math.PI / 2, col: '#EA580C', wall: 0x1c1917, floor: 0x292524, itemCol: 0xf97316, desc: 'Жар пылающего горна, наковальня и стойки с коваными мечами!' },
         { name: 'ТАВЕРНА', sub: 'Дубовые столы и отдых', x: 34, z: 10, rot: -Math.PI / 2, col: '#FACC15', wall: 0x422006, floor: 0x713f12, itemCol: 0xfef08a, desc: 'Уютный зал с дубовыми бочками, лавками и мягким светом ламп!' }
       ];
+      const shopWalls = [];
       backShops.forEach((sh) => {
+        const isLeft = sh.x < 0;
+        shopWalls.push(
+          { x: sh.x + (isLeft ? -3.2 : 3.2), z: sh.z, hx: 0.55, hz: 3.6 },
+          { x: sh.x, z: sh.z - 3.55, hx: 3.8, hz: 0.45 },
+          { x: sh.x, z: sh.z + 3.55, hx: 3.8, hz: 0.45 }
+        );
         const sg = new THREE.Group();
+
         sg.position.set(sh.x, 0, sh.z); sg.rotation.y = sh.rot;
         const wMat = new THREE.MeshStandardMaterial({ color: sh.wall, roughness: 0.7 });
         const fMat = new THREE.MeshStandardMaterial({ color: sh.floor, roughness: 0.5 });
@@ -936,7 +947,7 @@
         return g;
       }
       const mixers = [];
-      function attachGlbModel(targetGroup, fileName, scaleVal, isHeroFlag) {
+      function attachGlbModel(targetGroup, fileName, scaleVal, isHeroFlag, isWalkerFlag) {
         if (!window.THREE || !THREE.GLTFLoader) return;
         new THREE.GLTFLoader().load(fileName, gltf => {
           targetGroup.clear();
@@ -948,10 +959,12 @@
           if (gltf.animations && gltf.animations.length) {
             const mx = new THREE.AnimationMixer(m);
             const idleClip = gltf.animations.find(a => /idle_neutral|idle/i.test(a.name)) || gltf.animations[0];
-            const walkClip = gltf.animations.find(a => /run|walk/i.test(a.name)) || idleClip;
+            const walkClip = gltf.animations.find(a => /walk|run/i.test(a.name)) || idleClip;
             const idleAct = mx.clipAction(idleClip);
             const walkAct = mx.clipAction(walkClip);
-            idleAct.play();
+            walkAct.timeScale = 1.25;
+            if (isWalkerFlag) walkAct.play();
+            else idleAct.play();
             targetGroup.userData.idleAct = idleAct;
             targetGroup.userData.walkAct = walkAct;
             targetGroup.userData.isHero = !!isHeroFlag;
@@ -959,6 +972,7 @@
           }
         }, undefined, () => {});
       }
+
       const heroMesh = makeRealistic3DChar(playerGender === 'female', playerGender === 'female' ? 0xf472b6 : 0x38bdf8);
       scene.add(heroMesh);
       attachGlbModel(heroMesh, playerGender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true);
@@ -975,11 +989,12 @@
         return { m: car, x: 9.2, z: cz };
       });
       const walkers = [];
-      function make3DNpc(file, scaleVal) {
+      function make3DNpc(file, scaleVal, isWalkerFlag) {
         const g = new THREE.Group();
-        attachGlbModel(g, file, scaleVal, false);
+        attachGlbModel(g, file, scaleVal, false, isWalkerFlag);
         return g;
       }
+
       cop1 = make3DNpc('Mike.gltf', 0.34);
       cop1.position.set(-2.6, 0, -4.2);
       scene.add(cop1);
@@ -1008,8 +1023,9 @@
         ['Worker.gltf', 1.05, 'Мастер квартала', 'Проверяет уличные фонари', -18, 22, 18, 22, 0.012],
         ['Mike.gltf', 0.33, 'Робот-гид (Mike)', 'Сопровождает гостей по площади', 12, -22, -12, -22, 0.014]
       ].forEach(([file, sc, lbl, act, sx, sz, tx, tz, sp]) => {
-        const wm = make3DNpc(file, sc);
+        const wm = make3DNpc(file, sc, true);
         wm.position.set(sx, 0, sz);
+
         scene.add(wm);
         walkers.push({ m: wm, type: 'gltf', label: lbl, act, sp, tx, tz, pause: 0 });
       });
@@ -1036,7 +1052,10 @@
         if (Math.abs(nx) > 46 || Math.abs(nz) > 46) return false;
 
         if (buildingBoxes.some(b => Math.abs(nx - b.x) < b.half && Math.abs(nz - b.z) < b.half)) return false;
+        if (shopWalls.some(w => Math.abs(nx - w.x) < w.hx && Math.abs(nz - w.z) < w.hz)) return false;
+        if (treeColliders.some(tr => Math.hypot(tr.x - nx, tr.z - nz) < tr.r)) return false;
         if (solidObjs.some(o => Math.hypot(o.x - nx, o.z - nz) < o.r)) return false;
+
 
         if (traffic.some(tr => Math.abs(tr.x - nx) < 1.35 && Math.abs(tr.z - nz) < 2.3)) return false;
         if (loungeGroup.some(lg => Math.hypot(lg.m.position.x - nx, lg.m.position.z - nz) < 0.75)) return false;
@@ -1066,18 +1085,27 @@
         rider.rotation.y = t * 0.0008; rider.position.y = Math.sin(t * 0.003) * 0.12;
         tsMat.map = novelArts[Math.floor(t / 4500) % novelArts.length];
         const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw), rgtX = Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
-        const nx = player.x + (rgtX * move.x - fwdX * move.z) * 0.068;
-        const nz = player.z + (rgtZ * move.x - fwdZ * move.z) * 0.068;
+        const stepDx = (rgtX * move.x - fwdX * move.z) * 0.068;
+        const stepDz = (rgtZ * move.x - fwdZ * move.z) * 0.068;
+        const nx = player.x + stepDx;
+        const nz = player.z + stepDz;
         if (canStep(nx, player.z)) player.x = nx;
         if (canStep(player.x, nz)) player.z = nz;
         const isMoving = (Math.abs(move.x) + Math.abs(move.z) > 0.05);
+        if (isMoving) {
+          const targetYaw = Math.atan2(stepDx, stepDz);
+          let diff = targetYaw - heroMesh.rotation.y;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          heroMesh.rotation.y += diff * 0.22;
+        }
         if (heroMesh.userData.walkAct && heroMesh.userData.idleAct && heroMesh.userData.walkAct !== heroMesh.userData.idleAct) {
           if (isMoving && !heroMesh.userData.wasMoving) { heroMesh.userData.idleAct.stop(); heroMesh.userData.walkAct.play(); }
           if (!isMoving && heroMesh.userData.wasMoving) { heroMesh.userData.walkAct.stop(); heroMesh.userData.idleAct.play(); }
           heroMesh.userData.wasMoving = isMoving;
         }
         heroMesh.position.set(player.x, player.y, player.z);
-        heroMesh.rotation.y = camYaw + Math.PI;
+
         if (lootboxOpened && lootboxMesh.userData.lid && lootboxMesh.userData.lid.rotation.x > -1.35) {
           lootboxMesh.userData.lid.rotation.x -= 0.05;
         }
