@@ -424,7 +424,7 @@
 
     const SB_URL = 'https://srflgmidyrzhenzzdzvc.supabase.co/rest/v1/stories';
     const SB_W_URL = 'https://srflgmidyrzhenzzdzvc.supabase.co/rest/v1/wallets';
-    const SB_KEY = 'sb_publishable_484CL-Mg4p03f57FcZNMDA_aKYHQ7in';
+    const SB_KEY = 'sb_publishable_484CL-Mg4p03f57FcZNMDA_aKYHQ7in'; 
     setTimeout(() => {
       fetch(SB_W_URL + '?uid=eq.' + encodeURIComponent(uid) + '&select=*', { headers: { apikey: SB_KEY } })
         .then(r => r.ok ? r.json() : [])
