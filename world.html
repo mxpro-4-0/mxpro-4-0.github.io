@@ -108,7 +108,8 @@
 
 
   <script>
-    let player = { x: 0, z: 11, y: 0 }, npcs = [], move = { x: 0, z: 0 }, animId = null, isNight = false; 
+    let player = { x: 0, z: 11, y: 0 }, npcs = [], move = { x: 0, z: 0 }, animId = null, isNight = false;
+    let inArena = false, arenaTeam = 'humans', arenaHp = 100, arenaScore = 0, arenaEnemies = [], arenaShots = [];
     const SPR = {};
 
     function loadCleanSprite(key, src, cutBg) {
@@ -839,6 +840,44 @@
       rider.add(horseBody, horseNeck, heroTorso, heroHead, spear);
       holoGroup.add(ped, pedRing, rider); scene.add(holoGroup);
 
+      // === СВЕТЯЩИЙСЯ ПОРТАЛ НА БОЕВУЮ АРЕНУ (на площади x = -9.5, z = -14.5) ===
+      const battlePortal = new THREE.Group();
+      battlePortal.position.set(-9.5, 0, -14.5);
+      battlePortal.rotation.y = 0.45;
+      const pArch = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.16, 12, 32, Math.PI), new THREE.MeshBasicMaterial({ color: 0xd97757 }));
+      pArch.position.y = 0.2;
+      const pCore = new THREE.Mesh(new THREE.CircleGeometry(1.95, 24, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide }));
+      pCore.position.y = 0.2;
+      const pSign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.8), new THREE.MeshBasicMaterial({ map: makeSignTex('ПОРТАЛ: СЕКТОР ОМЕГА', 'ЛЮДИ ПРОТИВ МОНСТРОВ', '#060913', '#D97757'), side: THREE.DoubleSide }));
+      pSign.position.y = 2.85;
+      battlePortal.add(pArch, pCore, pSign);
+      scene.add(battlePortal);
+
+      // === ТАКТИЧЕСКАЯ 3D-АРЕНА «СЕКТОР ОМЕГА» (координаты центра: x = 120, z = 120) ===
+      const arenaGroup = new THREE.Group();
+      arenaGroup.position.set(120, 0, 120);
+      const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }));
+      aFloor.rotation.x = -Math.PI / 2;
+      arenaGroup.add(aFloor);
+      // Стены периметра и тактические укрытия (контейнеры, энергоблоки)
+      const aWallMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
+      const aNeonTrim = new THREE.MeshBasicMaterial({ color: 0xd97757 });
+      [[0, 2.5, -23, 46, 5, 1], [0, 2.5, 23, 46, 5, 1], [-23, 2.5, 0, 1, 5, 46], [23, 2.5, 0, 1, 5, 46]].forEach(([wx, wy, wz, ww, wh, wd]) => {
+        const wM = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, wd), aWallMat); wM.position.set(wx, wy, wz);
+        arenaGroup.add(wM);
+      });
+      const arenaCovers = [
+        [-8, -8, 3.2, 2.4, 1.8, 0x38bdf8], [8, -8, 3.2, 2.4, 1.8, 0xd97757],
+        [-8, 8, 3.2, 2.4, 1.8, 0xd97757],  [8, 8, 3.2, 2.4, 1.8, 0x38bdf8],
+        [0, 0, 4.2, 2.8, 4.2, 0xf472b6],   [-14, 0, 2.2, 2.2, 5.0, 0x38bdf8], [14, 0, 2.2, 2.2, 5.0, 0xd97757]
+      ];
+      arenaCovers.forEach(([cx, cz, cw, ch, cd, cCol]) => {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, cd), aWallMat); box.position.set(cx, ch / 2, cz);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(cw + 0.08, 0.14, cd + 0.08), new THREE.MeshBasicMaterial({ color: cCol })); strip.position.set(cx, ch + 0.05, cz);
+        arenaGroup.add(box, strip);
+      });
+      scene.add(arenaGroup);
+
       // Сплошной горизонт мегаполиса и зелёный пояс без провалов (все башни стоят строго на y = 0)
       for (let d = 0; d < 36; d++) {
         const ang = (d / 36) * Math.PI * 2, dist = 62 + (d % 4) * 18;
@@ -1048,7 +1087,13 @@
         });
       });
       function canStep(nx, nz) {
+        if (inArena) {
+          const lx = nx - 120, lz = nz - 120;
+          if (Math.abs(lx) > 21.5 || Math.abs(lz) > 21.5) return false;
+          return !arenaCovers.some(([cx, cz, cw, ch, cd]) => Math.abs(lx - cx) < cw / 2 + 0.55 && Math.abs(lz - cz) < cd / 2 + 0.55);
+        }
         if (onRoof) return Math.abs(nx + 22) < 4.5 && Math.abs(nz) < 4.5;
+
         if (Math.abs(nx) > 46 || Math.abs(nz) > 46) return false;
 
         if (buildingBoxes.some(b => Math.abs(nx - b.x) < b.half && Math.abs(nz - b.z) < b.half)) return false;
@@ -1105,6 +1150,50 @@
           heroMesh.userData.wasMoving = isMoving;
         }
         heroMesh.position.set(player.x, player.y, player.z);
+        if (inArena) {
+          // Полёт импульсных выстрелов игрока и врагов
+          for (let s = arenaShots.length - 1; s >= 0; s--) {
+            const sh = arenaShots[s];
+            sh.m.position.x += sh.vx; sh.m.position.z += sh.vz; sh.life--;
+            if (sh.fromPlayer) {
+              const hit = arenaEnemies.find(en => en.hp > 0 && Math.hypot(en.m.position.x - sh.m.position.x, en.m.position.z - sh.m.position.z) < 1.15);
+              if (hit) {
+                hit.hp -= 35; sh.life = 0;
+                if (hit.hp <= 0) {
+                  hit.m.visible = false; arenaScore++;
+                  if (arenaEnemies.every(e => e.hp <= 0)) {
+                    const newWins = getArenaWins() + 1;
+                    localStorage.setItem('mxs_arena_wins', String(newWins));
+                    addBlueSparks(300);
+                    const gotBadge = newWins === 5 ? '\n\n🏆 ПОЗДРАВЛЯЕМ! Вам присвоен почётный нагрудный значок «Защитник Нео-Уфы»!' : `\nПрогресс до значка «Защитник Нео-Уфы»: ${Math.min(5, newWins)} / 5 побед.`;
+                    exitArena();
+                    openVnCard('Победа в Секторе Омега! (+300 Синих Искр)', `Вы очистили арену от противников! Всего побед: ${newWins}.${gotBadge}`, [{ label: 'Продолжить' }]);
+                  }
+                }
+              }
+            } else if (Math.hypot(player.x - sh.m.position.x, player.z - sh.m.position.z) < 0.9) {
+              arenaHp = Math.max(0, arenaHp - 12); sh.life = 0; updHud();
+              if (arenaHp <= 0) {
+                exitArena();
+                openVnCard('Раунд завершён', 'Ваш энергетический щит разряжен. Портал вернул вас на Центральную площадь!', [{ label: 'Понятно' }]);
+              }
+            }
+            if (sh.life <= 0) { scene.remove(sh.m); arenaShots.splice(s, 1); }
+          }
+          // Тактическое движение и ответный огонь противников на арене
+          arenaEnemies.forEach((en, idx) => {
+            if (en.hp <= 0) return;
+            const dx = player.x - en.m.position.x, dz = player.z - en.m.position.z, dist = Math.hypot(dx, dz);
+            en.m.rotation.y = Math.atan2(dx, dz);
+            if (dist > 6.5) {
+              const ex = en.m.position.x + (dx / dist) * 0.036, ez = en.m.position.z + (dz / dist) * 0.036;
+              if (canStep(ex, ez)) { en.m.position.x = ex; en.m.position.z = ez; }
+            }
+            if (Math.floor(t / 1400) !== Math.floor((t - 16) / 1400) && (idx + Math.floor(t / 1400)) % 2 === 0) {
+              spawnArenaBolt(en.m.position.x, en.m.position.z, dx / dist, dz / dist, false);
+            }
+          });
+        }
 
         if (lootboxOpened && lootboxMesh.userData.lid && lootboxMesh.userData.lid.rotation.x > -1.35) {
           lootboxMesh.userData.lid.rotation.x -= 0.05;
@@ -1154,9 +1243,51 @@
         }
         ren.render(scene, cam);
       }
-
+      window.spawnArenaBolt = function (sx, sz, dirX, dirZ, fromPlayer) {
+        const col = fromPlayer ? (arenaTeam === 'humans' ? 0x38bdf8 : 0xf472b6) : 0xef4444;
+        const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: col }));
+        bolt.position.set(sx, 1.25, sz);
+        scene.add(bolt);
+        arenaShots.push({ m: bolt, vx: dirX * 0.55, vz: dirZ * 0.55, life: 55, fromPlayer });
+      };
+      window.startArenaBattle = function (team) {
+        arenaTeam = team; inArena = true; onRoof = false; arenaHp = 100; arenaScore = 0;
+        player.x = 120; player.z = 136; player.y = 0;
+        arenaEnemies.forEach(e => scene.remove(e.m)); arenaEnemies = [];
+        const enemyFile = team === 'humans' ? 'George.gltf' : 'SciFi.gltf';
+        const enemyScale = team === 'humans' ? 0.36 : 1.12;
+        [[-11, -12], [0, -15], [11, -12], [-6, -4]].forEach(([ox, oz]) => {
+          const em = make3DNpc(enemyFile, enemyScale, true);
+          em.position.set(120 + ox, 0, 120 + oz);
+          scene.add(em);
+          arenaEnemies.push({ m: em, hp: 100 });
+        });
+        document.getElementById('act-btn').textContent = 'ОГОНЬ';
+        updHud();
+      };
+      window.exitArena = function () {
+        if (!inArena) return;
+        inArena = false;
+        arenaEnemies.forEach(e => scene.remove(e.m)); arenaEnemies = [];
+        arenaShots.forEach(s => scene.remove(s.m)); arenaShots = [];
+        player.x = -8.5; player.z = -12.0; player.y = 0;
+        document.getElementById('act-btn').textContent = 'ДЕЙСТВИЕ';
+        updHud();
+      };
       loop(0);
     }
+    function openArenaLobby() {
+      const wins = getArenaWins();
+      const statusLine = wins >= 5
+        ? '🏆 У вас уже есть почётный значок «Защитник Нео-Уфы»!'
+        : `Побед: ${wins} из 5 (после 5 побед выдаётся значок «Защитник Нео-Уфы»).`;
+      openVnCard('Портал: Сектор Омега • Арена', `Выберите сторону конфликта и вступите в бой! Кнопка справа превратится в «ОГОНЬ».\n${statusLine}`, [
+        { label: '🛡 Защитники Нео-Уфы (Люди • Импульсный карабин)', fn: () => window.startArenaBattle && window.startArenaBattle('humans') },
+        { label: '👾 Кибер-Монстры (Аномалия • Плазменные заряды)', fn: () => window.startArenaBattle && window.startArenaBattle('monsters') },
+        { label: 'Вернуться на площадь' }
+      ]);
+    }
+
 
 
 
@@ -1192,10 +1323,14 @@
     function getOrangeSparks() { return parseInt(localStorage.getItem('mxs_orange_v2') || '0', 10); }
     function addBlueSparks(d) { localStorage.setItem('mxs_sparks_v2', Math.max(0, getBlueSparks() + d)); updHud(); }
 
+    function getArenaWins() { return parseInt(localStorage.getItem('mxs_arena_wins') || '0', 10); }
     function updHud() {
-      const place = onRoof ? 'Крыша башни (60м)' : 'Площадь';
-      document.getElementById('hud-stat').textContent = `${place} • Синие: ${getBlueSparks().toLocaleString('ru-RU')} • Оранжевые: ${getOrangeSparks().toLocaleString('ru-RU')}`;
+      const wins = getArenaWins();
+      const badge = wins >= 5 ? ' • 🛡 Защитник Нео-Уфы' : (wins > 0 ? ` • Бои: ${wins}/5` : '');
+      const place = inArena ? `Арена (${arenaTeam === 'humans' ? 'Люди' : 'Монстры'} • HP: ${arenaHp}%)` : (onRoof ? 'Крыша башни (60м)' : 'Площадь');
+      document.getElementById('hud-stat').textContent = `${place}${badge} • Синие: ${getBlueSparks().toLocaleString('ru-RU')}`;
     }
+
     function takeOasisPhoto() {
       const srcCv = document.querySelector('#ui-world canvas');
       if (!srcCv) return;
@@ -1226,7 +1361,17 @@
     }
 
     function triggerAction() {
+      if (inArena) {
+        const dirX = -Math.sin(camYaw), dirZ = -Math.cos(camYaw);
+        if (window.spawnArenaBolt) window.spawnArenaBolt(player.x, player.z, dirX, dirZ, true);
+        return;
+      }
+      if (Math.hypot(player.x + 9.5, player.z + 14.5) < 3.4) {
+        openArenaLobby();
+        return;
+      }
       if (onRoof) {
+
         openVnCard('Крыша небоскрёба (60 метров)', 'Отсюда виден Млечный Путь, Луна и весь мегаполис. Сделайте снимок кнопкой «Фото» вверху или спуститесь вниз.', [
           { label: 'Спуститься на площадь', fn: () => toggleRoof(false) },
           { label: 'Остаться наверху' }
@@ -1309,7 +1454,9 @@
     onmouseup = stopJoy;
     function openPortals() {
       const pts = [
-        { name: 'Площадь Создателей (Голограмма Всадника)', fn: () => { toggleRoof(false); player.x = 0; player.z = 6.5; } },
+        { name: '⚔️ Портал: Арена «Люди против Монстров» (Значок Защитника)', fn: () => openArenaLobby() },
+        { name: 'Площадь Создателей (Голограмма Всадника)', fn: () => { exitArena(); toggleRoof(false); player.x = 0; player.z = 6.5; } },
+
         { name: 'ул. Кибернетики • Шоурум Клуба (Билеты)', fn: () => { toggleRoof(false); player.x = 8.5; player.z = -11; openVnCard('Шоурум Клуба «Аксис»', 'Здесь авторы открывают свои ночные клубы и концертные залы: задайте цену билета (от 50 до 2 000 Искр), включите генеративную музыку и получайте 85% с продаж!', [{ label: 'Создать свой клуб', fn: backToBook }, { label: 'Осмотреть улицу' }]); } },
         { name: 'ул. Летняя • Шоурум Кафе и Ресторана', fn: () => { toggleRoof(false); player.x = -8.5; player.z = 0; openVnCard('Шоурум Кафе «Сакура»', 'Откройте уютное кафе или ресторан в 3D-мире: приглашайте подписчиков по прямой ссылке, угощайте гостей и проводите встречи в VR-очках!', [{ label: 'Создать своё кафе', fn: backToBook }, { label: 'Осмотреть улицу' }]); } },
         { name: 'ул. Реализма • Шоурум MX-Step и Новелл', fn: () => { toggleRoof(false); player.x = 8.5; player.z = 0; } },
