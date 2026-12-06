@@ -498,14 +498,9 @@
       }
       const pbrMetal = makePbrSurfaceMaps('metal');
       const pbrStone = makePbrSurfaceMaps('stone');
-      // === ПОСТ-ОБРАБОТКА UNREAL BLOOM PASS (НЕОНОВОЕ СВЕЧЕНИЕ ВЫСТРЕЛОВ, ВИТРИН И ЗВЁЗД) ===
-      let composer = null, bloomPass = null;
-      if (THREE.EffectComposer && THREE.RenderPass && THREE.UnrealBloomPass) {
-        composer = new THREE.EffectComposer(ren);
-        composer.addPass(new THREE.RenderPass(scene, cam));
-        bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.72, 0.45, 0.78);
-        composer.addPass(bloomPass);
-      }
+      // === БЕЗОПАСНЫЙ РЕНДЕР С ПОДДЕРЖКОЙ PBR И ТОНОВОЙ КОРРЕКЦИИ ===
+      let composer = null;
+
 
 
       // === ДАЛЬНИЙ 3D-КОСМОС (ВЫСОКО НАД КРЫШАМИ, НИКОГДА НЕ ПЕРЕСЕКАЕТ ДОМА) ===
@@ -1920,10 +1915,9 @@
             box.style.display = 'block';
           } else { box.style.display = 'none'; copSpoken = false; }
         }
-        if (composer && isNight) composer.render();
-        else if (composer && inArena) composer.render();
-        else ren.render(scene, cam);
+        ren.render(scene, cam);
       }
+
 
       window.spawnArenaBolt = function (sx, sz, dirX, dirZ, fromPlayer, wType) {
         const wt = fromPlayer ? (wType || curWeapon) : 'enemy';
