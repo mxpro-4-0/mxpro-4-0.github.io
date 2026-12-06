@@ -23,7 +23,7 @@
     .row { display:flex; gap:8px; }
     .btn-main { flex:2; padding:14px; border-radius:12px; border:none; background:#D97757; color:#FFF; font-size:15px; font-weight:700; cursor:pointer; }
     .btn-sec { flex:1; padding:14px; border-radius:12px; border:1px solid #E5E2D9; background:#FFF; color:#141413; font-size:13px; font-weight:700; cursor:pointer; }
-    #ui-world { position:fixed; inset:0; display:none; background:#1E1B4B; }
+    #ui-world { position:fixed; inset:0; width:100vw; height:100vh; display:none; background:#1E1B4B; overflow:hidden; }
     .hud-top { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; justify-content:space-between; align-items:center; pointer-events:none; }
     .pill { background:rgba(20,20,19,0.72); border:1px solid rgba(255,255,255,0.25); color:#FAF9F5; padding:7px 12px; border-radius:999px; font-size:12px; font-weight:700; pointer-events:auto; cursor:pointer; }
     #npc-speech { position:fixed; top:56px; left:12px; right:12px; z-index:10; max-width:440px; margin:0 auto; background:rgba(250,249,245,0.95); color:#141413; border-left:4px solid #D97757; border-radius:12px; padding:10px 14px; font-size:13px; line-height:1.4; box-shadow:0 8px 24px rgba(0,0,0,0.25); display:none; }
@@ -1152,7 +1152,7 @@
             const walkClip = gltf.animations.find(a => /run|walk/i.test(a.name)) || idleClip;
             const idleAct = mx.clipAction(idleClip);
             const walkAct = mx.clipAction(walkClip);
-            walkAct.timeScale = isHeroFlag ? 1.5 : 1.15;
+            walkAct.timeScale = isHeroFlag ? 1.5 : (isWalkerFlag ? 0.85 : 1.15);
             if (isWalkerFlag) walkAct.play();
             else idleAct.play();
 
@@ -1223,13 +1223,14 @@
       ];
       // Живые 3D-пешеходы из корневого репозитория, гуляющие по проспектам и переулкам
       [
-        ['Suit.gltf', 1.05, 'Горожанин в костюме', 'Гуляет по центральной аллее', -10, -14, 10, 14, 0.014],
-        ['Punk.gltf', 1.05, 'Жительница Нео-Уфы', 'Идёт вдоль витрин магазинов', 11, -18, -11, 18, 0.015],
-        ['Leela.gltf', 0.33, 'Гостья Оазиса (Leela)', 'Осматривает переулок за небоскрёбами', -28, -20, -28, 20, 0.013],
-        ['George.gltf', 0.33, 'Дроид-курьер (George)', 'Доставляет заказы из Пекарни и Таверны', 28, 20, 28, -20, 0.016],
-        ['Worker.gltf', 1.05, 'Мастер квартала', 'Проверяет уличные фонари', -18, 22, 18, 22, 0.012],
-        ['Mike.gltf', 0.33, 'Робот-гид (Mike)', 'Сопровождает гостей по площади', 12, -22, -12, -22, 0.014]
+        ['Suit.gltf', 1.05, 'Горожанин в костюме', 'Гуляет по центральной аллее', -10, -14, 10, 14, 0.032],
+        ['Punk.gltf', 1.05, 'Жительница Нео-Уфы', 'Идёт вдоль витрин магазинов', 11, -18, -11, 18, 0.034],
+        ['Leela.gltf', 0.33, 'Гостья Оазиса (Leela)', 'Осматривает переулок за небоскрёбами', -28, -20, -28, 20, 0.030],
+        ['George.gltf', 0.33, 'Дроид-курьер (George)', 'Доставляет заказы из Пекарни и Таверны', 28, 20, 28, -20, 0.036],
+        ['Worker.gltf', 1.05, 'Мастер квартала', 'Проверяет уличные фонари', -18, 22, 18, 22, 0.028],
+        ['Mike.gltf', 0.33, 'Робот-гид (Mike)', 'Сопровождает гостей по площади', 12, -22, -12, -22, 0.032]
       ].forEach(([file, sc, lbl, act, sx, sz, tx, tz, sp]) => {
+
         const wm = make3DNpc(file, sc, true);
         wm.position.set(sx, 0, sz);
 
@@ -1241,12 +1242,42 @@
 
 
 
-      let camYaw = 0, camPitch = 0.22, dragCam = false, lx = 0, ly = 0, copSpoken = false;
+      let camYaw = 0, camPitch = 0.22, dragCam = false, lx = 0, ly = 0, sxTouch = 0, syTouch = 0, screenWalk = false, copSpoken = false;
+      window._syncViewportSize = () => {
+        const w = window.innerWidth, h = window.innerHeight;
+        cam.aspect = w / h;
+        cam.updateProjectionMatrix();
+        ren.setSize(w, h, true);
+        ren.domElement.style.width = '100vw';
+        ren.domElement.style.height = '100vh';
+      };
+      window.addEventListener('resize', window._syncViewportSize);
+      window.addEventListener('orientationchange', () => setTimeout(window._syncViewportSize, 120));
       ren.domElement.onmousedown = e => { dragCam = true; lx = e.clientX; ly = e.clientY; };
-      ren.domElement.addEventListener('touchstart', e => { dragCam = true; lx = e.touches[0].clientX; ly = e.touches[0].clientY; }, { passive: true });
+      ren.domElement.addEventListener('touchstart', e => {
+        dragCam = true; screenWalk = false;
+        lx = sxTouch = e.touches[0].clientX; ly = syTouch = e.touches[0].clientY;
+      }, { passive: true });
       window.addEventListener('mousemove', e => { if (!dragCam) return; camYaw -= (e.clientX - lx) * 0.006; camPitch = Math.max(-0.45, Math.min(0.95, camPitch + (e.clientY - ly) * 0.005)); lx = e.clientX; ly = e.clientY; });
-      window.addEventListener('touchmove', e => { if (!dragCam) return; camYaw -= (e.touches[0].clientX - lx) * 0.007; camPitch = Math.max(-0.45, Math.min(0.95, camPitch + (e.touches[0].clientY - ly) * 0.006)); lx = e.touches[0].clientX; ly = e.touches[0].clientY; }, { passive: true });
-      window.addEventListener('mouseup', () => { dragCam = false; }); window.addEventListener('touchend', () => { dragCam = false; });
+      window.addEventListener('touchmove', e => {
+        if (!dragCam) return;
+        const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+        if (!inArena && !jDrag && (Math.hypot(cx - sxTouch, cy - syTouch) > 22 || screenWalk)) {
+          screenWalk = true;
+          move.x = Math.max(-1, Math.min(1, (cx - sxTouch) / 55));
+          move.z = Math.max(-1, Math.min(1, (cy - syTouch) / 55));
+        } else {
+          camYaw -= (cx - lx) * 0.007;
+          camPitch = Math.max(-0.45, Math.min(0.95, camPitch + (cy - ly) * 0.006));
+        }
+        lx = cx; ly = cy;
+      }, { passive: true });
+      window.addEventListener('mouseup', () => { dragCam = false; });
+      window.addEventListener('touchend', () => {
+        dragCam = false;
+        if (screenWalk) { screenWalk = false; move = { x: 0, z: 0 }; }
+      });
+
       player = { x: 0, z: 11, y: 0 }; let lastMc = 0; updHud();
       const solidObjs = [{ x: 0, z: 0, r: 2.65 }, { x: 0, z: -9, r: 2.1 }, { x: -1.8, z: 5.2, r: 0.9 }, { x: -0.9, z: 5.4, r: 0.9 }, { x: -12.5, z: -2.2, r: 1.2 }, { x: -12.5, z: 2.2, r: 1.2 }];
       [-13, 0, 13].forEach(bz => {
@@ -1393,7 +1424,15 @@
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
           heroMesh.rotation.y += diff * 0.22;
+          if (!dragCam || screenWalk) {
+            const desiredCamYaw = heroMesh.rotation.y + Math.PI;
+            let camDiff = desiredCamYaw - camYaw;
+            while (camDiff > Math.PI) camDiff -= Math.PI * 2;
+            while (camDiff < -Math.PI) camDiff += Math.PI * 2;
+            camYaw += camDiff * (inArena ? 0.14 : 0.065);
+          }
         }
+
         if (heroMesh.userData.walkAct && heroMesh.userData.idleAct && heroMesh.userData.walkAct !== heroMesh.userData.idleAct) {
           if (isMoving && !heroMesh.userData.wasMoving) { heroMesh.userData.idleAct.stop(); heroMesh.userData.walkAct.play(); }
           if (!isMoving && heroMesh.userData.wasMoving) { heroMesh.userData.walkAct.stop(); heroMesh.userData.idleAct.play(); }
@@ -1672,8 +1711,11 @@
           if (chatEl) chatEl.style.display = 'none';
           try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
           try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+          if (window._syncViewportSize) { window._syncViewportSize(); setTimeout(window._syncViewportSize, 180); }
           tip.style.display = innerHeight > innerWidth ? 'block' : 'none';
         } else {
+          if (window._syncViewportSize) { window._syncViewportSize(); setTimeout(window._syncViewportSize, 180); }
+
           jzEl.style.right = 'auto'; jzEl.style.left = '24px';
           actEl.style.left = 'auto'; actEl.style.right = '24px';
           if (chatEl) chatEl.style.display = 'flex';
