@@ -1795,16 +1795,6 @@
             if (canStep(player.x + playerVxJump, player.z)) player.x += playerVxJump;
             if (canStep(player.x, player.z + playerVzJump)) player.z += playerVzJump;
             player.y += playerVy; playerVy -= 0.018;
-
-            const onDeck1 = Math.abs(player.x - 120) < 16.5 && Math.abs(player.z - 103) < 2.8;
-            const onDeck2 = Math.abs(player.x - 120) < 2.8 && Math.abs(player.z - 115) < 11.5;
-            if ((onDeck1 || onDeck2) && player.y <= 4.2 && playerVy < 0) {
-              player.y = 4.2; playerVy = 0; playerVxJump = 0; playerVzJump = 0; jumpCount = 0;
-            } else if (player.y <= 0.08) {
-              player.y = 0.08; playerVy = 0; playerVxJump = 0; playerVzJump = 0; jumpCount = 0;
-            }
-
-          } else {
             const onDeck1 = Math.abs(player.x - 120) < 16.5 && Math.abs(player.z - 103) < 2.8;
             const onDeck2 = Math.abs(player.x - 120) < 2.8 && Math.abs(player.z - 115) < 11.5;
             if ((onDeck1 || onDeck2) && player.y >= 3.2 && player.y <= 4.35 && playerVy < 0) {
@@ -1817,6 +1807,7 @@
             const onDeck2 = Math.abs(player.x - 120) < 2.8 && Math.abs(player.z - 115) < 11.5;
             if (!onDeck1 && !onDeck2) playerVy = -0.05;
           }
+
           // Вращение, магнитное притяжение и подбор оружия/брони/аптечек
           arenaPickups.forEach(pk => {
             if (pk.cd > 0) { pk.cd--; if (pk.cd === 0) pk.mesh.visible = true; return; }
