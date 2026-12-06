@@ -78,7 +78,9 @@
       <div class="pill" id="hud-stat">Синие: 250 000 • Оранжевые: 0</div>
       <div class="pill" style="background:#D97757;border-color:#D97757;" onclick="backToBook()">+ Моя локация</div>
       <div class="pill" onclick="openPortals()">Порталы</div>
+      <div class="pill" id="time-pill" onclick="toggleDayNight()">День / Ночь</div>
       <div class="pill" onclick="takeOasisPhoto()">Фото</div>
+
       <div class="pill" id="status-pill" onclick="toggleMyStatus()" style="display:flex;align-items:center;gap:6px;"><span id="st-dot" style="width:9px;height:9px;border-radius:50%;background:#38BDF8;display:inline-block;"></span><span id="st-txt">Общение</span></div>
     </div>
 
@@ -325,20 +327,36 @@
       else if (style === 'glass') { gr.addColorStop(0, '#020617'); gr.addColorStop(0.5, '#0c4a6e'); gr.addColorStop(1, '#1e293b'); }
       else { gr.addColorStop(0, '#020617'); gr.addColorStop(0.75, '#0f172a'); gr.addColorStop(1, '#1e1b4b'); }
       g.fillStyle = gr; g.fillRect(0, 0, 512, 1024);
-      for (let y = 32; y < 920; y += 56) {
-        g.fillStyle = 'rgba(148,163,184,0.22)'; g.fillRect(16, y - 8, 480, 4);
-        for (let x = 28; x < 480; x += 64) {
-          const rnd = (x * 7 + y * 13 + seed * 19) % 9;
-          g.fillStyle = '#090D16'; g.fillRect(x - 3, y - 3, 48, 40);
-          g.fillStyle = style === 'glass' ? (rnd < 3 ? 'rgba(56,189,248,0.55)' : 'rgba(14,165,233,0.22)') : (rnd === 0 ? '#38bdf8' : (rnd === 1 ? '#f472b6' : (rnd === 2 ? '#fde047' : '#1e293b')));
-          g.fillRect(x, y, 42, 34);
-          g.strokeStyle = '#64748B'; g.lineWidth = 2; g.strokeRect(x, y, 42, 34);
+      for (let y = 30; y < 930; y += 54) {
+        g.fillStyle = 'rgba(226,232,240,0.28)'; g.fillRect(14, y - 8, 484, 5);
+        for (let x = 26; x < 482; x += 64) {
+          const rnd = (x * 7 + y * 13 + seed * 19) % 7;
+          // Глубокий 3D-откос оконного проёма
+          g.fillStyle = '#020617'; g.fillRect(x - 4, y - 4, 50, 42);
+          g.fillStyle = '#475569'; g.fillRect(x - 2, y + 34, 46, 4);
+          // Внутреннее освещение комнаты с 3D-градиентом глубины
+          const winGr = g.createLinearGradient(x, y, x, y + 34);
+          if (rnd === 0 || rnd === 4) { winGr.addColorStop(0, '#fef08a'); winGr.addColorStop(0.6, '#f59e0b'); winGr.addColorStop(1, '#78350f'); }
+          else if (rnd === 1 || rnd === 5) { winGr.addColorStop(0, '#e0f2fe'); winGr.addColorStop(0.65, '#38bdf8'); winGr.addColorStop(1, '#0369a1'); }
+          else if (rnd === 2) { winGr.addColorStop(0, '#fae8ff'); winGr.addColorStop(0.7, '#e879f9'); winGr.addColorStop(1, '#701a75'); }
+          else { winGr.addColorStop(0, '#1e293b'); winGr.addColorStop(1, '#090d16'); }
+          g.fillStyle = winGr; g.fillRect(x, y, 42, 34);
+          // Силуэты интерьера / штор внутри светящихся окон
+          if (rnd === 0 || rnd === 1 || rnd === 4) {
+            g.fillStyle = 'rgba(15,23,42,0.38)';
+            g.fillRect(x, y, 9, 34); g.fillRect(x + 33, y, 9, 34);
+            g.fillRect(x + 14, y + 22, 14, 12);
+          }
+          // Бликовое стекло и переплёт
+          g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(x + 2, y + 2, 16, 12);
+          g.strokeStyle = '#94A3B8'; g.lineWidth = 2; g.strokeRect(x, y, 42, 34);
           g.beginPath(); g.moveTo(x + 21, y); g.lineTo(x + 21, y + 34); g.moveTo(x, y + 17); g.lineTo(x + 42, y + 17); g.stroke();
         }
       }
       g.fillStyle = col; g.fillRect(6, 0, 5, 1024); g.fillRect(501, 0, 5, 1024);
       return new THREE.CanvasTexture(c);
     }
+
 
     function makeStorefrontTex(ruText, jpText, col, kind) {
       const c = document.createElement('canvas'); c.width = 512; c.height = 256;
@@ -408,14 +426,18 @@
       function makeStarGlowTex() {
         const c = document.createElement('canvas'); c.width = 64; c.height = 64;
         const g = c.getContext('2d');
-        const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        const gr = g.createRadialGradient(32, 32, 0, 32, 32, 26);
         gr.addColorStop(0, 'rgba(255,255,255,1)');
-        gr.addColorStop(0.28, 'rgba(224,242,254,0.85)');
-        gr.addColorStop(0.6, 'rgba(129,140,248,0.22)');
+        gr.addColorStop(0.22, 'rgba(254,249,195,0.95)');
+        gr.addColorStop(0.55, 'rgba(186,230,253,0.35)');
         gr.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+        // Острые 4-лучевые звёздные блики
+        g.fillStyle = 'rgba(255,255,255,0.95)';
+        g.beginPath(); g.moveTo(32, 2); g.lineTo(35, 29); g.lineTo(62, 32); g.lineTo(35, 35); g.lineTo(32, 62); g.lineTo(29, 35); g.lineTo(2, 32); g.lineTo(29, 29); g.closePath(); g.fill();
         return new THREE.CanvasTexture(c);
       }
+
       function makeMoonSurfaceTex() {
         const c = document.createElement('canvas'); c.width = 512; c.height = 256;
         const g = c.getContext('2d');
@@ -495,12 +517,61 @@
       planetGrp.add(planetBody, planetGlow, planetRing1, planetRing2);
       planetGrp.position.set(84, 82, -152);
       spaceGroup.add(planetGrp);
+      // Тройное яркое сияние Луны и ночной лунный свет на площадь
+      const moonCoreHalo = new THREE.Mesh(new THREE.SphereGeometry(24, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfef9c3, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false }));
+      moonCoreHalo.position.copy(moon3D.position);
+      spaceGroup.add(moonCoreHalo);
       scene.add(spaceGroup);
 
+      // === ДНЕВНОЕ НЕБО: ЛАЗУРНЫЙ КУПОЛ, ЯРКОЕ 3D-СОЛНЦЕ И ПУШИСТЫЕ ОБЛАКА ===
+      const dayGroup = new THREE.Group();
+      dayGroup.visible = false;
+      function makeDaySkyTex() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const g = c.getContext('2d');
+        const gr = g.createLinearGradient(0, 0, 0, 512);
+        gr.addColorStop(0, '#0284c7'); gr.addColorStop(0.45, '#38bdf8'); gr.addColorStop(0.82, '#bae6fd'); gr.addColorStop(1, '#f0f9ff');
+        g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+        return new THREE.CanvasTexture(c);
+      }
+      dayGroup.add(new THREE.Mesh(new THREE.SphereGeometry(315, 32, 20), new THREE.MeshBasicMaterial({ map: makeDaySkyTex(), side: THREE.BackSide })));
+      const sun3D = new THREE.Mesh(new THREE.SphereGeometry(14, 32, 32), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      sun3D.position.set(85, 115, -155);
+      const sunHalo = new THREE.Mesh(new THREE.SphereGeometry(25, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
+      sunHalo.position.copy(sun3D.position);
+      dayGroup.add(sun3D, sunHalo);
+      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 0.45, roughness: 0.9 });
+      const clouds = [];
+      for (let cl = 0; cl < 18; cl++) {
+        const cg = new THREE.Group();
+        const puffs = [[0, 0, 0, 5.5], [-4.5, -0.8, 1.2, 4.2], [4.8, -0.6, -1.0, 4.4], [1.5, 1.8, 0.5, 3.8], [-2.2, 1.4, -0.8, 3.6]];
+        puffs.forEach(([px, py, pz, pr]) => {
+          const pf = new THREE.Mesh(new THREE.DodecahedronGeometry(pr, 1), cloudMat);
+          pf.position.set(px, py, pz); cg.add(pf);
+        });
+        const ang = (cl / 18) * Math.PI * 2, dist = 75 + (cl % 3) * 35;
+        cg.position.set(Math.cos(ang) * dist, 58 + (cl % 4) * 11, Math.sin(ang) * dist);
+        dayGroup.add(cg); clouds.push(cg);
+      }
+      scene.add(dayGroup);
 
-      // === УЮТНАЯ СМОТРОВАЯ ТЕРРАСА НА 50-М ЭТАЖЕ (y = 28) СО СТОЛИКАМИ, ДИВАНЧИКАМИ И САКУРОЙ ===
+      // === УЮТНАЯ СМОТРОВАЯ ТЕРРАСА НА 50-М ЭТАЖЕ (y = 28) + ДВЕРЬ ШАХТЫ ЛИФТА ===
       const skyTerrace = new THREE.Group();
       skyTerrace.position.set(-22, 28, 0);
+      // Реалистичный павильон выхода из скоростного лифта на краю террасы
+      const liftBox = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.1, 2.2), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.3 }));
+      liftBox.position.set(-4.1, 1.55, 0);
+      const liftDoorL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.25, 0.68), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 }));
+      liftDoorL.position.set(-2.78, 1.15, -0.36);
+      const liftDoorR = liftDoorL.clone(); liftDoorR.position.z = 0.36;
+      const liftFrame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.4, 1.55), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      liftFrame.position.set(-2.81, 1.2, 0);
+      const liftSign = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.45), new THREE.MeshBasicMaterial({ map: makeSignTex('ЛИФТ • 50 ЭТАЖ', 'ВЫХОД НА ПЛОЩАДЬ', '#090D16', '#38BDF8'), side: THREE.DoubleSide }));
+      liftSign.position.set(-2.74, 2.68, 0); liftSign.rotation.y = Math.PI / 2;
+      const callBtn = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.16), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+      callBtn.position.set(-2.76, 1.25, 0.95);
+      skyTerrace.add(liftBox, liftFrame, liftDoorL, liftDoorR, liftSign, callBtn);
+
       const tFloor = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.45, 11.6), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 }));
       tFloor.position.y = -0.225;
       const tDeck = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.06, 10.8), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.65 }));
@@ -669,7 +740,10 @@
           const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
           const halo = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.25 }));
           post.position.set(sx, 2.2, bz - 4.2); lamp.position.set(sx, 4.45, bz - 4.2); halo.position.copy(lamp.position);
-          scene.add(post, lamp, halo);
+          const groundPool = new THREE.Mesh(new THREE.CircleGeometry(3.4, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+          groundPool.rotation.x = -Math.PI / 2; groundPool.position.set(sx, 0.03, bz - 4.2);
+          scene.add(post, lamp, halo, groundPool);
+
           if (realLightsCount < 4) {
             const pLight = new THREE.PointLight(0xfef08a, 1.45, 16);
             pLight.position.set(sx, 4.2, bz - 4.2);
@@ -892,6 +966,7 @@
         animId = requestAnimationFrame(loop);
         mixers.forEach(mx => mx.update(0.016));
         spaceGroup.rotation.y = t * 0.000009;
+        dayGroup.rotation.y = t * 0.000012;
         planetBody.rotation.y = t * 0.00015;
 
 
@@ -1114,6 +1189,23 @@
 
     onkeydown = e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w' || k === 'ц') move.z = -1; if (k === 'arrowdown' || k === 's' || k === 'ы') move.z = 1; if (k === 'arrowleft' || k === 'a' || k === 'ф') move.x = -1; if (k === 'arrowright' || k === 'd' || k === 'в') move.x = 1; };
     onkeyup = () => { move = { x: 0, z: 0 }; };
+    window.toggleDayNight = function () {
+      isNight = !isNight;
+      const sc = document.querySelector('#ui-world canvas');
+      buildWorld();
+      setTimeout(() => {
+        const pill = document.getElementById('time-pill');
+        if (pill) pill.textContent = isNight ? 'Ночь (Звёзды)' : 'День (Солнце)';
+      }, 30);
+    };
+    const _origBuild = buildWorld;
+    buildWorld = function () {
+      _origBuild();
+      setTimeout(() => {
+        const cv = document.querySelector('#ui-world canvas');
+        if (!cv) return;
+      }, 10);
+    };
     setTimeout(buildWorld, 60);
   </script>
 
