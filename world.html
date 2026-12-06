@@ -876,7 +876,40 @@
         const strip = new THREE.Mesh(new THREE.BoxGeometry(cw + 0.08, 0.14, cd + 0.08), new THREE.MeshBasicMaterial({ color: cCol })); strip.position.set(cx, ch + 0.05, cz);
         arenaGroup.add(box, strip);
       });
+      // Верхний боевой ярус (балконы и мостик Quake-арены на высоте y = 4.2)
+      const highDeck1 = new THREE.Mesh(new THREE.BoxGeometry(34, 0.4, 6), aWallMat); highDeck1.position.set(0, 4.0, -17);
+      const highDeck2 = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 24), aWallMat); highDeck2.position.set(0, 4.0, -5);
+      arenaGroup.add(highDeck1, highDeck2);
+      // 2 светящихся прыжковых трамплина (Jump Pads как в Quake 1)
+      const jumpPads = [
+        { x: -17, z: -14, vx: 0.28, vy: 0.44, vz: -0.06 },
+        { x: 17,  z: -14, vx: -0.28, vy: 0.44, vz: -0.06 }
+      ];
+      jumpPads.forEach(jp => {
+        const padBase = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 0.25, 20), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        padBase.position.set(jp.x, 0.12, jp.z);
+        const padRing = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.1, 8, 24), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        padRing.rotation.x = Math.PI / 2; padRing.position.set(jp.x, 0.28, jp.z);
+        arenaGroup.add(padBase, padRing);
+      });
+      // Укромные точки появления оружия и брони (как в Quake 1)
+      const arenaPickups = [
+        { type: 'plasma', name: 'ПЛАЗМОГАН', x: -18, y: 1.1, z: 18, col: 0x38bdf8, cd: 0 },
+        { type: 'rocket', name: 'РАКЕТОМЁТ', x: 0,   y: 5.3, z: -17, col: 0xf97316, cd: 0 },
+        { type: 'rail',   name: 'РЕЛЬСОТРОН', x: 18,  y: 1.1, z: 18, col: 0xe879f9, cd: 0 },
+        { type: 'armor',  name: 'КРАСНАЯ БРОНЯ (+100)', x: 0, y: 1.1, z: -7, col: 0xef4444, cd: 0 }
+      ];
+      arenaPickups.forEach(pk => {
+        const geo = pk.type === 'armor' ? new THREE.OctahedronGeometry(0.65, 0) : new THREE.BoxGeometry(1.1, 0.35, 0.35);
+        const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: pk.col }));
+        mesh.position.set(pk.x, pk.y, pk.z);
+        const halo = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.85, 20), new THREE.MeshBasicMaterial({ color: pk.col, side: THREE.DoubleSide }));
+        halo.rotation.x = -Math.PI / 2; halo.position.set(pk.x, pk.y - 0.85, pk.z);
+        arenaGroup.add(mesh, halo);
+        pk.mesh = mesh;
+      });
       scene.add(arenaGroup);
+
 
       // Сплошной горизонт мегаполиса и зелёный пояс без провалов (все башни стоят строго на y = 0)
       for (let d = 0; d < 36; d++) {
@@ -1107,10 +1140,38 @@
         if (npcs.some(n => !n.isCop && Math.hypot(n.x - nx, n.z - nz) < 0.85)) return false;
         return !walkers.some(w => Math.hypot(w.m.position.x - nx, w.m.position.z - nz) < 0.78);
       }
+      let playerVy = 0, playerVxJump = 0, playerVzJump = 0;
+      function playQuakeSfx(kind) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!window._qAudio) window._qAudio = new AC();
+          const ctx = window._qAudio, osc = ctx.createOscillator(), gain = ctx.createGain();
+          const now = ctx.currentTime;
+          if (kind === 'jump') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(520, now + 0.25);
+            gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          } else if (kind === 'rocket') {
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(160, now); osc.frequency.exponentialRampToValueAtTime(42, now + 0.35);
+            gain.gain.setValueAtTime(0.24, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          } else if (kind === 'rail') {
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(1250, now); osc.frequency.exponentialRampToValueAtTime(190, now + 0.32);
+            gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.33);
+          } else if (kind === 'pickup') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(660, now + 0.08);
+            gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          } else {
+            osc.type = 'square'; osc.frequency.setValueAtTime(680, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+            gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          }
+          osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.38);
+        } catch (e) {}
+      }
       function loop(t) {
-
         animId = requestAnimationFrame(loop);
+        window._camYaw = camYaw;
         mixers.forEach(mx => mx.update(0.016));
+
         spaceGroup.rotation.y = t * 0.000009;
         dayGroup.rotation.y = t * 0.000012;
         planetBody.rotation.y = t * 0.00015;
@@ -1151,14 +1212,51 @@
         }
         heroMesh.position.set(player.x, player.y, player.z);
         if (inArena) {
-          // Полёт импульсных выстрелов игрока и врагов
+          // Проверка прыжковых трамплинов Quake (Jump Pads)
+          jumpPads.forEach(jp => {
+            if (player.y < 0.5 && Math.hypot(player.x - (120 + jp.x), player.z - (120 + jp.z)) < 1.65) {
+              playerVy = jp.vy; playerVxJump = jp.vx; playerVzJump = jp.vz;
+              playQuakeSfx('jump');
+            }
+          });
+          // Гравитация и полёт после трамплина + посадка на верхний ярус (y = 4.2)
+          if (player.y > 0 || playerVy > 0) {
+            player.x += playerVxJump; player.z += playerVzJump;
+            player.y += playerVy; playerVy -= 0.018;
+            const onDeck1 = Math.abs(player.x - 120) < 16.5 && Math.abs(player.z - 103) < 2.8;
+            const onDeck2 = Math.abs(player.x - 120) < 2.8 && Math.abs(player.z - 115) < 11.5;
+            if ((onDeck1 || onDeck2) && player.y <= 4.2 && playerVy < 0) {
+              player.y = 4.2; playerVy = 0; playerVxJump = 0; playerVzJump = 0;
+            } else if (player.y <= 0) {
+              player.y = 0; playerVy = 0; playerVxJump = 0; playerVzJump = 0;
+            }
+          } else {
+            const onDeck1 = Math.abs(player.x - 120) < 16.5 && Math.abs(player.z - 103) < 2.8;
+            const onDeck2 = Math.abs(player.x - 120) < 2.8 && Math.abs(player.z - 115) < 11.5;
+            if (player.y > 0 && !onDeck1 && !onDeck2) playerVy = -0.05;
+          }
+          // Вращение и подбор оружия/брони в укромных местах
+          arenaPickups.forEach(pk => {
+            if (pk.cd > 0) { pk.cd--; if (pk.cd === 0) pk.mesh.visible = true; return; }
+            pk.mesh.rotation.y = t * 0.004;
+            if (Math.hypot(player.x - (120 + pk.x), player.z - (120 + pk.z)) < 1.5 && Math.abs(player.y - (pk.y - 1.1)) < 1.8) {
+              pk.cd = 600; pk.mesh.visible = false; playQuakeSfx('pickup');
+              if (pk.type === 'armor') arenaHp = Math.min(200, arenaHp + 100);
+              else curWeapon = pk.type;
+              updHud();
+            }
+          });
+          // Полёт разных ярких выстрелов (Плазма, Ракета со взрывом, Рельсотрон)
           for (let s = arenaShots.length - 1; s >= 0; s--) {
             const sh = arenaShots[s];
             sh.m.position.x += sh.vx; sh.m.position.z += sh.vz; sh.life--;
             if (sh.fromPlayer) {
-              const hit = arenaEnemies.find(en => en.hp > 0 && Math.hypot(en.m.position.x - sh.m.position.x, en.m.position.z - sh.m.position.z) < 1.15);
+              const hitRadius = sh.wType === 'rocket' ? 2.4 : 1.25;
+              const hit = arenaEnemies.find(en => en.hp > 0 && Math.hypot(en.m.position.x - sh.m.position.x, en.m.position.z - sh.m.position.z) < hitRadius);
               if (hit) {
-                hit.hp -= 35; sh.life = 0;
+                const dmg = sh.wType === 'rail' ? 100 : (sh.wType === 'rocket' ? 75 : 35);
+                hit.hp -= dmg;
+                if (sh.wType !== 'rail') sh.life = 0;
                 if (hit.hp <= 0) {
                   hit.m.visible = false; arenaScore++;
                   if (arenaEnemies.every(e => e.hp <= 0)) {
@@ -1171,7 +1269,7 @@
                   }
                 }
               }
-            } else if (Math.hypot(player.x - sh.m.position.x, player.z - sh.m.position.z) < 0.9) {
+            } else if (Math.hypot(player.x - sh.m.position.x, player.z - sh.m.position.z) < 0.95 && player.y < 2.2) {
               arenaHp = Math.max(0, arenaHp - 12); sh.life = 0; updHud();
               if (arenaHp <= 0) {
                 exitArena();
@@ -1180,6 +1278,7 @@
             }
             if (sh.life <= 0) { scene.remove(sh.m); arenaShots.splice(s, 1); }
           }
+
           // Тактическое движение и ответный огонь противников на арене
           arenaEnemies.forEach((en, idx) => {
             if (en.hp <= 0) return;
@@ -1243,13 +1342,30 @@
         }
         ren.render(scene, cam);
       }
-      window.spawnArenaBolt = function (sx, sz, dirX, dirZ, fromPlayer) {
-        const col = fromPlayer ? (arenaTeam === 'humans' ? 0x38bdf8 : 0xf472b6) : 0xef4444;
-        const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: col }));
-        bolt.position.set(sx, 1.25, sz);
+      window.spawnArenaBolt = function (sx, sz, dirX, dirZ, fromPlayer, wType) {
+        const wt = fromPlayer ? (wType || curWeapon) : 'enemy';
+        if (fromPlayer) playQuakeSfx(wt);
+        const bolt = new THREE.Group();
+        if (wt === 'rocket') {
+          const core = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          const glow = new THREE.Mesh(new THREE.SphereGeometry(0.56, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.75 }));
+          bolt.add(core, glow);
+        } else if (wt === 'rail') {
+          const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 3.6, 8), new THREE.MeshBasicMaterial({ color: 0xf0abfc }));
+          beam.rotation.x = Math.PI / 2; beam.rotation.y = Math.atan2(dirX, dirZ);
+          bolt.add(beam);
+        } else {
+          const col = fromPlayer ? (arenaTeam === 'humans' ? 0x38bdf8 : 0xf472b6) : 0xef4444;
+          const core = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          const glow = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.72 }));
+          bolt.add(core, glow);
+        }
+        bolt.position.set(sx, (fromPlayer ? player.y : 0) + 1.25, sz);
         scene.add(bolt);
-        arenaShots.push({ m: bolt, vx: dirX * 0.55, vz: dirZ * 0.55, life: 55, fromPlayer });
+        const spd = wt === 'rail' ? 1.15 : (wt === 'rocket' ? 0.48 : 0.65);
+        arenaShots.push({ m: bolt, vx: dirX * spd, vz: dirZ * spd, life: 60, fromPlayer, wType: wt });
       };
+
       window.startArenaBattle = function (team) {
         arenaTeam = team; inArena = true; onRoof = false; arenaHp = 100; arenaScore = 0;
         player.x = 120; player.z = 136; player.y = 0;
@@ -1317,7 +1433,7 @@
         return { ok: sParam <= 2.0, s: sParam };
       }
     };
-    let curLoc = 'street', onRoof = false, shardTaken = false;
+    let curLoc = 'street', onRoof = false, shardTaken = false, curWeapon = 'plasma';
     let timeCapsule = localStorage.getItem('mxs_capsule') || 'Добро пожаловать в MX-Оазис! Оставь здесь своё послание для других игроков.';
     function getBlueSparks() { return parseInt(localStorage.getItem('mxs_sparks_v2') || '60', 10); }
     function getOrangeSparks() { return parseInt(localStorage.getItem('mxs_orange_v2') || '0', 10); }
@@ -1327,9 +1443,11 @@
     function updHud() {
       const wins = getArenaWins();
       const badge = wins >= 5 ? ' • 🛡 Защитник Нео-Уфы' : (wins > 0 ? ` • Бои: ${wins}/5` : '');
-      const place = inArena ? `Арена (${arenaTeam === 'humans' ? 'Люди' : 'Монстры'} • HP: ${arenaHp}%)` : (onRoof ? 'Крыша башни (60м)' : 'Площадь');
+      const wNames = { plasma: 'Плазма', rocket: 'Ракетомёт', rail: 'Рельсотрон' };
+      const place = inArena ? `Арена [${wNames[curWeapon] || 'Плазма'}] • HP: ${arenaHp}%` : (onRoof ? 'Крыша башни (60м)' : 'Площадь');
       document.getElementById('hud-stat').textContent = `${place}${badge} • Синие: ${getBlueSparks().toLocaleString('ru-RU')}`;
     }
+
 
     function takeOasisPhoto() {
       const srcCv = document.querySelector('#ui-world canvas');
@@ -1362,10 +1480,12 @@
 
     function triggerAction() {
       if (inArena) {
-        const dirX = -Math.sin(camYaw), dirZ = -Math.cos(camYaw);
-        if (window.spawnArenaBolt) window.spawnArenaBolt(player.x, player.z, dirX, dirZ, true);
+        const yaw = window._camYaw || 0;
+        const dirX = -Math.sin(yaw), dirZ = -Math.cos(yaw);
+        if (window.spawnArenaBolt) window.spawnArenaBolt(player.x, player.z, dirX, dirZ, true, curWeapon);
         return;
       }
+
       if (Math.hypot(player.x + 9.5, player.z + 14.5) < 3.4) {
         openArenaLobby();
         return;
