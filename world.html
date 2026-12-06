@@ -1,6 +1,8 @@
 <!DOCTYPE html> 
 <html lang="ru"> 
-<head>
+<head
+  
+  >
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MX-Оазис 3D — Неоновый мегаполис</title>
@@ -853,62 +855,148 @@
       battlePortal.add(pArch, pCore, pSign);
       scene.add(battlePortal);
 
-      // === ТАКТИЧЕСКАЯ 3D-АРЕНА «СЕКТОР ОМЕГА» (координаты центра: x = 120, z = 120) ===
+      // === КОНСТРУКТОР РЕАЛИСТИЧНОГО 3D-ОРУЖИЯ И БРОНИ (ДЛЯ АРЕНЫ И РУК ГЕРОЯ) ===
+      function make3DWeaponMesh(wType) {
+        const g = new THREE.Group();
+        const darkSteel = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.25 });
+        const gunMetal = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.3 });
+        if (wType === 'rocket') {
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.35, 14), darkSteel); tube.rotation.x = Math.PI / 2;
+          const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.16, 0.22, 14), gunMetal); muzzle.rotation.x = Math.PI / 2; muzzle.position.z = 0.72;
+          const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.42, 10), darkSteel); scope.rotation.x = Math.PI / 2; scope.position.set(0.16, 0.18, 0.1);
+          const warhead = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.28, 10), new THREE.MeshBasicMaterial({ color: 0xf97316 })); warhead.rotation.x = Math.PI / 2; warhead.position.z = 0.82;
+          const grip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.28, 0.14), darkSteel); grip.position.set(0, -0.2, 0.15);
+          g.add(tube, muzzle, scope, warhead, grip);
+        } else if (wType === 'rail') {
+          const body = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 1.45), darkSteel);
+          const railTop = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 1.65), gunMetal); railTop.position.set(0, 0.13, 0.12);
+          const railBot = railTop.clone(); railBot.position.y = -0.13;
+          const coreCoil = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.5, 10), new THREE.MeshBasicMaterial({ color: 0xe879f9 })); coreCoil.rotation.x = Math.PI / 2; coreCoil.position.z = 0.1;
+          const grip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.26, 0.14), darkSteel); grip.position.set(0, -0.2, -0.2);
+          g.add(body, railTop, railBot, coreCoil, grip);
+        } else if (wType === 'armor') {
+          const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.65, 8), new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.6, roughness: 0.3 }));
+          const trim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 8, 16), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); trim.rotation.x = Math.PI / 2; trim.position.y = 0.25;
+          const shL = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshStandardMaterial({ color: 0xef4444 })); shL.position.set(-0.38, 0.22, 0);
+          const shR = shL.clone(); shR.position.x = 0.38;
+          g.add(chest, trim, shL, shR);
+        } else {
+          const body = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, 1.15), darkSteel);
+          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.75, 12), gunMetal); barrel.rotation.x = Math.PI / 2; barrel.position.z = 0.65;
+          const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.45, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); cell.rotation.x = Math.PI / 2; cell.position.set(0, 0.14, 0.1);
+          const grip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.26, 0.14), darkSteel); grip.position.set(0, -0.2, -0.15);
+          g.add(body, barrel, cell, grip);
+        }
+        return g;
+      }
+      // === 3D-ИНДИКАТОР ЗДОРОВЬЯ НАД ГОЛОВОЙ ===
+      function makeHpBarSprite() {
+        const cv = document.createElement('canvas'); cv.width = 128; cv.height = 24;
+        const ctx = cv.getContext('2d');
+        const tex = new THREE.CanvasTexture(cv);
+        const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+        spr.scale.set(1.5, 0.28, 1);
+        spr.userData = { cv, ctx, tex, lastVal: -1 };
+        return spr;
+      }
+      function updateHpBarSprite(spr, hp, maxHp) {
+        if (!spr || !spr.userData) return;
+        const pct = Math.max(0, Math.min(1, hp / maxHp));
+        if (Math.abs(spr.userData.lastVal - pct) < 0.01) return;
+        spr.userData.lastVal = pct;
+        const { ctx, tex } = spr.userData;
+        ctx.clearRect(0, 0, 128, 24);
+        ctx.fillStyle = 'rgba(9,13,22,0.85)'; ctx.fillRect(2, 4, 124, 16);
+        ctx.fillStyle = pct > 0.5 ? '#22c55e' : (pct > 0.25 ? '#f59e0b' : '#ef4444');
+        ctx.fillRect(5, 7, Math.round(118 * pct), 10);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(2, 4, 124, 16);
+        tex.needsUpdate = true;
+      }
+      // === ДИНАМИЧЕСКАЯ 3D-АРЕНА С ВЫБОРОМ 4 ЛОКАЦИЙ (x = 120, z = 120) ===
       const arenaGroup = new THREE.Group();
       arenaGroup.position.set(120, 0, 120);
-      const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }));
-      aFloor.rotation.x = -Math.PI / 2;
-      arenaGroup.add(aFloor);
-      // Стены периметра и тактические укрытия (контейнеры, энергоблоки)
-      const aWallMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
-      const aNeonTrim = new THREE.MeshBasicMaterial({ color: 0xd97757 });
-      [[0, 2.5, -23, 46, 5, 1], [0, 2.5, 23, 46, 5, 1], [-23, 2.5, 0, 1, 5, 46], [23, 2.5, 0, 1, 5, 46]].forEach(([wx, wy, wz, ww, wh, wd]) => {
-        const wM = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, wd), aWallMat); wM.position.set(wx, wy, wz);
-        arenaGroup.add(wM);
-      });
-      const arenaCovers = [
-        [-8, -8, 3.2, 2.4, 1.8, 0x38bdf8], [8, -8, 3.2, 2.4, 1.8, 0xd97757],
-        [-8, 8, 3.2, 2.4, 1.8, 0xd97757],  [8, 8, 3.2, 2.4, 1.8, 0x38bdf8],
-        [0, 0, 4.2, 2.8, 4.2, 0xf472b6],   [-14, 0, 2.2, 2.2, 5.0, 0x38bdf8], [14, 0, 2.2, 2.2, 5.0, 0xd97757]
-      ];
-      arenaCovers.forEach(([cx, cz, cw, ch, cd, cCol]) => {
-        const box = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, cd), aWallMat); box.position.set(cx, ch / 2, cz);
-        const strip = new THREE.Mesh(new THREE.BoxGeometry(cw + 0.08, 0.14, cd + 0.08), new THREE.MeshBasicMaterial({ color: cCol })); strip.position.set(cx, ch + 0.05, cz);
-        arenaGroup.add(box, strip);
-      });
-      // Верхний боевой ярус (балконы и мостик Quake-арены на высоте y = 4.2)
-      const highDeck1 = new THREE.Mesh(new THREE.BoxGeometry(34, 0.4, 6), aWallMat); highDeck1.position.set(0, 4.0, -17);
-      const highDeck2 = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 24), aWallMat); highDeck2.position.set(0, 4.0, -5);
-      arenaGroup.add(highDeck1, highDeck2);
-      // 2 светящихся прыжковых трамплина (Jump Pads как в Quake 1)
+      let arenaCovers = [];
       const jumpPads = [
         { x: -17, z: -14, vx: 0.28, vy: 0.44, vz: -0.06 },
         { x: 17,  z: -14, vx: -0.28, vy: 0.44, vz: -0.06 }
       ];
-      jumpPads.forEach(jp => {
-        const padBase = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 0.25, 20), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-        padBase.position.set(jp.x, 0.12, jp.z);
-        const padRing = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.1, 8, 24), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-        padRing.rotation.x = Math.PI / 2; padRing.position.set(jp.x, 0.28, jp.z);
-        arenaGroup.add(padBase, padRing);
-      });
-      // Укромные точки появления оружия и брони (как в Quake 1)
       const arenaPickups = [
         { type: 'plasma', name: 'ПЛАЗМОГАН', x: -18, y: 1.1, z: 18, col: 0x38bdf8, cd: 0 },
         { type: 'rocket', name: 'РАКЕТОМЁТ', x: 0,   y: 5.3, z: -17, col: 0xf97316, cd: 0 },
         { type: 'rail',   name: 'РЕЛЬСОТРОН', x: 18,  y: 1.1, z: 18, col: 0xe879f9, cd: 0 },
-        { type: 'armor',  name: 'КРАСНАЯ БРОНЯ (+100)', x: 0, y: 1.1, z: -7, col: 0xef4444, cd: 0 }
+        { type: 'armor',  name: 'КРАСНАЯ БРОНЯ (+150)', x: 0, y: 1.1, z: -7, col: 0xef4444, cd: 0 }
       ];
-      arenaPickups.forEach(pk => {
-        const geo = pk.type === 'armor' ? new THREE.OctahedronGeometry(0.65, 0) : new THREE.BoxGeometry(1.1, 0.35, 0.35);
-        const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: pk.col }));
-        mesh.position.set(pk.x, pk.y, pk.z);
-        const halo = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.85, 20), new THREE.MeshBasicMaterial({ color: pk.col, side: THREE.DoubleSide }));
-        halo.rotation.x = -Math.PI / 2; halo.position.set(pk.x, pk.y - 0.85, pk.z);
-        arenaGroup.add(mesh, halo);
-        pk.mesh = mesh;
-      });
+      function buildArenaTheme(mapId) {
+        arenaGroup.clear();
+        const themes = {
+          ship:   { floor: 0x0f172a, wall: 0x1e293b, trim: 0x38bdf8, roof: true },
+          crates: { floor: 0x27272a, wall: 0x3f3f46, trim: 0xf97316, roof: false },
+          castle: { floor: 0x292524, wall: 0x44403c, trim: 0xfacc15, roof: false },
+          street: { floor: 0x1e2430, wall: 0x090d16, trim: 0xf472b6, roof: false }
+        };
+        const th = themes[mapId] || themes.crates;
+        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ color: th.floor, roughness: 0.6 }));
+        aFloor.rotation.x = -Math.PI / 2; arenaGroup.add(aFloor);
+        const aWallMat = new THREE.MeshStandardMaterial({ color: th.wall, roughness: 0.5 });
+        [[0, 2.6, -23, 46, 5.2, 1], [0, 2.6, 23, 46, 5.2, 1], [-23, 2.6, 0, 1, 5.2, 46], [23, 2.6, 0, 1, 5.2, 46]].forEach(([wx, wy, wz, ww, wh, wd]) => {
+          const wM = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, wd), aWallMat); wM.position.set(wx, wy, wz); arenaGroup.add(wM);
+        });
+        if (th.roof) {
+          const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ color: 0x090d16, side: THREE.DoubleSide }));
+          ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 8.2; arenaGroup.add(ceiling);
+        }
+        if (mapId === 'ship') {
+          arenaCovers = [
+            [-9, -6, 2.2, 4.4, 14, 0x38bdf8], [9, -6, 2.2, 4.4, 14, 0x38bdf8],
+            [-9, 10, 2.2, 4.4, 10, 0x818cf8], [9, 10, 2.2, 4.4, 10, 0x818cf8],
+            [0, -12, 8.0, 2.6, 2.2, 0x38bdf8], [0, 6, 6.0, 2.4, 2.2, 0x38bdf8]
+          ];
+        } else if (mapId === 'castle') {
+          arenaCovers = [
+            [-10, -10, 4.5, 4.8, 4.5, 0xfacc15], [10, -10, 4.5, 4.8, 4.5, 0xfacc15],
+            [-10, 10, 4.5, 4.8, 4.5, 0xfacc15],  [10, 10, 4.5, 4.8, 4.5, 0xfacc15],
+            [0, -4, 11.0, 3.8, 1.8, 0xd97757],   [-5, 6, 1.8, 3.8, 9.0, 0xd97757], [5, 6, 1.8, 3.8, 9.0, 0xd97757]
+          ];
+        } else if (mapId === 'street') {
+          arenaCovers = [
+            [-11, -9, 6.5, 6.5, 6.5, 0xf472b6], [11, -9, 6.5, 6.5, 6.5, 0x38bdf8],
+            [-11, 9, 6.5, 6.5, 6.5, 0x38bdf8],  [11, 9, 6.5, 6.5, 6.5, 0xf472b6],
+            [0, -2, 2.2, 1.4, 4.8, 0xfef08a],   [0, 11, 4.8, 1.4, 2.2, 0xfef08a]
+          ];
+        } else {
+          arenaCovers = [
+            [-8, -8, 3.6, 2.6, 2.2, 0xf97316], [8, -8, 3.6, 2.6, 2.2, 0x38bdf8],
+            [-8, 8, 3.6, 2.6, 2.2, 0x38bdf8],  [8, 8, 3.6, 2.6, 2.2, 0xf97316],
+            [0, 0, 4.6, 3.0, 4.6, 0xd97757],   [-14, 0, 2.4, 2.4, 5.4, 0x38bdf8], [14, 0, 2.4, 2.4, 5.4, 0xf97316]
+          ];
+        }
+        arenaCovers.forEach(([cx, cz, cw, ch, cd, cCol]) => {
+          const box = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, cd), aWallMat); box.position.set(cx, ch / 2, cz);
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(cw + 0.08, 0.16, cd + 0.08), new THREE.MeshBasicMaterial({ color: cCol })); strip.position.set(cx, ch + 0.05, cz);
+          arenaGroup.add(box, strip);
+        });
+        const highDeck1 = new THREE.Mesh(new THREE.BoxGeometry(34, 0.4, 6), aWallMat); highDeck1.position.set(0, 4.0, -17);
+        const highDeck2 = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 24), aWallMat); highDeck2.position.set(0, 4.0, -5);
+        arenaGroup.add(highDeck1, highDeck2);
+        jumpPads.forEach(jp => {
+          const padBase = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 0.25, 20), new THREE.MeshStandardMaterial({ color: 0x0f172a })); padBase.position.set(jp.x, 0.12, jp.z);
+          const padRing = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.1, 8, 24), new THREE.MeshBasicMaterial({ color: th.trim })); padRing.rotation.x = Math.PI / 2; padRing.position.set(jp.x, 0.28, jp.z);
+          arenaGroup.add(padBase, padRing);
+        });
+        arenaPickups.forEach(pk => {
+          pk.cd = 0;
+          const mesh = make3DWeaponMesh(pk.type);
+          mesh.scale.set(1.25, 1.25, 1.25);
+          mesh.position.set(pk.x, pk.y, pk.z);
+          const halo = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.85, 20), new THREE.MeshBasicMaterial({ color: pk.col, side: THREE.DoubleSide }));
+          halo.rotation.x = -Math.PI / 2; halo.position.set(pk.x, pk.y - 0.85, pk.z);
+          arenaGroup.add(mesh, halo);
+          pk.mesh = mesh;
+        });
+      }
+      buildArenaTheme('crates');
       scene.add(arenaGroup);
+
 
 
       // Сплошной горизонт мегаполиса и зелёный пояс без провалов (все башни стоят строго на y = 0)
@@ -1031,12 +1119,13 @@
           if (gltf.animations && gltf.animations.length) {
             const mx = new THREE.AnimationMixer(m);
             const idleClip = gltf.animations.find(a => /idle_neutral|idle/i.test(a.name)) || gltf.animations[0];
-            const walkClip = gltf.animations.find(a => /walk|run/i.test(a.name)) || idleClip;
+            const walkClip = gltf.animations.find(a => /run|walk/i.test(a.name)) || idleClip;
             const idleAct = mx.clipAction(idleClip);
             const walkAct = mx.clipAction(walkClip);
-            walkAct.timeScale = 1.25;
+            walkAct.timeScale = isHeroFlag ? 1.5 : 1.15;
             if (isWalkerFlag) walkAct.play();
             else idleAct.play();
+
             targetGroup.userData.idleAct = idleAct;
             targetGroup.userData.walkAct = walkAct;
             targetGroup.userData.isHero = !!isHeroFlag;
@@ -1048,6 +1137,20 @@
       const heroMesh = makeRealistic3DChar(playerGender === 'female', playerGender === 'female' ? 0xf472b6 : 0x38bdf8);
       scene.add(heroMesh);
       attachGlbModel(heroMesh, playerGender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true);
+      const heroHpSprite = makeHpBarSprite();
+      heroHpSprite.position.set(0, 2.35, 0);
+      heroHpSprite.visible = false;
+      scene.add(heroHpSprite);
+      const heroGunHolder = new THREE.Group();
+      scene.add(heroGunHolder);
+      window._equipHeroWeapon = function (wType) {
+        heroGunHolder.clear();
+        if (!inArena) return;
+        const wm = make3DWeaponMesh(wType || curWeapon);
+        wm.scale.set(0.85, 0.85, 0.85);
+        heroGunHolder.add(wm);
+      };
+
       const loungeGroup = [];
       const traffic = [0x38bdf8, 0xf472b6].map((col, idx) => {
         const car = new THREE.Group();
@@ -1191,8 +1294,9 @@
         rider.rotation.y = t * 0.0008; rider.position.y = Math.sin(t * 0.003) * 0.12;
         tsMat.map = novelArts[Math.floor(t / 4500) % novelArts.length];
         const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw), rgtX = Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
-        const stepDx = (rgtX * move.x - fwdX * move.z) * 0.068;
-        const stepDz = (rgtZ * move.x - fwdZ * move.z) * 0.068;
+        const stepDx = (rgtX * move.x - fwdX * move.z) * 0.095;
+        const stepDz = (rgtZ * move.x - fwdZ * move.z) * 0.095;
+
         const nx = player.x + stepDx;
         const nz = player.z + stepDz;
         if (canStep(nx, player.z)) player.x = nx;
@@ -1211,7 +1315,16 @@
           heroMesh.userData.wasMoving = isMoving;
         }
         heroMesh.position.set(player.x, player.y, player.z);
+        heroHpSprite.visible = inArena;
         if (inArena) {
+          heroHpSprite.position.set(player.x, player.y + 2.35, player.z);
+          updateHpBarSprite(heroHpSprite, arenaHp, 300);
+          const hy = heroMesh.rotation.y;
+          heroGunHolder.position.set(player.x + Math.sin(hy) * 0.35 + Math.cos(hy) * 0.28, player.y + 1.12, player.z + Math.cos(hy) * 0.35 - Math.sin(hy) * 0.28);
+          heroGunHolder.rotation.y = hy;
+        }
+        if (inArena) {
+
           // Проверка прыжковых трамплинов Quake (Jump Pads)
           jumpPads.forEach(jp => {
             if (player.y < 0.5 && Math.hypot(player.x - (120 + jp.x), player.z - (120 + jp.z)) < 1.65) {
@@ -1241,9 +1354,10 @@
             pk.mesh.rotation.y = t * 0.004;
             if (Math.hypot(player.x - (120 + pk.x), player.z - (120 + pk.z)) < 1.5 && Math.abs(player.y - (pk.y - 1.1)) < 1.8) {
               pk.cd = 600; pk.mesh.visible = false; playQuakeSfx('pickup');
-              if (pk.type === 'armor') arenaHp = Math.min(200, arenaHp + 100);
-              else curWeapon = pk.type;
+              if (pk.type === 'armor') arenaHp = Math.min(450, arenaHp + 150);
+              else { curWeapon = pk.type; if (window._equipHeroWeapon) window._equipHeroWeapon(curWeapon); }
               updHud();
+
             }
           });
           // Полёт разных ярких выстрелов (Плазма, Ракета со взрывом, Рельсотрон)
@@ -1254,11 +1368,13 @@
               const hitRadius = sh.wType === 'rocket' ? 2.4 : 1.25;
               const hit = arenaEnemies.find(en => en.hp > 0 && Math.hypot(en.m.position.x - sh.m.position.x, en.m.position.z - sh.m.position.z) < hitRadius);
               if (hit) {
-                const dmg = sh.wType === 'rail' ? 100 : (sh.wType === 'rocket' ? 75 : 35);
+                const dmg = sh.wType === 'rail' ? 150 : (sh.wType === 'rocket' ? 85 : 40);
                 hit.hp -= dmg;
+                if (hit.hpBar) updateHpBarSprite(hit.hpBar, hit.hp, 150);
                 if (sh.wType !== 'rail') sh.life = 0;
                 if (hit.hp <= 0) {
                   hit.m.visible = false; arenaScore++;
+
                   if (arenaEnemies.every(e => e.hp <= 0)) {
                     const newWins = getArenaWins() + 1;
                     localStorage.setItem('mxs_arena_wins', String(newWins));
@@ -1279,19 +1395,26 @@
             if (sh.life <= 0) { scene.remove(sh.m); arenaShots.splice(s, 1); }
           }
 
-          // Тактическое движение и ответный огонь противников на арене
+          // Тактическое движение и остановка ног при стрельбе у противников
           arenaEnemies.forEach((en, idx) => {
             if (en.hp <= 0) return;
             const dx = player.x - en.m.position.x, dz = player.z - en.m.position.z, dist = Math.hypot(dx, dz);
             en.m.rotation.y = Math.atan2(dx, dz);
+            let movedNow = false;
             if (dist > 6.5) {
-              const ex = en.m.position.x + (dx / dist) * 0.036, ez = en.m.position.z + (dz / dist) * 0.036;
-              if (canStep(ex, ez)) { en.m.position.x = ex; en.m.position.z = ez; }
+              const ex = en.m.position.x + (dx / dist) * 0.042, ez = en.m.position.z + (dz / dist) * 0.042;
+              if (canStep(ex, ez)) { en.m.position.x = ex; en.m.position.z = ez; movedNow = true; }
+            }
+            if (en.m.userData.walkAct && en.m.userData.idleAct && en.m.userData.walkAct !== en.m.userData.idleAct) {
+              if (movedNow && !en.isMoving) { en.m.userData.idleAct.stop(); en.m.userData.walkAct.play(); }
+              if (!movedNow && en.isMoving) { en.m.userData.walkAct.stop(); en.m.userData.idleAct.play(); }
+              en.isMoving = movedNow;
             }
             if (Math.floor(t / 1400) !== Math.floor((t - 16) / 1400) && (idx + Math.floor(t / 1400)) % 2 === 0) {
               spawnArenaBolt(en.m.position.x, en.m.position.z, dx / dist, dz / dist, false);
             }
           });
+
         }
 
         if (lootboxOpened && lootboxMesh.userData.lid && lootboxMesh.userData.lid.rotation.x > -1.35) {
@@ -1309,7 +1432,13 @@
 
         cafeGuests.forEach(cg => { cg.arm.rotation.x = Math.sin(t * 0.006 + cg.phase) * 0.65; });
         walkers.forEach(w => {
-          if (w.pause > 0) { w.pause--; w.m.rotation.y += 0.015; return; }
+          if (w.pause > 0) {
+            w.pause--;
+            if (w.m.userData.walkAct && w.m.userData.idleAct && !w.isPausedAnim) { w.m.userData.walkAct.stop(); w.m.userData.idleAct.play(); w.isPausedAnim = true; }
+            return;
+          }
+          if (w.isPausedAnim && w.m.userData.walkAct && w.m.userData.idleAct) { w.m.userData.idleAct.stop(); w.m.userData.walkAct.play(); w.isPausedAnim = false; }
+
           const dx = w.tx - w.m.position.x, dz = w.tz - w.m.position.z, dist = Math.hypot(dx, dz);
           if (dist < 0.8) {
             w.pause = w.type === 'tourist' ? 160 : (w.type === 'elder' ? 140 : 70);
@@ -1366,43 +1495,63 @@
         arenaShots.push({ m: bolt, vx: dirX * spd, vz: dirZ * spd, life: 60, fromPlayer, wType: wt });
       };
 
-      window.startArenaBattle = function (team) {
-        arenaTeam = team; inArena = true; onRoof = false; arenaHp = 100; arenaScore = 0;
+      window.startArenaBattle = function (team, mapId) {
+        buildArenaTheme(mapId || 'crates');
+        arenaTeam = team; inArena = true; onRoof = false; arenaHp = 300; arenaScore = 0;
         player.x = 120; player.z = 136; player.y = 0;
         arenaEnemies.forEach(e => scene.remove(e.m)); arenaEnemies = [];
         const enemyFile = team === 'humans' ? 'George.gltf' : 'SciFi.gltf';
         const enemyScale = team === 'humans' ? 0.36 : 1.12;
         [[-11, -12], [0, -15], [11, -12], [-6, -4]].forEach(([ox, oz]) => {
-          const em = make3DNpc(enemyFile, enemyScale, true);
+          const em = make3DNpc(enemyFile, enemyScale, false);
           em.position.set(120 + ox, 0, 120 + oz);
+          const hpBar = makeHpBarSprite();
+          hpBar.position.set(0, enemyFile === 'George.gltf' ? 6.4 : 2.25, 0);
+          em.add(hpBar);
           scene.add(em);
-          arenaEnemies.push({ m: em, hp: 100 });
+          arenaEnemies.push({ m: em, hp: 150, hpBar, isMoving: false });
         });
+        if (window._equipHeroWeapon) window._equipHeroWeapon(curWeapon);
         document.getElementById('act-btn').textContent = 'ОГОНЬ';
         updHud();
       };
       window.exitArena = function () {
         if (!inArena) return;
         inArena = false;
+        heroGunHolder.clear();
+        heroHpSprite.visible = false;
         arenaEnemies.forEach(e => scene.remove(e.m)); arenaEnemies = [];
         arenaShots.forEach(s => scene.remove(s.m)); arenaShots = [];
         player.x = -8.5; player.z = -12.0; player.y = 0;
         document.getElementById('act-btn').textContent = 'ДЕЙСТВИЕ';
         updHud();
       };
+
       loop(0);
     }
+    let selectedArenaMap = 'crates';
     function openArenaLobby() {
       const wins = getArenaWins();
       const statusLine = wins >= 5
         ? '🏆 У вас уже есть почётный значок «Защитник Нео-Уфы»!'
         : `Побед: ${wins} из 5 (после 5 побед выдаётся значок «Защитник Нео-Уфы»).`;
-      openVnCard('Портал: Сектор Омега • Арена', `Выберите сторону конфликта и вступите в бой! Кнопка справа превратится в «ОГОНЬ».\n${statusLine}`, [
-        { label: '🛡 Защитники Нео-Уфы (Люди • Импульсный карабин)', fn: () => window.startArenaBattle && window.startArenaBattle('humans') },
-        { label: '👾 Кибер-Монстры (Аномалия • Плазменные заряды)', fn: () => window.startArenaBattle && window.startArenaBattle('monsters') },
+      openVnCard('Портал Арены • Выбор локации', `Выберите карту сражения (300 HP, трамплины и 3D-оружие):\n${statusLine}`, [
+        { label: '🚀 Космический корабль (Тоннели и отсеки)', fn: () => chooseArenaTeam('ship') },
+        { label: '📦 Открытая база (Ящики и контейнеры)', fn: () => chooseArenaTeam('crates') },
+        { label: '🏰 Лабиринты разрушенного средневекового замка', fn: () => chooseArenaTeam('castle') },
+        { label: '🌃 Городские улицы Нео-Уфы', fn: () => chooseArenaTeam('street') },
         { label: 'Вернуться на площадь' }
       ]);
     }
+    function chooseArenaTeam(mapId) {
+      selectedArenaMap = mapId;
+      openVnCard('Выбор стороны сражения', 'За кого вы вступите в бой?', [
+        { label: '🛡 Защитники Нео-Уфы (Люди)', fn: () => window.startArenaBattle && window.startArenaBattle('humans', selectedArenaMap) },
+        { label: '👾 Кибер-Монстры (Аномалия)', fn: () => window.startArenaBattle && window.startArenaBattle('monsters', selectedArenaMap) },
+        { label: 'Назад к выбору локации', fn: openArenaLobby }
+      ]);
+    }
+
 
 
 
