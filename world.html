@@ -1,11 +1,21 @@
 <!DOCTYPE html> 
 <html lang="ru"> 
-<head
-  
-  >
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MX-Оазис 3D — Неоновый мегаполис</title>
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="description" content="MX-Оазис 3D — браузерный открытый 3D-мегаполис Нео-Уфа, мультиплеер, динамические Quake-арены и интерактивные новеллы MX-Step без скачивания на смартфон и ПК." />
+  <meta name="keywords" content="MX-Оазис, MX-Step, MXPro, 3D игра в браузере, открытый мир онлайн, шутер без скачивания, Нео-Уфа, WebGL игра" />
+  <meta property="og:title" content="MX-Оазис 3D — Открытый 3D-мегаполис и Арены без установки" />
+  <meta property="og:description" content="Исследуй Нео-Уфу, общайся с игроками в реальном времени и сражайся на 4 тактических аренах прямо в браузере." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://github.io" />
+  <link rel="canonical" href="https://github.io" />
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"VideoGame","name":"MX-Оазис 3D","url":"https://github.io","genre":["Action","Open World","Browser 3D"],"gamePlatform":["Web Browser","Mobile Web","PC"],"operatingSystem":"Any","applicationCategory":"Game"}
+  </script>
+  <title>MX-Оазис 3D — Неоновый мегаполис, открытый мир и боевые арены</title>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -94,7 +104,14 @@
       <button id="chat-send" onclick="sendBubbleChat()">Сказать</button>
     </div>
     <button id="act-btn" onclick="triggerAction()">ДЕЙСТВИЕ</button>
+    <button id="jump-btn" onclick="doArenaJump()" style="display:none;position:fixed;bottom:48px;left:120px;height:52px;padding:0 18px;border-radius:14px;border:2px solid #38BDF8;background:rgba(15,23,42,0.88);color:#FAF9F5;font-size:13px;font-weight:800;z-index:11;cursor:pointer;box-shadow:0 4px 14px rgba(56,189,248,0.35);">ПРЫЖОК ×2</button>
+    <div id="weapon-wheel" style="display:none;position:fixed;bottom:24px;right:24px;width:158px;height:158px;z-index:12;pointer-events:none;">
+      <button id="wp-btn-plasma" onclick="selectArenaWeapon('plasma')" style="pointer-events:auto;position:absolute;bottom:6px;left:0;width:38px;height:38px;border-radius:9px;border:2px solid #38BDF8;background:rgba(15,23,42,0.9);color:#38BDF8;font-size:14px;font-weight:900;cursor:pointer;">1</button>
+      <button id="wp-btn-rocket" onclick="selectArenaWeapon('rocket')" style="pointer-events:auto;position:absolute;top:24px;left:18px;width:38px;height:38px;border-radius:9px;border:1px solid #F97316;background:rgba(15,23,42,0.9);color:#F97316;font-size:14px;font-weight:900;cursor:pointer;">2</button>
+      <button id="wp-btn-rail" onclick="selectArenaWeapon('rail')" style="pointer-events:auto;position:absolute;top:0;right:26px;width:38px;height:38px;border-radius:9px;border:1px solid #E879F9;background:rgba(15,23,42,0.9);color:#E879F9;font-size:14px;font-weight:900;cursor:pointer;">3</button>
+    </div>
     <div id="dodge-bar" style="display:none;position:fixed;bottom:128px;left:24px;z-index:11;gap:10px;">
+
       <button onclick="doArenaDodge(-1)" style="width:52px;height:52px;border-radius:50%;border:1px solid #38BDF8;background:rgba(15,23,42,0.85);color:#38BDF8;font-size:18px;font-weight:900;cursor:pointer;">◀</button>
       <button onclick="doArenaDodge(1)" style="width:52px;height:52px;border-radius:50%;border:1px solid #38BDF8;background:rgba(15,23,42,0.85);color:#38BDF8;font-size:18px;font-weight:900;cursor:pointer;">▶</button>
     </div>
@@ -902,6 +919,15 @@
           const coreCoil = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.5, 10), new THREE.MeshBasicMaterial({ color: 0xe879f9 })); coreCoil.rotation.x = Math.PI / 2; coreCoil.position.z = 0.1;
           const grip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.26, 0.14), darkSteel); grip.position.set(0, -0.2, -0.2);
           g.add(body, railTop, railBot, coreCoil, grip);
+        } else if (wType === 'ammo') {
+          const crate = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.48, 0.52), new THREE.MeshStandardMaterial({ color: 0x166534, metalness: 0.45, roughness: 0.4 }));
+          const band = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.1, 0.56), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+          g.add(crate, band);
+        } else if (wType === 'medkit') {
+          const box = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.46, 0.46), new THREE.MeshStandardMaterial({ color: 0xfaf9f5, roughness: 0.3 }));
+          const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.49), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+          const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.49), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+          g.add(box, c1, c2);
         } else if (wType === 'armor') {
           const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.65, 8), new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.6, roughness: 0.3 }));
           const trim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 8, 16), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); trim.rotation.x = Math.PI / 2; trim.position.y = 0.25;
@@ -909,6 +935,7 @@
           const shR = shL.clone(); shR.position.x = 0.38;
           g.add(chest, trim, shL, shR);
         } else {
+
           const body = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, 1.15), darkSteel);
           const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.75, 12), gunMetal); barrel.rotation.x = Math.PI / 2; barrel.position.z = 0.65;
           const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.45, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); cell.rotation.x = Math.PI / 2; cell.position.set(0, 0.14, 0.1);
@@ -952,8 +979,13 @@
         { type: 'plasma', name: 'ПЛАЗМОГАН', x: -18, y: 1.1, z: 18, col: 0x38bdf8, cd: 0 },
         { type: 'rocket', name: 'РАКЕТОМЁТ', x: 0,   y: 5.3, z: -17, col: 0xf97316, cd: 0 },
         { type: 'rail',   name: 'РЕЛЬСОТРОН', x: 18,  y: 1.1, z: 18, col: 0xe879f9, cd: 0 },
-        { type: 'armor',  name: 'КРАСНАЯ БРОНЯ (+150)', x: 0, y: 1.1, z: -7, col: 0xef4444, cd: 0 }
+        { type: 'armor',  name: 'КРАСНАЯ БРОНЯ (+150)', x: 0, y: 1.1, z: -7, col: 0xef4444, cd: 0 },
+        { type: 'ammo',   name: 'ЯЩИК СНАРЯДОВ (+25)', x: -12, y: 1.0, z: 0, col: 0xfacc15, cd: 0 },
+        { type: 'ammo',   name: 'ЯЩИК СНАРЯДОВ (+25)', x: 12,  y: 1.0, z: 0, col: 0xfacc15, cd: 0 },
+        { type: 'medkit', name: 'АПТЕЧКА (+100 HP)', x: -6, y: 1.0, z: 12, col: 0x22c55e, cd: 0 },
+        { type: 'medkit', name: 'АПТЕЧКА (+100 HP)', x: 6,  y: 1.0, z: 12, col: 0x22c55e, cd: 0 }
       ];
+
       function buildArenaTheme(mapId) {
         arenaGroup.clear();
         const themes = {
@@ -962,14 +994,41 @@
           castle: { floor: 0x292524, wall: 0x44403c, trim: 0xfacc15, roof: false },
           street: { floor: 0x1e2430, wall: 0x090d16, trim: 0xf472b6, roof: false }
         };
+        window._arenaTorches = [];
         const th = themes[mapId] || themes.crates;
-        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ color: th.floor, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
+        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ color: th.floor, roughness: mapId === 'castle' ? 0.72 : 0.22, metalness: mapId === 'castle' ? 0.1 : 0.65, polygonOffset: true, polygonOffsetFactor: -2 }));
         aFloor.rotation.x = -Math.PI / 2; aFloor.position.y = 0.08; arenaGroup.add(aFloor);
-
-        const aWallMat = new THREE.MeshStandardMaterial({ color: th.wall, roughness: 0.5 });
-        [[0, 2.6, -23, 46, 5.2, 1], [0, 2.6, 23, 46, 5.2, 1], [-23, 2.6, 0, 1, 5.2, 46], [23, 2.6, 0, 1, 5.2, 46]].forEach(([wx, wy, wz, ww, wh, wd]) => {
+        const aWallMat = new THREE.MeshStandardMaterial({ color: th.wall, roughness: mapId === 'castle' ? 0.85 : 0.28, metalness: mapId === 'castle' ? 0.08 : 0.72 });
+        [[0, 2.8, -23, 46, 5.6, 1], [0, 2.8, 23, 46, 5.6, 1], [-23, 2.8, 0, 1, 5.6, 46], [23, 2.8, 0, 1, 5.6, 46]].forEach(([wx, wy, wz, ww, wh, wd]) => {
           const wM = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, wd), aWallMat); wM.position.set(wx, wy, wz); arenaGroup.add(wM);
         });
+        // Детализация стен: факелы с живым огнём в замке или неоновые светильники и ребра жёсткости в космосе/городе
+        const wallLights = [[-15, 3.2, -22.3, 0], [0, 3.2, -22.3, 0], [15, 3.2, -22.3, 0], [-15, 3.2, 22.3, Math.PI], [15, 3.2, 22.3, Math.PI], [-22.3, 3.2, -12, Math.PI / 2], [-22.3, 3.2, 12, Math.PI / 2], [22.3, 3.2, -12, -Math.PI / 2], [22.3, 3.2, 12, -Math.PI / 2]];
+        wallLights.forEach(([lx, ly, lz, lrot], idx) => {
+          const wg = new THREE.Group(); wg.position.set(lx, ly, lz); wg.rotation.y = lrot;
+          if (mapId === 'castle') {
+            const bracket = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.65, 8), new THREE.MeshStandardMaterial({ color: 0x1c1917, metalness: 0.8 }));
+            bracket.rotation.x = 0.35;
+            const flame = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.48, 8), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+            flame.position.set(0, 0.42, 0.14);
+            const flameCore = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+            flameCore.position.set(0, 0.32, 0.14);
+            const halo = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.25 }));
+            halo.position.copy(flame.position);
+            wg.add(bracket, flame, flameCore, halo);
+            window._arenaTorches.push({ flame, halo, phase: idx * 1.3 });
+          } else {
+            const rib = new THREE.Mesh(new THREE.BoxGeometry(0.65, 5.4, 0.35), new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.85, roughness: 0.2 }));
+            rib.position.y = -0.4;
+            const neonBar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.8, 0.14), new THREE.MeshBasicMaterial({ color: th.trim }));
+            neonBar.position.set(0, -0.2, 0.18);
+            const floorGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 3.4), new THREE.MeshBasicMaterial({ color: th.trim, transparent: true, opacity: 0.16, side: THREE.DoubleSide }));
+            floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.set(0, -3.1, 1.8);
+            wg.add(rib, neonBar, floorGlow);
+          }
+          arenaGroup.add(wg);
+        });
+
         if (th.roof) {
           const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ color: 0x090d16, side: THREE.DoubleSide }));
           ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 8.2; arenaGroup.add(ceiling);
@@ -1326,6 +1385,15 @@
         scene.add(spr);
         dmgPopups.push({ m: spr, life: 36 });
       }
+      let jumpCount = 0;
+      window.doArenaJump = function () {
+        if (!inArena || jumpCount >= 2) return;
+        jumpCount++;
+        playerVy = jumpCount === 1 ? 0.34 : 0.38;
+        if (player.y <= 0.1) player.y = 0.12;
+        playQuakeSfx('jump');
+        hapticPulse(jumpCount === 2 ? [18, 25, 25] : 18);
+      };
       window.doArenaDodge = function (dir) {
         if (!inArena || dodgeCd > 0) return;
         dodgeCd = 28;
@@ -1336,6 +1404,7 @@
         playQuakeSfx('jump');
         hapticPulse(22);
       };
+
       function playQuakeSfx(kind, sx, sz) {
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -1419,8 +1488,17 @@
         const nz = player.z + stepDz;
         if (canStep(nx, player.z)) player.x = nx;
         if (canStep(player.x, nz)) player.z = nz;
+        if (window._arenaTorches && inArena) {
+          window._arenaTorches.forEach(tc => {
+            const flk = 0.85 + Math.sin(t * 0.022 + tc.phase) * 0.25;
+            tc.flame.scale.set(flk, 0.9 + Math.cos(t * 0.03 + tc.phase) * 0.25, flk);
+            tc.halo.scale.setScalar(flk);
+          });
+        }
         const isMoving = (Math.abs(move.x) + Math.abs(move.z) > 0.05);
-        if (isMoving) {
+        if (inArena) {
+          heroMesh.rotation.y = camYaw + Math.PI;
+        } else if (isMoving) {
           const targetYaw = Math.atan2(stepDx, stepDz);
           let diff = targetYaw - heroMesh.rotation.y;
           while (diff > Math.PI) diff -= Math.PI * 2;
@@ -1431,9 +1509,10 @@
             let camDiff = desiredCamYaw - camYaw;
             while (camDiff > Math.PI) camDiff -= Math.PI * 2;
             while (camDiff < -Math.PI) camDiff += Math.PI * 2;
-            camYaw += camDiff * (inArena ? 0.14 : 0.065);
+            camYaw += camDiff * 0.045;
           }
         }
+
 
         if (heroMesh.userData.walkAct && heroMesh.userData.idleAct && heroMesh.userData.walkAct !== heroMesh.userData.idleAct) {
           if (isMoving && !heroMesh.userData.wasMoving) { heroMesh.userData.idleAct.stop(); heroMesh.userData.walkAct.play(); }
@@ -1521,10 +1600,11 @@
             const onDeck1 = Math.abs(player.x - 120) < 16.5 && Math.abs(player.z - 103) < 2.8;
             const onDeck2 = Math.abs(player.x - 120) < 2.8 && Math.abs(player.z - 115) < 11.5;
             if ((onDeck1 || onDeck2) && player.y <= 4.2 && playerVy < 0) {
-              player.y = 4.2; playerVy = 0; playerVxJump = 0; playerVzJump = 0;
-            } else if (player.y <= 0) {
-              player.y = 0; playerVy = 0; playerVxJump = 0; playerVzJump = 0;
+              player.y = 4.2; playerVy = 0; playerVxJump = 0; playerVzJump = 0; jumpCount = 0;
+            } else if (player.y <= 0.08) {
+              player.y = 0.08; playerVy = 0; playerVxJump = 0; playerVzJump = 0; jumpCount = 0;
             }
+
           } else {
             const onDeck1 = Math.abs(player.x - 120) < 16.5 && Math.abs(player.z - 103) < 2.8;
             const onDeck2 = Math.abs(player.x - 120) < 2.8 && Math.abs(player.z - 115) < 11.5;
@@ -1535,12 +1615,20 @@
             if (pk.cd > 0) { pk.cd--; if (pk.cd === 0) pk.mesh.visible = true; return; }
             pk.mesh.rotation.y = t * 0.004;
             if (Math.hypot(player.x - (120 + pk.x), player.z - (120 + pk.z)) < 1.5 && Math.abs(player.y - (pk.y - 1.1)) < 1.8) {
-              pk.cd = 600; pk.mesh.visible = false; playQuakeSfx('pickup');
+              pk.cd = 480; pk.mesh.visible = false; playQuakeSfx('pickup');
               if (pk.type === 'armor') arenaHp = Math.min(450, arenaHp + 150);
-              else { curWeapon = pk.type; if (window._equipHeroWeapon) window._equipHeroWeapon(curWeapon); }
+              else if (pk.type === 'medkit') arenaHp = Math.min(300, arenaHp + 100);
+              else if (pk.type === 'ammo') {
+                arenaAmmo.plasma = Math.min(50, arenaAmmo.plasma + 25);
+                arenaAmmo.rocket = Math.min(50, arenaAmmo.rocket + 25);
+                arenaAmmo.rail = Math.min(50, arenaAmmo.rail + 25);
+              } else {
+                arenaAmmo[pk.type] = Math.min(50, (arenaAmmo[pk.type] || 0) + 25);
+                selectArenaWeapon(pk.type);
+              }
               updHud();
-
             }
+
           });
           // Полёт разных ярких выстрелов (Плазма, Ракета со взрывом, Рельсотрон)
           for (let s = arenaShots.length - 1; s >= 0; s--) {
@@ -1673,34 +1761,40 @@
       window.spawnArenaBolt = function (sx, sz, dirX, dirZ, fromPlayer, wType) {
         const wt = fromPlayer ? (wType || curWeapon) : 'enemy';
         playQuakeSfx(wt, sx, sz);
-
         const bolt = new THREE.Group();
         if (wt === 'rocket') {
-          const core = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-          const glow = new THREE.Mesh(new THREE.SphereGeometry(0.56, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.75 }));
+          const core = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          const glow = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.85 }));
           bolt.add(core, glow);
         } else if (wt === 'rail') {
-          const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 3.6, 8), new THREE.MeshBasicMaterial({ color: 0xf0abfc }));
+          const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.2, 8), new THREE.MeshBasicMaterial({ color: 0xf0abfc }));
           beam.rotation.x = Math.PI / 2; beam.rotation.y = Math.atan2(dirX, dirZ);
           bolt.add(beam);
         } else {
           const col = fromPlayer ? (arenaTeam === 'humans' ? 0x38bdf8 : 0xf472b6) : 0xef4444;
-          const core = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-          const glow = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.72 }));
-          bolt.add(core, glow);
+          const core = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          const halo = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.82 }));
+          bolt.add(core, halo);
         }
-        bolt.position.set(sx, (fromPlayer ? player.y : 0) + 1.25, sz);
+        bolt.position.set(sx + dirX * 0.45, (fromPlayer ? player.y : 0) + 1.25, sz + dirZ * 0.45);
         scene.add(bolt);
-        const spd = wt === 'rail' ? 1.15 : (wt === 'rocket' ? 0.48 : 0.65);
-        arenaShots.push({ m: bolt, vx: dirX * spd, vz: dirZ * spd, life: 60, fromPlayer, wType: wt });
+        const spd = wt === 'rail' ? 1.25 : (wt === 'rocket' ? 0.56 : 0.74);
+        arenaShots.push({ m: bolt, vx: dirX * spd, vz: dirZ * spd, life: 65, fromPlayer, wType: wt });
       };
+
 
       function setArenaControlsLayout(active) {
         const jzEl = document.getElementById('joy-zone');
         const actEl = document.getElementById('act-btn');
         const chatEl = document.getElementById('chat-bar');
         const dodgeEl = document.getElementById('dodge-bar');
+        const jumpEl = document.getElementById('jump-btn');
+        const wheelEl = document.getElementById('weapon-wheel');
         if (dodgeEl) dodgeEl.style.display = active ? 'flex' : 'none';
+        if (jumpEl) jumpEl.style.display = active ? 'block' : 'none';
+        if (wheelEl) wheelEl.style.display = active ? 'block' : 'none';
+
+
 
         let tip = document.getElementById('orient-tip');
         if (!tip) {
@@ -1716,12 +1810,13 @@
           if (chatEl) chatEl.style.display = 'none';
           try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
           try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
-          cam.fov = 122;
+          cam.fov = 88;
           if (window._syncViewportSize) { window._syncViewportSize(); setTimeout(window._syncViewportSize, 180); }
           tip.style.display = innerHeight > innerWidth ? 'block' : 'none';
         } else {
-          cam.fov = 85;
+          cam.fov = 76;
           if (window._syncViewportSize) { window._syncViewportSize(); setTimeout(window._syncViewportSize, 180); }
+}
 
 
           jzEl.style.right = 'auto'; jzEl.style.left = '24px';
@@ -1756,6 +1851,9 @@
       window.startArenaBattle = function (team, mapId, skinCfg) {
         buildArenaTheme(mapId || 'crates');
         arenaTeam = team; inArena = true; onRoof = false; arenaHp = 300; arenaScore = 0;
+        arenaAmmo = { plasma: 50, rocket: 15, rail: 15 };
+        selectArenaWeapon('plasma');
+
         player.x = 120; player.z = 136; player.y = 0.08;
         if (skinCfg) applyArenaSkin(skinCfg);
 
@@ -1875,19 +1973,30 @@
       }
     };
     let curLoc = 'street', onRoof = false, shardTaken = false, curWeapon = 'plasma';
+    let arenaAmmo = { plasma: 50, rocket: 15, rail: 15 };
+    function selectArenaWeapon(wType) {
+      curWeapon = wType;
+      ['plasma', 'rocket', 'rail'].forEach(k => {
+        const b = document.getElementById('wp-btn-' + k);
+        if (b) b.style.borderWidth = (k === wType) ? '3px' : '1px';
+      });
+      if (window._equipHeroWeapon) window._equipHeroWeapon(wType);
+      updHud();
+    }
     let timeCapsule = localStorage.getItem('mxs_capsule') || 'Добро пожаловать в MX-Оазис! Оставь здесь своё послание для других игроков.';
     function getBlueSparks() { return parseInt(localStorage.getItem('mxs_sparks_v2') || '60', 10); }
     function getOrangeSparks() { return parseInt(localStorage.getItem('mxs_orange_v2') || '0', 10); }
     function addBlueSparks(d) { localStorage.setItem('mxs_sparks_v2', Math.max(0, getBlueSparks() + d)); updHud(); }
-
     function getArenaWins() { return parseInt(localStorage.getItem('mxs_arena_wins') || '0', 10); }
     function updHud() {
       const wins = getArenaWins();
       const badge = wins >= 5 ? ' • 🛡 Защитник Нео-Уфы' : (wins > 0 ? ` • Бои: ${wins}/5` : '');
       const wNames = { plasma: 'Плазма', rocket: 'Ракетомёт', rail: 'Рельсотрон' };
-      const place = inArena ? `Арена [${wNames[curWeapon] || 'Плазма'}] • HP: ${arenaHp}%` : (onRoof ? 'Крыша башни (60м)' : 'Площадь');
+      const curShots = arenaAmmo[curWeapon] || 0;
+      const place = inArena ? `Арена [${wNames[curWeapon]}: ${curShots}/50] • HP: ${arenaHp}` : (onRoof ? 'Крыша башни (60м)' : 'Площадь');
       document.getElementById('hud-stat').textContent = `${place}${badge} • Синие: ${getBlueSparks().toLocaleString('ru-RU')}`;
     }
+
 
 
     function takeOasisPhoto() {
@@ -1921,11 +2030,19 @@
 
     function triggerAction() {
       if (inArena) {
+        if ((arenaAmmo[curWeapon] || 0) <= 0) {
+          const alt = ['plasma', 'rocket', 'rail'].find(k => (arenaAmmo[k] || 0) > 0);
+          if (alt) selectArenaWeapon(alt);
+          else return;
+        }
+        arenaAmmo[curWeapon] = Math.max(0, (arenaAmmo[curWeapon] || 0) - 1);
+        updHud();
         const yaw = window._camYaw || 0;
         const dirX = -Math.sin(yaw), dirZ = -Math.cos(yaw);
         if (window.spawnArenaBolt) window.spawnArenaBolt(player.x, player.z, dirX, dirZ, true, curWeapon);
         return;
       }
+
 
       if (Math.hypot(player.x + 9.5, player.z + 14.5) < 3.4) {
         openArenaLobby();
@@ -2026,7 +2143,7 @@
       openVnCard('Порталы Нео-Уфы • Улицы и Шоурумы', 'Мгновенное перемещение по улицам мегаполиса:', pts.map(p => ({ label: p.name, fn: p.fn })).concat([{ label: 'Закрыть' }]));
     }
 
-    onkeydown = e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w' || k === 'ц') move.z = -1; if (k === 'arrowdown' || k === 's' || k === 'ы') move.z = 1; if (k === 'arrowleft' || k === 'a' || k === 'ф') move.x = -1; if (k === 'arrowright' || k === 'd' || k === 'в') move.x = 1; if (k === 'q' || k === 'й') window.doArenaDodge && window.doArenaDodge(-1); if (k === 'e' || k === 'у') window.doArenaDodge && window.doArenaDodge(1); if (k === ' ' && inArena) triggerAction(); };
+    onkeydown = e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w' || k === 'ц') move.z = -1; if (k === 'arrowdown' || k === 's' || k === 'ы') move.z = 1; if (k === 'arrowleft' || k === 'a' || k === 'ф') move.x = -1; if (k === 'arrowright' || k === 'd' || k === 'в') move.x = 1; if (k === '1' && inArena) selectArenaWeapon('plasma'); if (k === '2' && inArena) selectArenaWeapon('rocket'); if (k === '3' && inArena) selectArenaWeapon('rail'); if (k === 'q' || k === 'й') window.doArenaDodge && window.doArenaDodge(-1); if (k === 'e' || k === 'у') window.doArenaDodge && window.doArenaDodge(1); if ((k === 'shift' || k === 'c' || k === 'с') && inArena) window.doArenaJump && window.doArenaJump(); if (k === ' ' && inArena) triggerAction(); };
     onkeyup = () => { move = { x: 0, z: 0 }; };
     window.toggleDayNight = function () {
       isNight = !isNight;
