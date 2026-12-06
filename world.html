@@ -28,7 +28,7 @@
 
 
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-    body { font-family:system-ui,-apple-system,sans-serif; background:#FAF9F5; color:#141413; overflow:hidden; height:100vh; }
+    html, body { font-family:system-ui,-apple-system,sans-serif; background:#FAF9F5; color:#141413; overflow:hidden; height:100vh; overscroll-behavior:none; touch-action:none; }
     #ui-book { position:fixed; inset:0; z-index:20; background:#FAF9F5; display:none; flex-direction:column; padding:20px 16px; max-width:560px; margin:0 auto; }
     .brand { font-size:13px; font-weight:800; color:#D97757; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:4px; }
     h1 { font-size:22px; font-weight:800; letter-spacing:-0.02em; margin-bottom:6px; }
@@ -103,7 +103,19 @@
 
 
     <div id="npc-speech"></div>
+    <div id="crosshair" style="display:none;position:fixed;top:44%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;z-index:14;pointer-events:none;">
+      <div style="position:absolute;top:13px;left:0;width:9px;height:2px;background:#38BDF8;box-shadow:0 0 6px #38BDF8;"></div>
+      <div style="position:absolute;top:13px;right:0;width:9px;height:2px;background:#38BDF8;box-shadow:0 0 6px #38BDF8;"></div>
+      <div style="position:absolute;left:13px;top:0;width:2px;height:9px;background:#38BDF8;box-shadow:0 0 6px #38BDF8;"></div>
+      <div style="position:absolute;left:13px;bottom:0;width:2px;height:9px;background:#38BDF8;box-shadow:0 0 6px #38BDF8;"></div>
+      <div style="position:absolute;top:12px;left:12px;width:4px;height:4px;border-radius:50%;background:#FAF9F5;"></div>
+    </div>
+    <div id="hitmarker" style="display:none;position:fixed;top:44%;left:50%;transform:translate(-50%,-50%) rotate(45deg);width:22px;height:22px;z-index:15;pointer-events:none;">
+      <div style="position:absolute;top:10px;left:0;width:22px;height:2px;background:#EF4444;box-shadow:0 0 8px #EF4444;"></div>
+      <div style="position:absolute;left:10px;top:0;width:2px;height:22px;background:#EF4444;box-shadow:0 0 8px #EF4444;"></div>
+    </div>
     <canvas id="arena-radar" width="120" height="120" style="display:none;position:fixed;top:56px;right:14px;width:112px;height:112px;border-radius:50%;border:2px solid #38BDF8;background:rgba(9,13,22,0.84);z-index:11;pointer-events:none;box-shadow:0 4px 16px rgba(56,189,248,0.3);"></canvas>
+
     <div id="joy-zone"><div id="joy-stick"></div></div>
     <div id="chat-bar">
       <input id="chat-in" maxlength="80" placeholder="Сказать в чат площади..." onkeydown="if(event.key==='Enter')sendBubbleChat()" />
@@ -447,24 +459,16 @@
       const scene = new THREE.Scene();
       scene.fog = new THREE.FogExp2(0x060913, 0.011);
       const cam = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 520);
-      const ren = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-      ren.setSize(innerWidth, innerHeight); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-      ren.shadowMap.enabled = true;
-      ren.shadowMap.type = THREE.PCFSoftShadowMap;
+      const ren = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+      ren.setSize(innerWidth, innerHeight); ren.setPixelRatio(Math.min(1.25, window.devicePixelRatio || 1));
       ren.toneMapping = THREE.ACESFilmicToneMapping;
-      ren.toneMappingExposure = 1.12;
+      ren.toneMappingExposure = 1.15;
       wBox.appendChild(ren.domElement);
-      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x3b2f4a, 1.15));
-      const dL = new THREE.DirectionalLight(0xfffbeb, 1.45);
-
+      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x3b2f4a, 1.25));
+      const dL = new THREE.DirectionalLight(0xfffbeb, 1.35);
       dL.position.set(22, 42, 24);
-      dL.castShadow = true;
-      dL.shadow.mapSize.set(1024, 1024);
-      dL.shadow.camera.near = 2; dL.shadow.camera.far = 140;
-      const dCam = 48;
-      dL.shadow.camera.left = -dCam; dL.shadow.camera.right = dCam;
-      dL.shadow.camera.top = dCam; dL.shadow.camera.bottom = -dCam;
       scene.add(dL);
+
       // === ПРОЦЕДУРНЫЕ PBR-КАРТЫ РЕЛЬЕФА (BUMP / ROUGHNESS) ДЛЯ КАМНЯ, МЕТАЛЛА И ПЛИТКИ ===
       function makePbrSurfaceMaps(mode) {
         const bCv = document.createElement('canvas'); bCv.width = 256; bCv.height = 256;
@@ -777,8 +781,10 @@
         6: ['БИРЖА АРТЕФАКТОВ', 'Торгуй за Оранжевые Искры', '#F472B6']
       };
       const buildingBoxes = [];
+      const propColliders = [];
       let realLightsCount = 0;
       towers.forEach(([bx, bz, ruT, jpT, col, bh, bw, style, kind, addr, arch], i) => {
+
         buildingBoxes.push({ x: bx, z: bz, half: bw / 2 + 0.7 });
         const tex = makeTowerTex(i, style, col);
         const bGroup = new THREE.Group();
@@ -882,15 +888,12 @@
           groundPool.rotation.x = -Math.PI / 2; groundPool.position.set(sx, 0.03, bz - 4.2);
           scene.add(post, lamp, halo, groundPool);
 
-          if (realLightsCount < 4) {
-            const pLight = new THREE.PointLight(0xfef08a, 1.45, 16);
-            pLight.position.set(sx, 4.2, bz - 4.2);
-            scene.add(pLight);
-            realLightsCount++;
-          }
+          propColliders.push({ x: sx, z: bz - 4.2, hx: 0.45, hz: 0.45 });
+          propColliders.push({ x: sx, z: bz + 1.4, hx: 0.65, hz: 1.35 });
           const bench = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.44, 2.2), new THREE.MeshStandardMaterial({ color: 0x78350f }));
           bench.position.set(sx, 0.22, bz + 1.4); scene.add(bench);
           spawn3DTree(sx, bz + 4.4, i % 2 === 1);
+
         }
       });
 
@@ -1270,15 +1273,42 @@
         return g;
       }
       const mixers = [];
+      const heroGunHolder = new THREE.Group();
       function attachGlbModel(targetGroup, fileName, scaleVal, isHeroFlag, isWalkerFlag) {
         if (!window.THREE || !THREE.GLTFLoader) return;
         new THREE.GLTFLoader().load(fileName, gltf => {
           targetGroup.clear();
           const m = gltf.scene; m.scale.set(scaleVal, scaleVal, scaleVal);
           targetGroup.add(m);
-          if (fileName === 'Lootbox.gltf') {
-            m.traverse(o => { if (o.name && o.name.toLowerCase().includes('top')) targetGroup.userData.lid = o; });
+          let rightArmBone = null, leftArmBone = null, rightForeBone = null, leftForeBone = null;
+          m.traverse(o => {
+            if (o.isMesh && o.material) {
+              o.material.needsUpdate = true;
+              if (o.material.map) o.material.map.needsUpdate = true;
+            }
+            if (fileName === 'Lootbox.gltf' && o.name && o.name.toLowerCase().includes('top')) {
+              targetGroup.userData.lid = o;
+            }
+            if (isHeroFlag && o.isBone) {
+              const bn = o.name.toLowerCase();
+              if (!rightArmBone && (bn.includes('upperarm_r') || bn.includes('rightarm'))) rightArmBone = o;
+              if (!leftArmBone && (bn.includes('upperarm_l') || bn.includes('leftarm'))) leftArmBone = o;
+              if (!rightForeBone && (bn.includes('lowerarm_r') || bn.includes('rightforearm'))) rightForeBone = o;
+              if (!leftForeBone && (bn.includes('lowerarm_l') || bn.includes('leftforearm'))) leftForeBone = o;
+            }
+          });
+          if (isHeroFlag) {
+            targetGroup.userData.rightArm = rightArmBone;
+            targetGroup.userData.leftArm = leftArmBone;
+            targetGroup.userData.rightFore = rightForeBone;
+            targetGroup.userData.leftFore = leftForeBone;
+            heroGunHolder.position.set(0, 1.12, 0.42);
+            heroGunHolder.rotation.set(0, 0, 0);
+            heroGunHolder.scale.set(1, 1, 1);
+            targetGroup.add(heroGunHolder);
+            if (window._equipHeroWeapon) window._equipHeroWeapon(curWeapon);
           }
+
           if (gltf.animations && gltf.animations.length) {
             const mx = new THREE.AnimationMixer(m);
             const idleClip = gltf.animations.find(a => /idle_neutral|idle/i.test(a.name)) || gltf.animations[0];
@@ -1287,7 +1317,7 @@
             const idleAct = mx.clipAction(idleClip);
             const stepAct = mx.clipAction(stepClip);
             const runAct = mx.clipAction(runClip);
-            stepAct.timeScale = 1.05;
+            stepAct.timeScale = 1.45;
             runAct.timeScale = isHeroFlag ? 1.65 : 1.15;
             if (isWalkerFlag) runAct.play();
             else idleAct.play();
@@ -1297,28 +1327,23 @@
             targetGroup.userData.isHero = !!isHeroFlag;
             mixers.push(mx);
           }
-
         }, undefined, () => {});
       }
-
       const heroMesh = makeRealistic3DChar(playerGender === 'female', playerGender === 'female' ? 0xf472b6 : 0x38bdf8);
-      heroMesh.traverse(o => { if (o.isMesh) o.castShadow = true; });
       scene.add(heroMesh);
-
       attachGlbModel(heroMesh, playerGender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true);
       const heroHpSprite = makeHpBarSprite();
       heroHpSprite.position.set(0, 2.35, 0);
       heroHpSprite.visible = false;
       scene.add(heroHpSprite);
-      const heroGunHolder = new THREE.Group();
-      scene.add(heroGunHolder);
       window._equipHeroWeapon = function (wType) {
         heroGunHolder.clear();
         if (!inArena) return;
         const wm = make3DWeaponMesh(wType || curWeapon);
-        wm.scale.set(0.85, 0.85, 0.85);
+        wm.scale.set(0.88, 0.88, 0.88);
         heroGunHolder.add(wm);
       };
+
 
       const loungeGroup = [];
       const traffic = [0x38bdf8, 0xf472b6].map((col, idx) => {
@@ -1393,30 +1418,39 @@
 
       window.addEventListener('resize', window._syncViewportSize);
       window.addEventListener('orientationchange', () => setTimeout(window._syncViewportSize, 120));
-      ren.domElement.onmousedown = e => { dragCam = true; lx = e.clientX; ly = e.clientY; };
+      ren.domElement.onmousedown = e => {
+        dragCam = true; lx = e.clientX; ly = e.clientY;
+        try { if (ren.domElement.requestPointerLock && document.pointerLockElement !== ren.domElement) ren.domElement.requestPointerLock(); } catch (err) {}
+      };
       ren.domElement.addEventListener('touchstart', e => {
-        dragCam = true; screenWalk = false;
-        lx = sxTouch = e.touches[0].clientX; ly = syTouch = e.touches[0].clientY;
-      }, { passive: true });
-      window.addEventListener('mousemove', e => { if (!dragCam) return; camYaw -= (e.clientX - lx) * 0.006; camPitch = Math.max(-0.45, Math.min(0.95, camPitch + (e.clientY - ly) * 0.005)); lx = e.clientX; ly = e.clientY; });
-      window.addEventListener('touchmove', e => {
-        if (!dragCam) return;
-        const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
-        if (!inArena && !jDrag && (Math.hypot(cx - sxTouch, cy - syTouch) > 22 || screenWalk)) {
-          screenWalk = true;
-          move.x = Math.max(-1, Math.min(1, (cx - sxTouch) / 55));
-          move.z = Math.max(-1, Math.min(1, (cy - syTouch) / 55));
-        } else {
-          camYaw -= (cx - lx) * 0.007;
-          camPitch = Math.max(-0.45, Math.min(0.95, camPitch + (cy - ly) * 0.006));
+        if (e.cancelable) e.preventDefault();
+        dragCam = true;
+        lx = e.touches[0].clientX; ly = e.touches[0].clientY;
+      }, { passive: false });
+      window.addEventListener('mousemove', e => {
+        if (document.pointerLockElement === ren.domElement) {
+          camYaw -= (e.movementX || 0) * 0.0045;
+          camPitch = Math.max(-0.35, Math.min(0.85, camPitch + (e.movementY || 0) * 0.004));
+          return;
         }
-        lx = cx; ly = cy;
-      }, { passive: true });
-      window.addEventListener('mouseup', () => { dragCam = false; });
-      window.addEventListener('touchend', () => {
-        dragCam = false;
-        if (screenWalk) { screenWalk = false; move = { x: 0, z: 0 }; }
+        if (!dragCam) return;
+        camYaw -= (e.clientX - lx) * 0.0065;
+        camPitch = Math.max(-0.35, Math.min(0.85, camPitch + (e.clientY - ly) * 0.0055));
+        lx = e.clientX; ly = e.clientY;
       });
+      window.addEventListener('blur', () => { move = { x: 0, z: 0 }; dragCam = false; });
+
+      ren.domElement.addEventListener('touchmove', e => {
+        if (!dragCam) return;
+        if (e.cancelable) e.preventDefault();
+        const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+        camYaw -= (cx - lx) * 0.0085;
+        camPitch = Math.max(-0.45, Math.min(0.95, camPitch + (cy - ly) * 0.0075));
+        lx = cx; ly = cy;
+      }, { passive: false });
+      window.addEventListener('mouseup', () => { dragCam = false; });
+      window.addEventListener('touchend', () => { dragCam = false; });
+
 
       player = { x: 0, z: 11, y: 0 }; let lastMc = 0; updHud();
       const solidObjs = [{ x: 0, z: 0, r: 2.65 }, { x: 0, z: -9, r: 2.1 }, { x: -1.8, z: 5.2, r: 0.9 }, { x: -0.9, z: 5.4, r: 0.9 }, { x: -12.5, z: -2.2, r: 1.2 }, { x: -12.5, z: 2.2, r: 1.2 }];
@@ -1436,8 +1470,10 @@
         if (buildingBoxes.some(b => Math.abs(nx - b.x) < b.half + 0.45 && Math.abs(nz - b.z) < b.half + 0.45)) return false;
 
         if (shopWalls.some(w => Math.abs(nx - w.x) < w.hx && Math.abs(nz - w.z) < w.hz)) return false;
+        if (propColliders.some(p => Math.abs(nx - p.x) < p.hx + 0.35 && Math.abs(nz - p.z) < p.hz + 0.35)) return false;
         if (treeColliders.some(tr => Math.hypot(tr.x - nx, tr.z - nz) < tr.r)) return false;
         if (solidObjs.some(o => Math.hypot(o.x - nx, o.z - nz) < o.r)) return false;
+
 
 
         if (traffic.some(tr => Math.abs(tr.x - nx) < 1.35 && Math.abs(tr.z - nz) < 2.3)) return false;
@@ -1571,10 +1607,14 @@
           } else if (kind === 'pickup') {
             osc.type = 'sine'; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(660, now + 0.08);
             gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          } else if (kind === 'cyborg') {
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(110, now); osc.frequency.linearRampToValueAtTime(240, now + 0.09); osc.frequency.exponentialRampToValueAtTime(65, now + 0.28);
+            gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.29);
           } else {
             osc.type = 'square'; osc.frequency.setValueAtTime(680, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
             gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
           }
+
           osc.connect(outNode); osc.start(now); osc.stop(now + 0.38);
         } catch (e) {}
       }
@@ -1618,17 +1658,22 @@
         shard.rotation.y = t * 0.003; shard.position.y = 1.0 + Math.sin(t * 0.004) * 0.14;
         rider.rotation.y = t * 0.0008; rider.position.y = Math.sin(t * 0.003) * 0.12;
         tsMat.map = novelArts[Math.floor(t / 4500) % novelArts.length];
+        const isDesktop = !('ontouchstart' in window);
+        if ((inArena || isDesktop) && Math.abs(move.x) > 0.08) {
+          camYaw -= move.x * (inArena ? 0.052 : 0.045);
+        }
         const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw), rgtX = Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
-        const moveSpd = inArena ? 0.175 : 0.068;
-        const stepDx = (rgtX * move.x - fwdX * move.z) * moveSpd;
-        const stepDz = (rgtZ * move.x - fwdZ * move.z) * moveSpd;
-        // Двухшаговая проверка коллизий (Sub-stepping): исключает вылет за стены на скорости Quake
+        const moveSpd = inArena ? (0.18 + getHeroUpgrades().spd * 0.018) : (0.125 + getHeroUpgrades().spd * 0.01);
+        const strafeAmt = (inArena || isDesktop) ? 0 : move.x;
+        const stepDx = (rgtX * strafeAmt - fwdX * move.z) * moveSpd;
+        const stepDz = (rgtZ * strafeAmt - fwdZ * move.z) * moveSpd;
         for (let sub = 0; sub < 2; sub++) {
           const nx = player.x + stepDx * 0.5;
           const nz = player.z + stepDz * 0.5;
           if (canStep(nx, player.z)) player.x = nx;
           if (canStep(player.x, nz)) player.z = nz;
         }
+
         if (window._arenaTorches && inArena) {
           window._arenaTorches.forEach(tc => {
             const flk = 0.85 + Math.sin(t * 0.022 + tc.phase) * 0.25;
@@ -1720,14 +1765,22 @@
           });
         }
         heroHpSprite.visible = inArena;
-
         if (inArena) {
           heroHpSprite.position.set(player.x, player.y + 2.35, player.z);
-          updateHpBarSprite(heroHpSprite, arenaHp, 300);
-          const hy = heroMesh.rotation.y;
-          heroGunHolder.position.set(player.x + Math.sin(hy) * 0.35 + Math.cos(hy) * 0.28, player.y + 1.12, player.z + Math.cos(hy) * 0.35 - Math.sin(hy) * 0.28);
-          heroGunHolder.rotation.y = hy;
+          updateHpBarSprite(heroHpSprite, arenaHp, 300 + getHeroUpgrades().hp * 50);
+          if (window._gunRecoil > 0) window._gunRecoil = Math.max(0, window._gunRecoil - 0.03);
+          heroGunHolder.position.set(0, 1.14, 0.42 - (window._gunRecoil || 0));
+          if (heroMesh.userData.rightArm) {
+            heroMesh.userData.rightArm.rotation.set(-1.15, 0.28, 0.35);
+          }
+          if (heroMesh.userData.leftArm) {
+            heroMesh.userData.leftArm.rotation.set(-1.15, -0.32, -0.38);
+          }
+          if (heroMesh.userData.rightFore) heroMesh.userData.rightFore.rotation.set(0, 0, -0.45);
+          if (heroMesh.userData.leftFore) heroMesh.userData.leftFore.rotation.set(0, 0, 0.55);
         }
+
+
         if (inArena) {
 
           // Проверка прыжковых трамплинов Quake (Jump Pads)
@@ -1754,13 +1807,28 @@
           } else {
             const onDeck1 = Math.abs(player.x - 120) < 16.5 && Math.abs(player.z - 103) < 2.8;
             const onDeck2 = Math.abs(player.x - 120) < 2.8 && Math.abs(player.z - 115) < 11.5;
-            if (player.y > 0 && !onDeck1 && !onDeck2) playerVy = -0.05;
+            if ((onDeck1 || onDeck2) && player.y >= 3.2 && player.y <= 4.35 && playerVy < 0) {
+              player.y = 4.2; playerVy = 0; playerVxJump = 0; playerVzJump = 0; jumpCount = 0;
+            } else if (player.y <= 0.08) {
+              player.y = 0.08; playerVy = 0; playerVxJump = 0; playerVzJump = 0; jumpCount = 0;
+            }
+          } else if (player.y > 0.2) {
+            const onDeck1 = Math.abs(player.x - 120) < 16.5 && Math.abs(player.z - 103) < 2.8;
+            const onDeck2 = Math.abs(player.x - 120) < 2.8 && Math.abs(player.z - 115) < 11.5;
+            if (!onDeck1 && !onDeck2) playerVy = -0.05;
           }
-          // Вращение и подбор оружия/брони в укромных местах
+          // Вращение, магнитное притяжение и подбор оружия/брони/аптечек
           arenaPickups.forEach(pk => {
             if (pk.cd > 0) { pk.cd--; if (pk.cd === 0) pk.mesh.visible = true; return; }
-            pk.mesh.rotation.y = t * 0.004;
-            if (Math.hypot(player.x - (120 + pk.x), player.z - (120 + pk.z)) < 1.5 && Math.abs(player.y - (pk.y - 1.1)) < 1.8) {
+            pk.mesh.rotation.y = t * 0.005;
+            const pDist = Math.hypot(player.x - (120 + pk.x), player.z - (120 + pk.z));
+            if (pDist < 2.8 && Math.abs(player.y - (pk.y - 1.1)) < 2.2) {
+              pk.mesh.position.x += ((player.x - 120) - pk.mesh.position.x) * 0.18;
+              pk.mesh.position.z += ((player.z - 120) - pk.mesh.position.z) * 0.18;
+            }
+            if (pDist < 1.65 && Math.abs(player.y - (pk.y - 1.1)) < 2.0) {
+              pk.mesh.position.set(pk.x, pk.y, pk.z);
+
               pk.cd = 480; pk.mesh.visible = false; playQuakeSfx('pickup');
               if (pk.type === 'armor') arenaHp = Math.min(450, arenaHp + 150);
               else if (pk.type === 'medkit') arenaHp = Math.min(300, arenaHp + 100);
@@ -1794,18 +1862,23 @@
               const hitRadius = sh.wType === 'rocket' ? 2.4 : 1.25;
               const hit = arenaEnemies.find(en => en.hp > 0 && Math.hypot(en.m.position.x - sh.m.position.x, en.m.position.z - sh.m.position.z) < hitRadius);
               if (hit) {
-                const dmg = sh.wType === 'rail' ? 150 : (sh.wType === 'rocket' ? 85 : 40);
+                const upg = getHeroUpgrades();
+                const baseDmg = sh.wType === 'rail' ? 150 : (sh.wType === 'rocket' ? 85 : 40);
+                const dmg = baseDmg + upg.dmg * 15;
                 hit.hp -= dmg;
+                const hm = document.getElementById('hitmarker');
+                if (hm) { hm.style.display = 'block'; clearTimeout(window._hmT); window._hmT = setTimeout(() => { hm.style.display = 'none'; }, 140); }
                 spawnExplosionFx(hit.m.position.x, hit.m.position.y + 1.2, hit.m.position.z, sh.wType === 'rocket' ? 0xf97316 : (sh.wType === 'rail' ? 0xe879f9 : 0x38bdf8), sh.wType === 'rocket' ? 20 : 10);
-                spawnDamageText(hit.m.position.x, hit.m.position.y + 2.5, hit.m.position.z, dmg, sh.wType === 'rail' || sh.wType === 'rocket');
 
+                spawnDamageText(hit.m.position.x, hit.m.position.y + 2.5, hit.m.position.z, dmg, sh.wType === 'rail' || sh.wType === 'rocket');
                 hapticPulse(sh.wType === 'rocket' ? 40 : 18);
                 if (sh.wType === 'rocket') camShake = 0.28;
                 if (hit.hpBar) updateHpBarSprite(hit.hpBar, hit.hp, 150);
-
                 if (sh.wType !== 'rail') sh.life = 0;
                 if (hit.hp <= 0) {
                   hit.m.visible = false; arenaScore++;
+                  triggerQuakeStreak(arenaScore);
+
 
                   if (arenaEnemies.every(e => e.hp <= 0)) {
                     const newWins = getArenaWins() + 1;
@@ -1828,45 +1901,53 @@
             if (sh.life <= 0) { scene.remove(sh.m); arenaShots.splice(s, 1); }
           }
 
-          // Умный тактический ИИ противников: поиск укрытий при ранении, стрейф и прыжки на трамплинах
+          // Умный ИИ 6 фантастических киборгов/андроидов: активный бег, дрифт от пуль, отступление и кибер-звуки
           arenaEnemies.forEach((en, idx) => {
             if (en.hp <= 0) return;
-            const dx = player.x - en.m.position.x, dz = player.z - en.m.position.z, dist = Math.hypot(dx, dz);
+            const dx = player.x - en.m.position.x, dz = player.z - en.m.position.z, dist = Math.max(0.1, Math.hypot(dx, dz));
             en.m.rotation.y = Math.atan2(dx, dz);
-            // Гравитация врага после прыжка на трамплине
+            if (en.dodgeTimer > 0) en.dodgeTimer--;
+            // Реакция на летящие рядом выстрелы игрока — киборг делает резкий дрифт-рывок вбок!
+            if (!en.dodgeTimer && arenaShots.some(s => s.fromPlayer && Math.hypot(s.m.position.x - en.m.position.x, s.m.position.z - en.m.position.z) < 4.5)) {
+              en.dodgeDir = (Math.random() > 0.5 ? 1 : -1);
+              en.dodgeTimer = 26;
+              playQuakeSfx('cyborg', en.m.position.x, en.m.position.z);
+            }
             if (en.vy || en.m.position.y > 0.08) {
               en.m.position.y += (en.vy || 0);
               en.vy = (en.vy || 0) - 0.018;
               if (en.m.position.y <= 0.08) { en.m.position.y = 0.08; en.vy = 0; }
             }
-            // Проверка трамплинов для врага
             jumpPads.forEach(jp => {
               if (en.m.position.y <= 0.2 && Math.hypot(en.m.position.x - (120 + jp.x), en.m.position.z - (120 + jp.z)) < 1.8) {
                 en.vy = 0.42; playQuakeSfx('jump', en.m.position.x, en.m.position.z);
               }
             });
             let movedNow = false;
-            const strafeDir = (idx % 2 === 0 ? 1 : -1) * Math.sin(t * 0.002 + idx);
-            if (en.hp <= 55 && dist < 14) {
-              // Тактическое отступление и уход в сторону за укрытие при низком HP
-              const rx = en.m.position.x - (dx / dist) * 0.048 - (dz / dist) * strafeDir * 0.035;
-              const rz = en.m.position.z - (dz / dist) * 0.048 + (dx / dist) * strafeDir * 0.035;
+            const sideSign = en.dodgeTimer > 0 ? en.dodgeDir * 2.4 : ((idx % 2 === 0 ? 1 : -1) * Math.sin(t * 0.003 + idx));
+            const spdBot = en.dodgeTimer > 0 ? 0.13 : 0.095;
+            if (en.hp <= 60 && dist < 16) {
+              // Убегает от игрока, петляя в стороны
+              const rx = en.m.position.x - (dx / dist) * spdBot - (dz / dist) * sideSign * 0.06;
+              const rz = en.m.position.z - (dz / dist) * spdBot + (dx / dist) * sideSign * 0.06;
               if (canStep(rx, rz)) { en.m.position.x = rx; en.m.position.z = rz; movedNow = true; }
-            } else if (dist > 6.5) {
-              const ex = en.m.position.x + (dx / dist) * 0.044 - (dz / dist) * strafeDir * 0.025;
-              const ez = en.m.position.z + (dz / dist) * 0.044 + (dx / dist) * strafeDir * 0.025;
+            } else {
+              const fwdFactor = dist > 5.5 ? 1 : (dist < 3.5 ? -0.6 : 0.15);
+              const ex = en.m.position.x + (dx / dist) * spdBot * fwdFactor - (dz / dist) * sideSign * 0.065;
+              const ez = en.m.position.z + (dz / dist) * spdBot * fwdFactor + (dx / dist) * sideSign * 0.065;
               if (canStep(ex, ez)) { en.m.position.x = ex; en.m.position.z = ez; movedNow = true; }
             }
-
-            if (en.m.userData.walkAct && en.m.userData.idleAct && en.m.userData.walkAct !== en.m.userData.idleAct) {
+            if (en.m.userData.walkAct && en.m.userData.idleAct) {
               if (movedNow && !en.isMoving) { en.m.userData.idleAct.stop(); en.m.userData.walkAct.play(); }
               if (!movedNow && en.isMoving) { en.m.userData.walkAct.stop(); en.m.userData.idleAct.play(); }
               en.isMoving = movedNow;
             }
-            if (Math.floor(t / 1400) !== Math.floor((t - 16) / 1400) && (idx + Math.floor(t / 1400)) % 2 === 0) {
+            if (Math.floor(t / 1150) !== Math.floor((t - 16) / 1150) && (idx + Math.floor(t / 1150)) % 2 === 0) {
+              playQuakeSfx('cyborg', en.m.position.x, en.m.position.z);
               spawnArenaBolt(en.m.position.x, en.m.position.z, dx / dist, dz / dist, false);
             }
           });
+
 
         }
 
@@ -1972,10 +2053,13 @@
         const jumpEl = document.getElementById('jump-btn');
         const wheelEl = document.getElementById('weapon-wheel');
         const radarEl = document.getElementById('arena-radar');
+        const crossEl = document.getElementById('crosshair');
         if (dodgeEl) dodgeEl.style.display = active ? 'flex' : 'none';
         if (jumpEl) jumpEl.style.display = active ? 'block' : 'none';
         if (wheelEl) wheelEl.style.display = active ? 'block' : 'none';
         if (radarEl) radarEl.style.display = active ? 'block' : 'none';
+        if (crossEl) crossEl.style.display = active ? 'block' : 'none';
+
 
 
 
@@ -2032,8 +2116,10 @@
         }
       }
       window.startArenaBattle = function (team, mapId, skinCfg) {
+        const upg = getHeroUpgrades();
         buildArenaTheme(mapId || 'crates');
-        arenaTeam = team; inArena = true; onRoof = false; arenaHp = 300; arenaScore = 0;
+        arenaTeam = team; inArena = true; onRoof = false; arenaHp = 300 + upg.hp * 50; arenaScore = 0;
+
         arenaAmmo = { plasma: 50, rocket: 15, rail: 15 };
         selectArenaWeapon('plasma');
 
@@ -2041,17 +2127,33 @@
         if (skinCfg) applyArenaSkin(skinCfg);
 
         arenaEnemies.forEach(e => scene.remove(e.m)); arenaEnemies = [];
-        const enemyFile = team === 'humans' ? 'George.gltf' : 'SciFi.gltf';
-        const enemyScale = team === 'humans' ? 0.36 : 1.12;
-        [[-11, -12], [0, -15], [11, -12], [-6, -4]].forEach(([ox, oz]) => {
-          const em = make3DNpc(enemyFile, enemyScale, false);
-          em.position.set(120 + ox, 0, 120 + oz);
+        const roster = team === 'humans'
+          ? [
+              ['George.gltf', 0.36, 0xef4444, -14, -14], ['Mike.gltf', 0.36, 0xa855f7, 0, -16],
+              ['Leela.gltf', 0.36, 0x84cc16, 14, -14],   ['George.gltf', 0.36, 0xf97316, -12, -2],
+              ['Mike.gltf', 0.36, 0xec4899, 12, -2],     ['SciFi.gltf', 1.12, 0x2dd4bf, 0, -8]
+            ]
+          : [
+              ['SciFi.gltf', 1.12, 0x38bdf8, -14, -14], ['Suit.gltf', 1.1, 0xfacc15, 0, -16],
+              ['Punk.gltf', 1.1, 0xf472b6, 14, -14],    ['Medieval.gltf', 1.12, 0x22c55e, -12, -2],
+              ['Worker.gltf', 1.1, 0xf97316, 12, -2],   ['SciFi.gltf', 1.12, 0x38bdf8, 0, -8]
+            ];
+        roster.forEach(([eFile, eScale, eCol, ox, oz]) => {
+          const em = make3DNpc(eFile, eScale, true);
+          em.position.set(120 + ox, 0.08, 120 + oz);
+          const isBig = (eFile === 'George.gltf' || eFile === 'Mike.gltf' || eFile === 'Leela.gltf');
+          const inv = 1 / eScale;
+          const aura = new THREE.Mesh(new THREE.TorusGeometry(0.65 * inv, 0.05 * inv, 8, 24), new THREE.MeshBasicMaterial({ color: eCol }));
+          aura.rotation.x = Math.PI / 2; aura.position.y = 0.1 * inv;
+          const visorGlow = new THREE.Mesh(new THREE.SphereGeometry(0.22 * inv, 10, 10), new THREE.MeshBasicMaterial({ color: eCol, transparent: true, opacity: 0.75 }));
+          visorGlow.position.set(0, (isBig ? 5.2 : 1.75), 0.15 * inv);
           const hpBar = makeHpBarSprite();
-          hpBar.position.set(0, enemyFile === 'George.gltf' ? 6.4 : 2.25, 0);
-          em.add(hpBar);
+          hpBar.position.set(0, isBig ? 6.6 : 2.35, 0);
+          em.add(aura, visorGlow, hpBar);
           scene.add(em);
-          arenaEnemies.push({ m: em, hp: 150, hpBar, isMoving: false });
+          arenaEnemies.push({ m: em, hp: 150, hpBar, isMoving: true, dodgeTimer: 0, dodgeDir: 1 });
         });
+
         if (window._equipHeroWeapon) window._equipHeroWeapon(curWeapon);
         setArenaControlsLayout(true);
         document.getElementById('act-btn').textContent = 'ОГОНЬ';
@@ -2076,13 +2178,71 @@
 
       loop(0);
     }
+    function getHeroUpgrades() {
+      try { return JSON.parse(localStorage.getItem('mxs_hero_upg') || '{"hp":0,"dmg":0,"spd":0}'); }
+      catch (e) { return { hp: 0, dmg: 0, spd: 0 }; }
+    }
+    function buyHeroUpgrade(statKey, cost) {
+      const u = getHeroUpgrades();
+      if ((u[statKey] || 0) >= 5) { openVnCard('Максимальный уровень', 'Эта характеристика уже прокачана до максимума (5 / 5)!', [{ label: 'Назад в терминал', fn: openUpgradeTerminal }]); return; }
+      if (getBlueSparks() < cost) { openVnCard('Недостаточно Синих Искр', `Для улучшения требуется ${cost} Синих Искр. Побеждайте на арене или собирайте квантовые осколки!`, [{ label: 'Назад в терминал', fn: openUpgradeTerminal }]); return; }
+      addBlueSparks(-cost);
+      u[statKey] = (u[statKey] || 0) + 1;
+      localStorage.setItem('mxs_hero_upg', JSON.stringify(u));
+      openUpgradeTerminal();
+    }
+    function openUpgradeTerminal() {
+      const u = getHeroUpgrades();
+      const hpCost = (u.hp + 1) * 200, dmgCost = (u.dmg + 1) * 250, spdCost = (u.spd + 1) * 200;
+      openVnCard(
+        '⚡ Терминал прокачки героя MX-Оазиса',
+        `Баланс: ${getBlueSparks().toLocaleString('ru-RU')} Синих Искр.\n• Энергоброня: Ур. ${u.hp}/5 (+${u.hp * 50} HP)\n• Мощность оружия: Ур. ${u.dmg}/5 (+${u.dmg * 15} урона)\n• Ускорители бега: Ур. ${u.spd}/5 (+${u.spd * 10}% скорости)`,
+        [
+          { label: u.hp >= 5 ? '🛡 Энергоброня: МАКС (5/5)' : `🛡 Усилить броню +50 HP (-${hpCost} Искр)`, fn: () => buyHeroUpgrade('hp', hpCost) },
+          { label: u.dmg >= 5 ? '🔥 Мощность оружия: МАКС (5/5)' : `🔥 Усилить урон +15 (-${dmgCost} Искр)`, fn: () => buyHeroUpgrade('dmg', dmgCost) },
+          { label: u.spd >= 5 ? '⚡ Ускорители бега: МАКС (5/5)' : `⚡ Ускорить бег +10% (-${spdCost} Искр)`, fn: () => buyHeroUpgrade('spd', spdCost) },
+          { label: '← Назад в Портал Арены', fn: openArenaLobby }
+        ]
+      );
+    }
+    let lastKillTime = 0, killStreakCount = 0;
+    function triggerQuakeStreak(totalKills) {
+      const now = performance.now();
+      killStreakCount = (now - lastKillTime < 9000) ? (killStreakCount + 1) : 1;
+      lastKillTime = now;
+      const titles = {
+        2: ['ДВОЙНОЙ УДАР! (+50 Искр)', 'Двойной удар!'],
+        3: ['ТРОЙНОЙ УДАР! (+100 Искр)', 'Тройной удар! Неудержимый!'],
+        4: ['ДОМИНИРОВАНИЕ! (+200 Искр)', 'Полное доминирование на арене!']
+      };
+      const entry = titles[killStreakCount];
+      if (!entry) return;
+      addBlueSparks(killStreakCount === 2 ? 50 : (killStreakCount === 3 ? 100 : 200));
+      const el = document.getElementById('quake-announcer');
+      if (el) {
+        el.textContent = entry[0];
+        el.style.display = 'block';
+        clearTimeout(window._annTimer);
+        window._annTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+      }
+      try {
+        if ('speechSynthesis' in window) {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(entry[1]);
+          u.lang = 'ru-RU'; u.pitch = 0.72; u.rate = 1.08;
+          speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
     let selectedArenaMap = 'crates';
     function openArenaLobby() {
       const wins = getArenaWins();
+      const u = getHeroUpgrades();
       const statusLine = wins >= 5
         ? '🏆 У вас уже есть почётный значок «Защитник Нео-Уфы»!'
         : `Побед: ${wins} из 5 (после 5 побед выдаётся значок «Защитник Нео-Уфы»).`;
-      openVnCard('Портал Арены • Выбор локации', `Выберите карту сражения (300 HP, трамплины и 3D-оружие):\n${statusLine}`, [
+      openVnCard('Портал Арены • Выбор локации', `Стартовое HP: ${300 + u.hp * 50} • Бонус урона: +${u.dmg * 15}\n${statusLine}`, [
+        { label: '⚡ Терминал прокачки героя (Броня / Урон / Скорость)', fn: openUpgradeTerminal },
         { label: '🚀 Космический корабль (Тоннели и отсеки)', fn: () => chooseArenaTeam('ship') },
         { label: '📦 Открытая база (Ящики и контейнеры)', fn: () => chooseArenaTeam('crates') },
         { label: '🏰 Лабиринты разрушенного средневекового замка', fn: () => chooseArenaTeam('castle') },
@@ -2090,6 +2250,7 @@
         { label: 'Вернуться на площадь' }
       ]);
     }
+
     function chooseArenaTeam(mapId) {
       selectedArenaMap = mapId;
       openVnCard('Выбор стороны сражения', 'За кого вы вступите в бой?', [
@@ -2159,13 +2320,17 @@
     let arenaAmmo = { plasma: 50, rocket: 15, rail: 15 };
     function selectArenaWeapon(wType) {
       curWeapon = wType;
+      const wCols = { plasma: '#38BDF8', rocket: '#F97316', rail: '#E879F9' };
       ['plasma', 'rocket', 'rail'].forEach(k => {
         const b = document.getElementById('wp-btn-' + k);
         if (b) b.style.borderWidth = (k === wType) ? '3px' : '1px';
       });
+      const ch = document.getElementById('crosshair');
+      if (ch) ch.querySelectorAll('div').forEach((d, i) => { if (i < 4) { d.style.background = wCols[wType]; d.style.boxShadow = '0 0 6px ' + wCols[wType]; } });
       if (window._equipHeroWeapon) window._equipHeroWeapon(wType);
       updHud();
     }
+
     let timeCapsule = localStorage.getItem('mxs_capsule') || 'Добро пожаловать в MX-Оазис! Оставь здесь своё послание для других игроков.';
     function getBlueSparks() { return parseInt(localStorage.getItem('mxs_sparks_v2') || '60', 10); }
     function getOrangeSparks() { return parseInt(localStorage.getItem('mxs_orange_v2') || '0', 10); }
@@ -2219,11 +2384,23 @@
           else return;
         }
         arenaAmmo[curWeapon] = Math.max(0, (arenaAmmo[curWeapon] || 0) - 1);
+        window._gunRecoil = 0.14;
         updHud();
         const yaw = window._camYaw || 0;
-        const dirX = -Math.sin(yaw), dirZ = -Math.cos(yaw);
+        let dirX = -Math.sin(yaw), dirZ = -Math.cos(yaw);
+        // Умный авто-доводчик прицела (Aim Assist) на ближайшего врага в секторе обзора
+        let bestDot = 0.86;
+        arenaEnemies.forEach(en => {
+          if (en.hp <= 0) return;
+          const ex = en.m.position.x - player.x, ez = en.m.position.z - player.z, ed = Math.hypot(ex, ez);
+          if (ed > 0.5 && ed < 28) {
+            const nx = ex / ed, nz = ez / ed, dot = nx * dirX + nz * dirZ;
+            if (dot > bestDot) { bestDot = dot; dirX = nx; dirZ = nz; }
+          }
+        });
         if (window.spawnArenaBolt) window.spawnArenaBolt(player.x, player.z, dirX, dirZ, true, curWeapon);
         return;
+
       }
 
 
