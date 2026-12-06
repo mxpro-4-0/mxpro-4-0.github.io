@@ -109,8 +109,9 @@
       <input id="chat-in" maxlength="80" placeholder="Сказать в чат площади..." onkeydown="if(event.key==='Enter')sendBubbleChat()" />
       <button id="chat-send" onclick="sendBubbleChat()">Сказать</button>
     </div>
-    <button id="act-btn" onclick="triggerAction()">ДЕЙСТВИЕ</button>
-    <button id="jump-btn" onclick="doArenaJump()" style="display:none;position:fixed;bottom:48px;left:120px;height:52px;padding:0 18px;border-radius:14px;border:2px solid #38BDF8;background:rgba(15,23,42,0.88);color:#FAF9F5;font-size:13px;font-weight:800;z-index:11;cursor:pointer;box-shadow:0 4px 14px rgba(56,189,248,0.35);">ПРЫЖОК ×2</button>
+    <button id="act-btn" ontouchstart="event.preventDefault();triggerAction()" onclick="if(!('ontouchstart' in window))triggerAction()">ДЕЙСТВИЕ</button>
+    <button id="jump-btn" ontouchstart="event.preventDefault();doArenaJump()" onclick="if(!('ontouchstart' in window))doArenaJump()" style="display:none;position:fixed;bottom:48px;left:120px;height:52px;padding:0 18px;border-radius:14px;border:2px solid #38BDF8;background:rgba(15,23,42,0.88);color:#FAF9F5;font-size:13px;font-weight:800;z-index:11;cursor:pointer;box-shadow:0 4px 14px rgba(56,189,248,0.35);">ПРЫЖОК ×2</button>
+
     <div id="weapon-wheel" style="display:none;position:fixed;bottom:24px;right:24px;width:158px;height:158px;z-index:12;pointer-events:none;">
       <button id="wp-btn-plasma" onclick="selectArenaWeapon('plasma')" style="pointer-events:auto;position:absolute;bottom:6px;left:0;width:38px;height:38px;border-radius:9px;border:2px solid #38BDF8;background:rgba(15,23,42,0.9);color:#38BDF8;font-size:14px;font-weight:900;cursor:pointer;">1</button>
       <button id="wp-btn-rocket" onclick="selectArenaWeapon('rocket')" style="pointer-events:auto;position:absolute;top:24px;left:18px;width:38px;height:38px;border-radius:9px;border:1px solid #F97316;background:rgba(15,23,42,0.9);color:#F97316;font-size:14px;font-weight:900;cursor:pointer;">2</button>
@@ -453,8 +454,9 @@
       ren.toneMapping = THREE.ACESFilmicToneMapping;
       ren.toneMappingExposure = 1.12;
       wBox.appendChild(ren.domElement);
-      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-      const dL = new THREE.DirectionalLight(0x38bdf8, 1.25);
+      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x3b2f4a, 1.15));
+      const dL = new THREE.DirectionalLight(0xfffbeb, 1.45);
+
       dL.position.set(22, 42, 24);
       dL.castShadow = true;
       dL.shadow.mapSize.set(1024, 1024);
@@ -1280,18 +1282,22 @@
           if (gltf.animations && gltf.animations.length) {
             const mx = new THREE.AnimationMixer(m);
             const idleClip = gltf.animations.find(a => /idle_neutral|idle/i.test(a.name)) || gltf.animations[0];
-            const walkClip = gltf.animations.find(a => /run|walk/i.test(a.name)) || idleClip;
+            const stepClip = gltf.animations.find(a => /walk/i.test(a.name)) || gltf.animations.find(a => /run/i.test(a.name)) || idleClip;
+            const runClip = gltf.animations.find(a => /run/i.test(a.name)) || stepClip;
             const idleAct = mx.clipAction(idleClip);
-            const walkAct = mx.clipAction(walkClip);
-            walkAct.timeScale = isHeroFlag ? 1.5 : (isWalkerFlag ? 1.1 : 1.15);
-            if (isWalkerFlag) walkAct.play();
+            const stepAct = mx.clipAction(stepClip);
+            const runAct = mx.clipAction(runClip);
+            stepAct.timeScale = 1.05;
+            runAct.timeScale = isHeroFlag ? 1.65 : 1.15;
+            if (isWalkerFlag) runAct.play();
             else idleAct.play();
-
             targetGroup.userData.idleAct = idleAct;
-            targetGroup.userData.walkAct = walkAct;
+            targetGroup.userData.stepAct = stepAct;
+            targetGroup.userData.walkAct = runAct;
             targetGroup.userData.isHero = !!isHeroFlag;
             mixers.push(mx);
           }
+
         }, undefined, () => {});
       }
 
@@ -1422,14 +1428,13 @@
       function canStep(nx, nz) {
         if (inArena) {
           const lx = nx - 120, lz = nz - 120;
-          if (Math.abs(lx) > 21.5 || Math.abs(lz) > 21.5) return false;
-          return !arenaCovers.some(([cx, cz, cw, ch, cd]) => Math.abs(lx - cx) < cw / 2 + 0.55 && Math.abs(lz - cz) < cd / 2 + 0.55);
+          if (Math.abs(lx) > 20.0 || Math.abs(lz) > 20.0) return false;
+          return !arenaCovers.some(([cx, cz, cw, ch, cd]) => Math.abs(lx - cx) < cw / 2 + 0.95 && Math.abs(lz - cz) < cd / 2 + 0.95);
         }
-        if (onRoof) return Math.abs(nx + 22) < 4.5 && Math.abs(nz) < 4.5;
+        if (onRoof) return Math.abs(nx + 22) < 4.3 && Math.abs(nz) < 4.3;
+        if (Math.abs(nx) > 45 || Math.abs(nz) > 45) return false;
+        if (buildingBoxes.some(b => Math.abs(nx - b.x) < b.half + 0.45 && Math.abs(nz - b.z) < b.half + 0.45)) return false;
 
-        if (Math.abs(nx) > 46 || Math.abs(nz) > 46) return false;
-
-        if (buildingBoxes.some(b => Math.abs(nx - b.x) < b.half && Math.abs(nz - b.z) < b.half)) return false;
         if (shopWalls.some(w => Math.abs(nx - w.x) < w.hx && Math.abs(nz - w.z) < w.hz)) return false;
         if (treeColliders.some(tr => Math.hypot(tr.x - nx, tr.z - nz) < tr.r)) return false;
         if (solidObjs.some(o => Math.hypot(o.x - nx, o.z - nz) < o.r)) return false;
@@ -1614,13 +1619,16 @@
         rider.rotation.y = t * 0.0008; rider.position.y = Math.sin(t * 0.003) * 0.12;
         tsMat.map = novelArts[Math.floor(t / 4500) % novelArts.length];
         const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw), rgtX = Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
-        const stepDx = (rgtX * move.x - fwdX * move.z) * 0.095;
-        const stepDz = (rgtZ * move.x - fwdZ * move.z) * 0.095;
-
-        const nx = player.x + stepDx;
-        const nz = player.z + stepDz;
-        if (canStep(nx, player.z)) player.x = nx;
-        if (canStep(player.x, nz)) player.z = nz;
+        const moveSpd = inArena ? 0.175 : 0.068;
+        const stepDx = (rgtX * move.x - fwdX * move.z) * moveSpd;
+        const stepDz = (rgtZ * move.x - fwdZ * move.z) * moveSpd;
+        // Двухшаговая проверка коллизий (Sub-stepping): исключает вылет за стены на скорости Quake
+        for (let sub = 0; sub < 2; sub++) {
+          const nx = player.x + stepDx * 0.5;
+          const nz = player.z + stepDz * 0.5;
+          if (canStep(nx, player.z)) player.x = nx;
+          if (canStep(player.x, nz)) player.z = nz;
+        }
         if (window._arenaTorches && inArena) {
           window._arenaTorches.forEach(tc => {
             const flk = 0.85 + Math.sin(t * 0.022 + tc.phase) * 0.25;
@@ -1636,18 +1644,25 @@
           let diff = targetYaw - heroMesh.rotation.y;
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
-          heroMesh.rotation.y += diff * 0.22;
-          if (!dragCam || screenWalk) {
-            const desiredCamYaw = heroMesh.rotation.y + Math.PI;
-            let camDiff = desiredCamYaw - camYaw;
-            while (camDiff > Math.PI) camDiff -= Math.PI * 2;
-            while (camDiff < -Math.PI) camDiff += Math.PI * 2;
-            camYaw += camDiff * 0.045;
+          heroMesh.rotation.y += diff * 0.25;
+        }
+        const activeMoveAct = inArena ? heroMesh.userData.walkAct : (heroMesh.userData.stepAct || heroMesh.userData.walkAct);
+        if (activeMoveAct && heroMesh.userData.idleAct) {
+          if (isMoving && heroMesh.userData.curAnim !== activeMoveAct) {
+            heroMesh.userData.idleAct.stop();
+            if (heroMesh.userData.stepAct) heroMesh.userData.stepAct.stop();
+            if (heroMesh.userData.walkAct) heroMesh.userData.walkAct.stop();
+            activeMoveAct.play();
+            heroMesh.userData.curAnim = activeMoveAct;
+          }
+          if (!isMoving && heroMesh.userData.curAnim !== heroMesh.userData.idleAct) {
+            if (heroMesh.userData.stepAct) heroMesh.userData.stepAct.stop();
+            if (heroMesh.userData.walkAct) heroMesh.userData.walkAct.stop();
+            heroMesh.userData.idleAct.play();
+            heroMesh.userData.curAnim = heroMesh.userData.idleAct;
           }
         }
 
-
-        if (heroMesh.userData.walkAct && heroMesh.userData.idleAct && heroMesh.userData.walkAct !== heroMesh.userData.idleAct) {
           if (isMoving && !heroMesh.userData.wasMoving) { heroMesh.userData.idleAct.stop(); heroMesh.userData.walkAct.play(); }
           if (!isMoving && heroMesh.userData.wasMoving) { heroMesh.userData.walkAct.stop(); heroMesh.userData.idleAct.play(); }
           heroMesh.userData.wasMoving = isMoving;
@@ -1726,10 +1741,12 @@
               playQuakeSfx('jump');
             }
           });
-          // Гравитация и полёт после трамплина + посадка на верхний ярус (y = 4.2)
+          // Гравитация и полёт после трамплина + жёсткая проверка стен в воздухе
           if (player.y > 0 || playerVy > 0) {
-            player.x += playerVxJump; player.z += playerVzJump;
+            if (canStep(player.x + playerVxJump, player.z)) player.x += playerVxJump;
+            if (canStep(player.x, player.z + playerVzJump)) player.z += playerVzJump;
             player.y += playerVy; playerVy -= 0.018;
+
             const onDeck1 = Math.abs(player.x - 120) < 16.5 && Math.abs(player.z - 103) < 2.8;
             const onDeck2 = Math.abs(player.x - 120) < 2.8 && Math.abs(player.z - 115) < 11.5;
             if ((onDeck1 || onDeck2) && player.y <= 4.2 && playerVy < 0) {
@@ -1863,10 +1880,17 @@
         const shakeX = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
         const shakeY = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
         if (camShake > 0) camShake = Math.max(0, camShake - 0.025);
-        const camDist = inArena ? 5.2 : 6.2;
-        const camHeight = inArena ? 3.2 : 2.85;
-        cam.position.set(player.x + Math.sin(camYaw) * camDist + shakeX, player.y + camHeight + camPitch * 4.2 + shakeY, player.z + Math.cos(camYaw) * camDist);
-        cam.lookAt(player.x - Math.sin(camYaw) * 11, player.y + (inArena ? 2.15 : 1.95) - camPitch * 5.2, player.z - Math.cos(camYaw) * 11);
+        const camDist = inArena ? 3.5 : 4.2;
+        const camHeight = inArena ? 2.15 : 2.05;
+        let cxPos = player.x + Math.sin(camYaw) * camDist + shakeX;
+        let czPos = player.z + Math.cos(camYaw) * camDist;
+        if (inArena) {
+          cxPos = Math.max(99.5, Math.min(140.5, cxPos));
+          czPos = Math.max(99.5, Math.min(140.5, czPos));
+        }
+        cam.position.set(cxPos, player.y + camHeight + camPitch * 3.2 + shakeY, czPos);
+        cam.lookAt(player.x - Math.sin(camYaw) * 10, player.y + 1.55 - camPitch * 4.5, player.z - Math.cos(camYaw) * 10);
+
 
         npcs.forEach(n => {
           if (!n.isCop) {
@@ -1974,11 +1998,12 @@
           if (chatEl) chatEl.style.display = 'none';
           try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
           try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
-          cam.fov = 88;
+          cam.fov = 64;
           if (window._syncViewportSize) { window._syncViewportSize(); setTimeout(window._syncViewportSize, 180); }
           tip.style.display = innerHeight > innerWidth ? 'block' : 'none';
         } else {
-          cam.fov = 76;
+          cam.fov = 62;
+
           if (window._syncViewportSize) { window._syncViewportSize(); setTimeout(window._syncViewportSize, 180); }
           jzEl.style.right = 'auto'; jzEl.style.left = '24px';
           actEl.style.left = 'auto'; actEl.style.right = '24px';
