@@ -94,6 +94,10 @@
       <button id="chat-send" onclick="sendBubbleChat()">Сказать</button>
     </div>
     <button id="act-btn" onclick="triggerAction()">ДЕЙСТВИЕ</button>
+    <div id="dodge-bar" style="display:none;position:fixed;bottom:128px;left:24px;z-index:11;gap:10px;">
+      <button onclick="doArenaDodge(-1)" style="width:52px;height:52px;border-radius:50%;border:1px solid #38BDF8;background:rgba(15,23,42,0.85);color:#38BDF8;font-size:18px;font-weight:900;cursor:pointer;">◀</button>
+      <button onclick="doArenaDodge(1)" style="width:52px;height:52px;border-radius:50%;border:1px solid #38BDF8;background:rgba(15,23,42,0.85);color:#38BDF8;font-size:18px;font-weight:900;cursor:pointer;">▶</button>
+    </div>
     <div id="vn-modal"><div class="vn-card"><div class="vn-title" id="vn-t"></div><div class="vn-text" id="vn-b"></div><div id="vn-opts"></div></div></div>
     <div id="char-modal" style="position:fixed;inset:0;z-index:35;background:rgba(9,13,22,0.85);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;">
       <div class="vn-card" style="text-align:center;">
@@ -1256,7 +1260,34 @@
         if (npcs.some(n => !n.isCop && Math.hypot(n.x - nx, n.z - nz) < 0.85)) return false;
         return !walkers.some(w => Math.hypot(w.m.position.x - nx, w.m.position.z - nz) < 0.78);
       }
-      let playerVy = 0, playerVxJump = 0, playerVzJump = 0;
+      let playerVy = 0, playerVxJump = 0, playerVzJump = 0, camShake = 0, dodgeCd = 0;
+      const dmgPopups = [];
+      function hapticPulse(ms) {
+        try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+      }
+      function spawnDamageText(wx, wy, wz, val, isCrit) {
+        const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64;
+        const ctx = cv.getContext('2d');
+        ctx.font = '900 38px system-ui'; ctx.textAlign = 'center';
+        ctx.fillStyle = isCrit ? '#f472b6' : '#fef08a';
+        ctx.strokeStyle = '#090d16'; ctx.lineWidth = 6;
+        const txt = '-' + val;
+        ctx.strokeText(txt, 64, 44); ctx.fillText(txt, 64, 44);
+        const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true }));
+        spr.position.set(wx, wy, wz); spr.scale.set(1.6, 0.8, 1);
+        scene.add(spr);
+        dmgPopups.push({ m: spr, life: 36 });
+      }
+      window.doArenaDodge = function (dir) {
+        if (!inArena || dodgeCd > 0) return;
+        dodgeCd = 28;
+        const rgtX = Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
+        playerVxJump += rgtX * dir * 0.42;
+        playerVzJump += rgtZ * dir * 0.42;
+        playerVy = Math.max(playerVy, 0.14);
+        playQuakeSfx('jump');
+        hapticPulse(22);
+      };
       function playQuakeSfx(kind, sx, sz) {
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -1305,7 +1336,14 @@
       function loop(t) {
         animId = requestAnimationFrame(loop);
         window._camYaw = camYaw;
+        if (dodgeCd > 0) dodgeCd--;
+        for (let p = dmgPopups.length - 1; p >= 0; p--) {
+          dmgPopups[p].m.position.y += 0.032;
+          dmgPopups[p].life--;
+          if (dmgPopups[p].life <= 0) { scene.remove(dmgPopups[p].m); dmgPopups.splice(p, 1); }
+        }
         mixers.forEach(mx => mx.update(0.016));
+
 
         spaceGroup.rotation.y = t * 0.000009;
         dayGroup.rotation.y = t * 0.000012;
@@ -1408,7 +1446,11 @@
               if (hit) {
                 const dmg = sh.wType === 'rail' ? 150 : (sh.wType === 'rocket' ? 85 : 40);
                 hit.hp -= dmg;
+                spawnDamageText(hit.m.position.x, 2.5, hit.m.position.z, dmg, sh.wType === 'rail' || sh.wType === 'rocket');
+                hapticPulse(sh.wType === 'rocket' ? 40 : 18);
+                if (sh.wType === 'rocket') camShake = 0.28;
                 if (hit.hpBar) updateHpBarSprite(hit.hpBar, hit.hp, 150);
+
                 if (sh.wType !== 'rail') sh.life = 0;
                 if (hit.hp <= 0) {
                   hit.m.visible = false; arenaScore++;
@@ -1424,7 +1466,8 @@
                 }
               }
             } else if (Math.hypot(player.x - sh.m.position.x, player.z - sh.m.position.z) < 0.95 && player.y < 2.2) {
-              arenaHp = Math.max(0, arenaHp - 12); sh.life = 0; updHud();
+              arenaHp = Math.max(0, arenaHp - 12); sh.life = 0; camShake = 0.24; hapticPulse([35, 30, 35]); updHud();
+
               if (arenaHp <= 0) {
                 exitArena();
                 openVnCard('Раунд завершён', 'Ваш энергетический щит разряжен. Портал вернул вас на Центральную площадь!', [{ label: 'Понятно' }]);
@@ -1458,7 +1501,10 @@
         if (lootboxOpened && lootboxMesh.userData.lid && lootboxMesh.userData.lid.rotation.x > -1.35) {
           lootboxMesh.userData.lid.rotation.x -= 0.05;
         }
-        cam.position.set(player.x + Math.sin(camYaw) * 6.5, player.y + 2.5 + camPitch * 4.8, player.z + Math.cos(camYaw) * 6.5);
+        const shakeX = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
+        const shakeY = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
+        if (camShake > 0) camShake = Math.max(0, camShake - 0.025);
+        cam.position.set(player.x + Math.sin(camYaw) * 6.5 + shakeX, player.y + 2.5 + camPitch * 4.8 + shakeY, player.z + Math.cos(camYaw) * 6.5);
         cam.lookAt(player.x - Math.sin(camYaw) * 6, player.y + 2.0 - camPitch * 6.2, player.z - Math.cos(camYaw) * 6);
         npcs.forEach(n => {
           if (!n.isCop) {
@@ -1538,6 +1584,9 @@
         const jzEl = document.getElementById('joy-zone');
         const actEl = document.getElementById('act-btn');
         const chatEl = document.getElementById('chat-bar');
+        const dodgeEl = document.getElementById('dodge-bar');
+        if (dodgeEl) dodgeEl.style.display = active ? 'flex' : 'none';
+
         let tip = document.getElementById('orient-tip');
         if (!tip) {
           tip = document.createElement('div');
@@ -1807,7 +1856,7 @@
       openVnCard('Порталы Нео-Уфы • Улицы и Шоурумы', 'Мгновенное перемещение по улицам мегаполиса:', pts.map(p => ({ label: p.name, fn: p.fn })).concat([{ label: 'Закрыть' }]));
     }
 
-    onkeydown = e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w' || k === 'ц') move.z = -1; if (k === 'arrowdown' || k === 's' || k === 'ы') move.z = 1; if (k === 'arrowleft' || k === 'a' || k === 'ф') move.x = -1; if (k === 'arrowright' || k === 'd' || k === 'в') move.x = 1; };
+    onkeydown = e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w' || k === 'ц') move.z = -1; if (k === 'arrowdown' || k === 's' || k === 'ы') move.z = 1; if (k === 'arrowleft' || k === 'a' || k === 'ф') move.x = -1; if (k === 'arrowright' || k === 'd' || k === 'в') move.x = 1; if (k === 'q' || k === 'й') window.doArenaDodge && window.doArenaDodge(-1); if (k === 'e' || k === 'у') window.doArenaDodge && window.doArenaDodge(1); if (k === ' ' && inArena) triggerAction(); };
     onkeyup = () => { move = { x: 0, z: 0 }; };
     window.toggleDayNight = function () {
       isNight = !isNight;
