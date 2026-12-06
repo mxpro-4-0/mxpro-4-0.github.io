@@ -963,8 +963,9 @@
           street: { floor: 0x1e2430, wall: 0x090d16, trim: 0xf472b6, roof: false }
         };
         const th = themes[mapId] || themes.crates;
-        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ color: th.floor, roughness: 0.6 }));
-        aFloor.rotation.x = -Math.PI / 2; arenaGroup.add(aFloor);
+        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ color: th.floor, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
+        aFloor.rotation.x = -Math.PI / 2; aFloor.position.y = 0.08; arenaGroup.add(aFloor);
+
         const aWallMat = new THREE.MeshStandardMaterial({ color: th.wall, roughness: 0.5 });
         [[0, 2.6, -23, 46, 5.2, 1], [0, 2.6, 23, 46, 5.2, 1], [-23, 2.6, 0, 1, 5.2, 46], [23, 2.6, 0, 1, 5.2, 46]].forEach(([wx, wy, wz, ww, wh, wd]) => {
           const wM = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, wd), aWallMat); wM.position.set(wx, wy, wz); arenaGroup.add(wM);
@@ -1152,7 +1153,7 @@
             const walkClip = gltf.animations.find(a => /run|walk/i.test(a.name)) || idleClip;
             const idleAct = mx.clipAction(idleClip);
             const walkAct = mx.clipAction(walkClip);
-            walkAct.timeScale = isHeroFlag ? 1.5 : (isWalkerFlag ? 0.85 : 1.15);
+            walkAct.timeScale = isHeroFlag ? 1.5 : (isWalkerFlag ? 1.1 : 1.15);
             if (isWalkerFlag) walkAct.play();
             else idleAct.play();
 
@@ -1223,13 +1224,14 @@
       ];
       // Живые 3D-пешеходы из корневого репозитория, гуляющие по проспектам и переулкам
       [
-        ['Suit.gltf', 1.05, 'Горожанин в костюме', 'Гуляет по центральной аллее', -10, -14, 10, 14, 0.032],
-        ['Punk.gltf', 1.05, 'Жительница Нео-Уфы', 'Идёт вдоль витрин магазинов', 11, -18, -11, 18, 0.034],
-        ['Leela.gltf', 0.33, 'Гостья Оазиса (Leela)', 'Осматривает переулок за небоскрёбами', -28, -20, -28, 20, 0.030],
-        ['George.gltf', 0.33, 'Дроид-курьер (George)', 'Доставляет заказы из Пекарни и Таверны', 28, 20, 28, -20, 0.036],
-        ['Worker.gltf', 1.05, 'Мастер квартала', 'Проверяет уличные фонари', -18, 22, 18, 22, 0.028],
-        ['Mike.gltf', 0.33, 'Робот-гид (Mike)', 'Сопровождает гостей по площади', 12, -22, -12, -22, 0.032]
+        ['Suit.gltf', 1.05, 'Горожанин в костюме', 'Гуляет по центральной аллее', -10, -14, 10, 14, 0.064],
+        ['Punk.gltf', 1.05, 'Жительница Нео-Уфы', 'Идёт вдоль витрин магазинов', 11, -18, -11, 18, 0.068],
+        ['Leela.gltf', 0.33, 'Гостья Оазиса (Leela)', 'Осматривает переулок за небоскрёбами', -28, -20, -28, 20, 0.062],
+        ['George.gltf', 0.33, 'Дроид-курьер (George)', 'Доставляет заказы из Пекарни и Таверны', 28, 20, 28, -20, 0.072],
+        ['Worker.gltf', 1.05, 'Мастер квартала', 'Проверяет уличные фонари', -18, 22, 18, 22, 0.060],
+        ['Mike.gltf', 0.33, 'Робот-гид (Mike)', 'Сопровождает гостей по площади', 12, -22, -12, -22, 0.065]
       ].forEach(([file, sc, lbl, act, sx, sz, tx, tz, sp]) => {
+
 
         const wm = make3DNpc(file, sc, true);
         wm.position.set(sx, 0, sz);
@@ -1614,8 +1616,11 @@
         const shakeX = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
         const shakeY = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
         if (camShake > 0) camShake = Math.max(0, camShake - 0.025);
-        cam.position.set(player.x + Math.sin(camYaw) * 6.5 + shakeX, player.y + 2.5 + camPitch * 4.8 + shakeY, player.z + Math.cos(camYaw) * 6.5);
-        cam.lookAt(player.x - Math.sin(camYaw) * 6, player.y + 2.0 - camPitch * 6.2, player.z - Math.cos(camYaw) * 6);
+        const camDist = inArena ? 5.2 : 6.2;
+        const camHeight = inArena ? 3.2 : 2.85;
+        cam.position.set(player.x + Math.sin(camYaw) * camDist + shakeX, player.y + camHeight + camPitch * 4.2 + shakeY, player.z + Math.cos(camYaw) * camDist);
+        cam.lookAt(player.x - Math.sin(camYaw) * 11, player.y + (inArena ? 2.15 : 1.95) - camPitch * 5.2, player.z - Math.cos(camYaw) * 11);
+
         npcs.forEach(n => {
           if (!n.isCop) {
             const distToPlayer = Math.hypot(n.x - player.x, n.z - player.z);
@@ -1711,10 +1716,13 @@
           if (chatEl) chatEl.style.display = 'none';
           try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
           try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+          cam.fov = 122;
           if (window._syncViewportSize) { window._syncViewportSize(); setTimeout(window._syncViewportSize, 180); }
           tip.style.display = innerHeight > innerWidth ? 'block' : 'none';
         } else {
+          cam.fov = 85;
           if (window._syncViewportSize) { window._syncViewportSize(); setTimeout(window._syncViewportSize, 180); }
+
 
           jzEl.style.right = 'auto'; jzEl.style.left = '24px';
           actEl.style.left = 'auto'; actEl.style.right = '24px';
@@ -1727,10 +1735,30 @@
         const tip = document.getElementById('orient-tip');
         if (tip) tip.style.display = (inArena && innerHeight > innerWidth) ? 'block' : 'none';
       });
-      window.startArenaBattle = function (team, mapId) {
+      const heroSkinAura = new THREE.Group();
+      heroMesh.add(heroSkinAura);
+      function applyArenaSkin(skinCfg) {
+        heroSkinAura.clear();
+        if (!skinCfg) return;
+        attachGlbModel(heroMesh, skinCfg.file, skinCfg.scale, true, false);
+        const auraRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.04, 8, 24), new THREE.MeshBasicMaterial({ color: skinCfg.col }));
+        auraRing.rotation.x = Math.PI / 2; auraRing.position.y = 0.08;
+        const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), new THREE.MeshBasicMaterial({ color: skinCfg.col }));
+        shoulderL.position.set(-0.42, 1.48, 0);
+        const shoulderR = shoulderL.clone(); shoulderR.position.x = 0.42;
+        heroSkinAura.add(auraRing, shoulderL, shoulderR);
+        if (skinCfg.horns) {
+          const h1 = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 6), new THREE.MeshBasicMaterial({ color: skinCfg.col })); h1.position.set(-0.18, 2.08, 0);
+          const h2 = h1.clone(); h2.position.x = 0.18;
+          heroSkinAura.add(h1, h2);
+        }
+      }
+      window.startArenaBattle = function (team, mapId, skinCfg) {
         buildArenaTheme(mapId || 'crates');
         arenaTeam = team; inArena = true; onRoof = false; arenaHp = 300; arenaScore = 0;
-        player.x = 120; player.z = 136; player.y = 0;
+        player.x = 120; player.z = 136; player.y = 0.08;
+        if (skinCfg) applyArenaSkin(skinCfg);
+
         arenaEnemies.forEach(e => scene.remove(e.m)); arenaEnemies = [];
         const enemyFile = team === 'humans' ? 'George.gltf' : 'SciFi.gltf';
         const enemyScale = team === 'humans' ? 0.36 : 1.12;
@@ -1751,8 +1779,11 @@
       window.exitArena = function () {
         if (!inArena) return;
         inArena = false;
+        heroSkinAura.clear();
+        attachGlbModel(heroMesh, playerGender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true, false);
         setArenaControlsLayout(false);
         heroGunHolder.clear();
+
         heroHpSprite.visible = false;
         arenaEnemies.forEach(e => scene.remove(e.m)); arenaEnemies = [];
         arenaShots.forEach(s => scene.remove(s.m)); arenaShots = [];
@@ -1781,11 +1812,37 @@
     function chooseArenaTeam(mapId) {
       selectedArenaMap = mapId;
       openVnCard('Выбор стороны сражения', 'За кого вы вступите в бой?', [
-        { label: '🛡 Защитники Нео-Уфы (Люди)', fn: () => window.startArenaBattle && window.startArenaBattle('humans', selectedArenaMap) },
-        { label: '👾 Кибер-Монстры (Аномалия)', fn: () => window.startArenaBattle && window.startArenaBattle('monsters', selectedArenaMap) },
+        { label: '🛡 Защитники Нео-Уфы (Люди • 5 скинов)', fn: () => chooseArenaSkin('humans') },
+        { label: '👾 Кибер-Монстры (Аномалия • 5 скинов)', fn: () => chooseArenaSkin('monsters') },
         { label: 'Назад к выбору локации', fn: openArenaLobby }
       ]);
     }
+    function chooseArenaSkin(team) {
+      const humanSkins = [
+        { label: '1. Командор Нео-Уфы (Лазурная броня)', cfg: { file: 'SciFi.gltf', scale: 1.08, col: 0x38bdf8, horns: false } },
+        { label: '2. Агент Спецназа (Строгий чёрно-золотой)', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0xfacc15, horns: false } },
+        { label: '3. Кибер-Валькирия (Неоновый розовый)', cfg: { file: 'Punk.gltf', scale: 1.08, col: 0xf472b6, horns: false } },
+        { label: '4. Паладин Цитадели (Изумрудный щит)', cfg: { file: 'Medieval.gltf', scale: 1.1, col: 0x22c55e, horns: false } },
+        { label: '5. Штурмовик Сектора (Оранжевый реактор)', cfg: { file: 'Worker.gltf', scale: 1.08, col: 0xf97316, horns: false } }
+      ];
+      const monsterSkins = [
+        { label: '1. Кибер-Демон George (Алые рога и плазма)', cfg: { file: 'George.gltf', scale: 0.34, col: 0xef4444, horns: true } },
+        { label: '2. Тёмный Андроид Mike (Фиолетовый разлом)', cfg: { file: 'Mike.gltf', scale: 0.34, col: 0xa855f7, horns: true } },
+        { label: '3. Хищница Бездны Leela (Кислотный неон)', cfg: { file: 'Leela.gltf', scale: 0.34, col: 0x84cc16, horns: true } },
+        { label: '4. Проклятый Рыцарь (Огненный клинок)', cfg: { file: 'Medieval.gltf', scale: 1.12, col: 0xf97316, horns: true } },
+        { label: '5. Мутант-Охотник (Бирюзовая аномалия)', cfg: { file: 'SciFi.gltf', scale: 1.1, col: 0x2dd4bf, horns: true } }
+      ];
+      const list = team === 'humans' ? humanSkins : monsterSkins;
+      openVnCard(
+        team === 'humans' ? 'Выбор скина: Защитники Нео-Уфы' : 'Выбор скина: Кибер-Монстры',
+        'Выберите боевой облик вашего персонажа перед выходом на арену:',
+        [
+          ...list.map(s => ({ label: s.label, fn: () => window.startArenaBattle && window.startArenaBattle(team, selectedArenaMap, s.cfg) })),
+          { label: 'Назад к выбору фракции', fn: () => chooseArenaTeam(selectedArenaMap) }
+        ]
+      );
+    }
+
 
 
 
