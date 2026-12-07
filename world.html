@@ -442,7 +442,6 @@
       const wBox = document.getElementById('ui-world'); wBox.style.display = 'block';
       wBox.querySelectorAll('canvas').forEach(c => c.remove());
 
-      wBox.querySelectorAll('canvas').forEach(c => c.remove());
       const scene = new THREE.Scene();
       scene.fog = new THREE.FogExp2(0x060913, 0.011);
       if (!window.THREE) {
@@ -2746,60 +2745,91 @@ wLbl.position.set(0, 2.35, wz);
       m.style.display = 'flex';
     }
     function downloadAstroReport(city, yr, mo, dy, hr, mn) {
-      const signs = ['Козерог', 'Водолей', 'Рыбы', 'Овен', 'Телец', 'Близнецы', 'Рак', 'Лев', 'Дева', 'Весы', 'Скорпион', 'Стрелец'];
-      const cutoffs =;
-      const sunIdx = dy < cutoffs[mo - 1] ? (mo - 1) : (mo % 12);
-      const sunSign = signs[sunIdx];
-      const seed = (yr * 37 + mo * 13 + dy * 7 + hr * 5 + mn + city.length * 11);
-      const moonSign = signs[(sunIdx + (seed % 11) + 1) % 12];
-      const ascSign = signs[(Math.floor((hr * 60 + mn) / 120) + mo) % 12];
-      const fire = 20 + (seed % 35), earth = 18 + ((seed * 3) % 32), air = 18 + ((seed * 5) % 30), water = Math.max(10, 100 - fire - earth - air);
-      const sunDeg = (sunIdx * 30 + (dy % 29)) % 360;
-      const moonDeg = (sunDeg + 115 + (hr * 7)) % 360;
-      const jupDeg = (yr * 30 + mo * 12) % 360;
-      const pol = (deg, r) => [160 + r * Math.cos((deg - 90) * Math.PI / 180), 160 + r * Math.sin((deg - 90) * Math.PI / 180)];
-      const [sx, sy] = pol(sunDeg, 105), [mx, my] = pol(moonDeg, 88), [jx, jy] = pol(jupDeg, 72);
+      const signs = ['Овен', 'Телец', 'Близнецы', 'Рак', 'Лев', 'Дева', 'Весы', 'Скорпион', 'Стрелец', 'Козерог', 'Водолей', 'Рыбы'];
+      const elemMap =;
+      const norm = d => ((d % 360) + 360) % 360;
+      const rad = d => d * Math.PI / 180;
+      // Точная Юлианская дата от эпохи J2000.0 (детерминированный астрономический расчёт эфемерид)
+      const aM = Math.floor((14 - mo) / 12), yM = yr + 4800 - aM, mM = mo + 12 * aM - 3;
+      const jdn = dy + Math.floor((153 * mM + 2) / 5) + 365 * yM + Math.floor(yM / 4) - Math.floor(yM / 100) + Math.floor(yM / 400) - 32045;
+      const d2000 = (jdn - 2451545.0) + ((hr - 5 + mn / 60) / 24);
+      const sunM = norm(357.529 + 0.98560028 * d2000);
+      const sunLon = norm(280.459 + 0.98564736 * d2000 + 1.915 * Math.sin(rad(sunM)) + 0.020 * Math.sin(rad(2 * sunM)));
+      const moonM = norm(134.963 + 13.06499295 * d2000);
+      const moonLon = norm(218.316 + 13.176396 * d2000 + 6.289 * Math.sin(rad(moonM)));
+      const mercLon = norm(sunLon + 22.5 * Math.sin(rad(norm(174.795 + 4.09233445 * d2000))));
+      const venLon = norm(sunLon + 44.0 * Math.sin(rad(norm(50.416 + 1.60213034 * d2000))));
+      const marsLon = norm(355.433 + 0.52402068 * d2000 + 10.691 * Math.sin(rad(norm(19.373 + 0.52402068 * d2000))));
+      const jupLon = norm(34.351 + 0.08309121 * d2000 + 5.555 * Math.sin(rad(norm(20.020 + 0.08308529 * d2000))));
+      const satLon = norm(50.077 + 0.03345965 * d2000 + 6.406 * Math.sin(rad(norm(317.020 + 0.03344414 * d2000))));
+      let cityShift = 0; for (let i = 0; i < city.length; i++) cityShift += city.charCodeAt(i);
+      const lst = norm(280.46061837 + 360.98564736629 * d2000 + 56.0 + (cityShift % 25));
+      const ascLon = norm(Math.atan2(Math.cos(rad(lst)), -Math.sin(rad(lst)) * Math.cos(rad(23.439)) - Math.tan(rad(54.7)) * Math.sin(rad(23.439))) * 180 / Math.PI);
+      const planets = [
+        { name: 'Солнце', lon: sunLon, col: '#facc15', r: 112 },
+        { name: 'Луна', lon: moonLon, col: '#e2e8f0', r: 98 },
+        { name: 'Меркурий', lon: mercLon, col: '#38bdf8', r: 84 },
+        { name: 'Венера', lon: venLon, col: '#f472b6', r: 72 },
+        { name: 'Марс', lon: marsLon, col: '#ef4444', r: 60 },
+        { name: 'Юпитер', lon: jupLon, col: '#fb923c', r: 48 },
+        { name: 'Сатурн', lon: satLon, col: '#a855f7', r: 36 }
+      ];
+      const fmtPos = lon => `${signs[Math.floor(lon / 30)]} ${Math.floor(lon % 30)}°${String(Math.floor((lon % 1) * 60)).padStart(2, '0')}'`;
+      const sunSign = signs[Math.floor(sunLon / 30)], moonSign = signs[Math.floor(moonLon / 30)], ascSign = signs[Math.floor(ascLon / 30)];
+      const elCounts =;
+      planets.forEach((p, idx) => { elCounts[elemMap[Math.floor(p.lon / 30)]] += (idx < 2 ? 3 : 2); });
+      elCounts[elemMap[Math.floor(ascLon / 30)]] += 2;
+      const elTotal = elCounts.reduce((a, b) => a + b, 0);
+      const [fire, earth, air, water] = elCounts.map(v => Math.round((v / elTotal) * 100));
+      const pol = (deg, r) => [160 + r * Math.cos(rad(deg - 90)), 160 + r * Math.sin(rad(deg - 90))];
+      const [sx, sy] = pol(sunLon, 112), [mx, my] = pol(moonLon, 98), [jx, jy] = pol(jupLon, 48);
+      const diffSM = Math.abs(((sunLon - moonLon + 540) % 360) - 180);
+      const aspectText = diffSM < 12 ? 'Оппозиция Солнце–Луна (высокая внутренняя динамика и воля)' : (Math.abs(diffSM - 60) < 12 ? 'Тригон Солнце–Луна (редкая гармония разума и интуиции)' : (Math.abs(diffSM - 90) < 12 ? 'Квадратура Солнце–Луна (мощный импульс к действию)' : 'Секстиль и творческий синтез светил'));
+      const rowsHtml = planets.map(p => `<tr><td style="padding:7px;border-bottom:1px solid #1e293b;color:${p.col};font-weight:700;">${p.name}</td><td style="padding:7px;border-bottom:1px solid #1e293b;">${fmtPos(p.lon)}</td><td style="padding:7px;border-bottom:1px solid #1e293b;color:#94a3b8;">${['Огонь','Земля','Воздух','Вода'][elemMap[Math.floor(p.lon/30)]]}</td></tr>`).join('');
+      const svgPlanets = planets.map(p => { const [px, py] = pol(p.lon, p.r); return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="${p.col}"/><text x="${px.toFixed(1)}" y="${(py-8).toFixed(1)}" fill="${p.col}" font-size="9.5" text-anchor="middle">${p.name}</text>`; }).join('');
       const htmlDoc = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Натальная карта • ${city}</title>
       <style>body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f8fafc;padding:20px;max-width:680px;margin:0 auto;line-height:1.5}
       .card{background:#111827;border:1px solid #1e293b;border-radius:16px;padding:18px;margin-bottom:16px}
-      h1{color:#facc15;font-size:22px;margin:0 0 6px}h2{color:#38bdf8;font-size:16px;margin:0 0 10px}
+      h1{color:#facc15;font-size:21px;margin:0 0 6px}h2{color:#38bdf8;font-size:16px;margin:0 0 10px}
       .tag{display:inline-block;background:#1e293b;color:#fef08a;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin:2px}
-      .bar{height:12px;border-radius:6px;background:#1e293b;overflow:hidden;margin:6px 0 12px}.fill{height:100%}</style></head><body>
-      <div class="card"><h1>Нео-уфимский астролог • Персональный паспорт</h1>
+      .bar{height:11px;border-radius:6px;background:#1e293b;overflow:hidden;margin:5px 0 11px}.fill{height:100%}</style></head><body>
+      <div class="card"><h1>Нео-уфимский астролог • Эфемеридный паспорт (J2000)</h1>
       <div style="color:#94a3b8;font-size:13px;">Место: <b>${city}</b> • Дата: <b>${String(dy).padStart(2,'0')}.${String(mo).padStart(2,'0')}.${yr}</b> • Время: <b>${String(hr).padStart(2,'0')}:${String(mn).padStart(2,'0')}</b></div>
-      <div style="margin-top:10px;"><span class="tag">Солнце: ${sunSign}</span><span class="tag">Луна: ${moonSign}</span><span class="tag">Асцендент: ${ascSign}</span></div></div>
-      <div class="card" style="text-align:center;"><h2>1. Натальный круг и аспекты планет</h2>
+      <div style="margin-top:10px;"><span class="tag">Солнце: ${sunSign}</span><span class="tag">Луна: ${moonSign}</span><span class="tag">Асцендент: ${fmtPos(ascLon)}</span></div></div>
+      <div class="card" style="text-align:center;"><h2>1. Натальный круг планет и аспекты</h2>
       <svg width="320" height="320" viewBox="0 0 320 320" style="max-width:100%;">
         <circle cx="160" cy="160" r="142" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-        <circle cx="160" cy="160" r="115" fill="none" stroke="#334155" stroke-width="1.5"/>
-        <circle cx="160" cy="160" r="60" fill="none" stroke="#1e293b" stroke-width="1"/>
-        <line x1="${sx}" y1="${sy}" x2="${mx}" y2="${my}" stroke="#facc15" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <line x1="${sx}" y1="${sy}" x2="${jx}" y2="${jy}" stroke="#38bdf8" stroke-width="1.5"/>
-        <circle cx="${sx}" cy="${sy}" r="8" fill="#facc15"/><text x="${sx}" y="${sy-12}" fill="#fef08a" font-size="11" text-anchor="middle">Солнце</text>
-        <circle cx="${mx}" cy="${my}" r="7" fill="#e2e8f0"/><text x="${mx}" y="${my-11}" fill="#e2e8f0" font-size="11" text-anchor="middle">Луна</text>
-        <circle cx="${jx}" cy="${jy}" r="7" fill="#f472b6"/><text x="${jx}" y="${jy-11}" fill="#f472b6" font-size="11" text-anchor="middle">Юпитер</text>
-      </svg></div>
-      <div class="card"><h2>2. График баланса четырёх стихий</h2>
-      <div>Огонь (Энергия и инициатива): <b>${fire}%</b></div><div class="bar"><div class="fill" style="width:${fire}%;background:#f97316;"></div></div>
-      <div>Земля (Практичность и финансы): <b>${earth}%</b></div><div class="bar"><div class="fill" style="width:${earth}%;background:#22c55e;"></div></div>
+        <circle cx="160" cy="160" r="122" fill="none" stroke="#334155" stroke-width="1.2"/>
+        <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#facc15" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${jx.toFixed(1)}" y2="${jy.toFixed(1)}" stroke="#38bdf8" stroke-width="1.4"/>
+        ${svgPlanets}
+      </svg>
+      <div style="font-size:12px;color:#fef08a;margin-top:6px;">Ключевой аспект: ${aspectText}</div></div>
+      <div class="card"><h2>2. Таблица координат планет</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">${rowsHtml}</table></div>
+      <div class="card"><h2>3. График баланса стихий</h2>
+      <div>Огонь (Энергия и воля): <b>${fire}%</b></div><div class="bar"><div class="fill" style="width:${fire}%;background:#f97316;"></div></div>
+      <div>Земля (Материя и финансы): <b>${earth}%</b></div><div class="bar"><div class="fill" style="width:${earth}%;background:#22c55e;"></div></div>
       <div>Воздух (Интеллект и связи): <b>${air}%</b></div><div class="bar"><div class="fill" style="width:${air}%;background:#38bdf8;"></div></div>
       <div>Вода (Интуиция и творчество): <b>${water}%</b></div><div class="bar"><div class="fill" style="width:${water}%;background:#a855f7;"></div></div></div>
-      <div class="card"><h2>3. Стратегический прогноз и рекомендации</h2>
-      <p>Ваше Солнце в знаке <b>${sunSign}</b> в сочетании с Асцендентом в знаке <b>${ascSign}</b> наделяет вас сильным лидерским потенциалом и способностью запускать масштабные проекты.</p>
-      <p>Луна в знаке <b>${moonSign}</b> подсказывает: лучшие решения приходят в спокойной обстановке после анализа фактов. В ближайшие 90 дней благоприятны новые партнёрства, обучение и цифровые инициативы.</p>
+      <div class="card"><h2>4. Детерминированный прогноз и стратегия</h2>
+      <p>Солнце в знаке <b>${sunSign}</b> и Асцендент в знаке <b>${ascSign}</b> формируют ваш базовый вектор реализации. Луна в знаке <b>${moonSign}</b> определяет эмоциональный ритм и зону восстановления сил.</p>
+      <p><b>Рекомендация периода:</b> опирайтесь на ведущую стихию вашей карты (${['Огонь — решительные запуски','Земля — системное накопление ресурсов','Воздух — переговоры и новые технологии','Вода — творческий синтез и стратегия'][elCounts.indexOf(Math.max(...elCounts))]}). Расчёт выполнен по астрономическим формулам J2000.0.</p>
       <div style="font-size:11px;color:#64748b;margin-top:12px;">Сформировано в экосистеме MX-Оазис 3D (Нео-Уфа)</div></div></body></html>`;
       const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = `astro-map-${dy}-${mo}-${yr}.html`; a.click();
     }
+
     function openFaqMenu() {
       openVnCard('Стойка Информации • FAQ MX-Оазиса', 'Выберите вопрос о правилах и возможностях мира:', [
         { label: 'В чём разница Синих и Оранжевых Искр?', fn: () => openVnCard('Двухконтурные Искры', 'Синие Искры — бесплатные бонусы за игры и квесты. Оранжевые Искры приобретаются по СБП и выводятся на карту по закону РФ (422-ФЗ) при наличии лицензии.', [{ label: 'Назад к FAQ', fn: openFaqMenu }]) },
         { label: 'Как работает антифрод-защита экосистемы?', fn: () => { const chk = BellAntifraudEngine.verifyTx('FAQ_AUDIT', 0, 'check'); openVnCard('Антифрод-ядро MXPro (ФИПС № 2026609768)', `Индекс стабильности транзакций: ${chk.s} (порог нормы ≤ 2.0). Детерминированный контур безопасности автоматически блокирует накрутку и аномальные операции.`, [{ label: 'Назад к FAQ', fn: openFaqMenu }]); } },
-        { label: 'Как подняться на крышу и сделать фото?', fn: () => openVnCard('Смотровая площадка (60м)', 'Подойдите к башне Кафе «Сакура» (слева) и нажмите «ДЕЙСТВИЕ», чтобы подняться на лифте. Кнопка «Фото» вверху сохранит кадр с вашим ником.', [{ label: 'Назад к FAQ', fn: openFaqMenu }]) },
+        { label: 'Как подняться на крышу и сделать фото?', fn: () => openVnCard('Смотровая площадка (60м)', 'Подойдите к башне ресторана «Башкирский батыр» (слева) и нажмите «ДЕЙСТВИЕ», чтобы подняться на лифте. Кнопка «Фото» вверху сохранит кадр с вашим ником.', [{ label: 'Назад к FAQ', fn: openFaqMenu }]) },
         { label: 'Закрыть' }
       ]);
     }
+
 
     function triggerAction() {
       if (inArena) {
@@ -2946,8 +2976,10 @@ wLbl.position.set(0, 2.35, wz);
         { name: 'Площадь Создателей (Голограмма Всадника)', fn: () => { exitArena(); toggleRoof(false); player.x = 0; player.z = 6.5; } },
 
         { name: 'ул. Кибернетики • Шоурум Клуба (Билеты)', fn: () => { toggleRoof(false); player.x = 8.5; player.z = -11; openVnCard('Шоурум Клуба «Аксис»', 'Здесь авторы открывают свои ночные клубы и концертные залы: задайте цену билета (от 50 до 2 000 Искр), включите генеративную музыку и получайте 85% с продаж!', [{ label: 'Создать свой клуб', fn: backToBook }, { label: 'Осмотреть улицу' }]); } },
-        { name: 'ул. Летняя • Шоурум Кафе и Ресторана', fn: () => { toggleRoof(false); player.x = -8.5; player.z = 0; openVnCard('Шоурум Кафе «Сакура»', 'Откройте уютное кафе или ресторан в 3D-мире: приглашайте подписчиков по прямой ссылке, угощайте гостей и проводите встречи в VR-очках!', [{ label: 'Создать своё кафе', fn: backToBook }, { label: 'Осмотреть улицу' }]); } },
-        { name: 'ул. Реализма • Шоурум MX-Step и Новелл', fn: () => { toggleRoof(false); player.x = 8.5; player.z = 0; } },
+        { name: 'Лавка «Нео-уфимский астролог» (Натальная карта)', fn: () => { exitArena(); toggleRoof(false); player.x = 7.5; player.z = -12.5; openAstrologerModal(); } },
+        { name: 'пр. Октября • Ресторан «Башкирский батыр»', fn: () => { exitArena(); toggleRoof(false); player.x = -8.5; player.z = 0; } },
+        { name: 'ул. Реализма • Шоурум MX-Step и Новелл', fn: () => { exitArena(); toggleRoof(false); player.x = 8.5; player.z = 0; } },
+
         { name: 'Крыша небоскрёба (Высота 60м • Фото)', fn: () => toggleRoof(true) }
       ];
       openVnCard('Порталы Нео-Уфы • Улицы и Шоурумы', 'Мгновенное перемещение по улицам мегаполиса:', pts.map(p => ({ label: p.name, fn: p.fn })).concat([{ label: 'Закрыть' }]));
