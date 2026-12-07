@@ -168,8 +168,16 @@
 
 
   <script>
+    window.addEventListener('error', function (ev) {
+      document.body.style.background = '#FAF9F5';
+      const msg = document.createElement('div');
+      msg.style.cssText = 'position:fixed;top:16px;left:16px;right:16px;z-index:99999;background:#FEF2F2;color:#991B1B;border:2px solid #EF4444;padding:14px;border-radius:12px;font-family:system-ui;font-size:14px;';
+      msg.innerHTML = '<b>Ошибка запуска MX-Оазиса:</b> ' + ev.message + ' (строка ' + ev.lineno + ')';
+      document.body.appendChild(msg);
+    });
     let player = { x: 0, z: 11, y: 0 }, npcs = [], move = { x: 0, z: 0 }, animId = null, isNight = false;
     let inArena = false, inHall = false, curDifficulty = 'normal', arenaTeam = 'humans', arenaHp = 100, arenaScore = 0, arenaEnemies = [], arenaShots = [];
+
 
     const SPR = {};
 
