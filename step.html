@@ -196,46 +196,42 @@
       </div>
     </div>
 
-    <div id="scr-create" class="screen" style="background:#FAF9F5; color:#141413; padding:56px 14px 16px;">
-      <div style="font-size:20px; font-weight:800; margin-bottom:4px;">Создать новеллу</div>
-      <div style="font-size:12px; color:#5E5D59; margin-bottom:10px;">Загрузите файлы 9:16 или создайте серию кадров с единым героем</div>
-      <div style="background:#FFFFFF; border:1px solid #E5E2D9; border-left:4px solid #D97757; border-radius:12px; padding:10px; margin-bottom:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <b style="font-size:13px; color:#141413;">МХ-Шедевр • Серия кадров 9:16</b>
-          <span style="font-size:10px; font-weight:700; color:#D97757; background:#FDF2EE; padding:2px 6px; border-radius:6px;">Удержание героя</span>
-        </div>
-        <input id="sh-plot" placeholder="Сюжет (напр.: Князь Игорь идёт на Царьград)" style="width:100%; padding:8px 9px; border-radius:8px; border:1px solid #E5E2D9; margin-bottom:6px; font-size:12.5px;" />
-        <input id="sh-hero" placeholder="Внешность героя для всех кадров (напр.: князь 35 лет, шлем, красный плащ)" style="width:100%; padding:8px 9px; border-radius:8px; border:1px solid #E5E2D9; margin-bottom:6px; font-size:12px;" />
-        <div style="display:flex; gap:5px; margin-bottom:6px;">
-          <select id="sh-genre" style="flex:1; padding:7px; border-radius:8px; border:1px solid #E5E2D9; font-size:12px; background:#FFF;">
-            <option value="Новелла">Жанр: Новелла</option>
-            <option value="Квест">Жанр: Квест</option>
-            <option value="Детектив">Жанр: Детектив</option>
-            <option value="Хоррор">Жанр: Хоррор</option>
-            <option value="РПГ">Жанр: РПГ</option>
-          </select>
-          <select id="sh-count" style="flex:1; padding:7px; border-radius:8px; border:1px solid #E5E2D9; font-size:12px; background:#FFF;">
-            <option value="8">8 сцен (200 Искр)</option>
-            <option value="12">12 сцен (280 Искр)</option>
-            <option value="30">30 сцен (650 Искр)</option>
-          </select>
-        </div>
-        <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#5E5D59; margin-bottom:7px; cursor:pointer;">
-          <input type="checkbox" id="sh-autotext" checked style="accent-color:#D97757;" />
-          <span>Автоматически написать текст и выборы под каждой картинкой (можно править вручную ниже)</span>
-        </label>
-        <div style="display:flex; gap:6px;">
-          <button id="btn-sh-run" onclick="runMxShedevr()" style="flex:1; padding:8px; border-radius:8px; border:none; background:#D97757; color:#FFF; font-size:12px; font-weight:700; cursor:pointer;">Создать серию в МХ-Шедевр</button>
-          <button id="btn-sh-stop" onclick="stopShedevr=true" style="display:none; padding:8px 10px; border-radius:8px; border:1px solid #141413; background:#FFF; color:#141413; font-size:12px; font-weight:700; cursor:pointer;">Стоп</button>
-        </div>
+    <div id="scr-create" class="screen" style="background:#FAF9F5; color:#141413; padding:56px 14px 20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <div style="font-size:20px; font-weight:800; letter-spacing:-0.02em;">Создать новеллу</div>
+        <button id="btn-clear-all-draft" onclick="clearWholeDraft()" style="padding:4px 9px; border-radius:8px; border:1px solid rgba(20,20,19,0.14); background:rgba(255,255,255,0.55); color:#8E8C86; font-size:11px; font-weight:600; cursor:pointer;">Очистить всё</button>
       </div>
+      <div style="font-size:12px; color:#5E5D59; margin-bottom:10px;">Студия МХ-Шедевр • Серия от 8 кадров или ручная сборка</div>
       <div id="censor-alert" class="danger-banner">Данный контент запрещено размещать</div>
-
-      <div style="display:flex; gap:6px; margin-bottom:8px;">
-        <input id="ai-idea" placeholder="Идея для ИИ-текста (напр.: детектив в поезде)" style="flex:1; padding:9px 10px; border-radius:10px; border:1px solid #D97757; background:#FFF; font-size:13px;" />
-        <button id="btn-ai-gen" onclick="generateAiScene()" style="padding:9px 11px; border-radius:10px; border:none; background:#141413; color:#FAF9F5; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">ИИ-текст</button>
+      <div id="gen-status-bar" style="display:none; background:#FDF2EE; border:1px solid #D97757; border-radius:12px; padding:10px 12px; margin-bottom:10px; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="font-size:12.5px; font-weight:700; color:#141413;" id="gen-status-txt">Подготовка серии...</div>
+        <button id="btn-sh-stop" onclick="stopShedevr=true" style="padding:7px 14px; border-radius:9px; border:none; background:#C62828; color:#FFFFFF; font-size:12px; font-weight:800; cursor:pointer; flex-shrink:0;">СТОП</button>
       </div>
-      <input id="in-title" placeholder="Название истории (например: Попаданец в 8Б)" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px;" />
+      <div id="create-lock-zone" style="transition:opacity 0.2s;">
+        <div style="background:#FFFFFF; border:1px solid #E5E2D9; border-radius:14px; padding:12px; margin-bottom:10px;">
+          <div style="font-size:11px; font-weight:700; color:#8E8C86; text-transform:uppercase; margin-bottom:6px;">1. Тема и количество сцен</div>
+          <input id="sh-plot" oninput="document.getElementById('in-title').value=this.value" placeholder="Тема (напр.: Князь Игорь идёт на Царьград)" style="width:100%; padding:10px 11px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:13.5px; background:#FAF9F5;" />
+          <input id="in-title" type="hidden" />
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:11px; font-weight:700; color:#8E8C86; text-transform:uppercase;">2. Главный герой</span>
+            <button type="button" id="btn-add-hero" onclick="addExtraHeroSlot()" style="background:none; border:none; color:#D97757; font-size:11.5px; font-weight:700; cursor:pointer;">+ Ещё герой</button>
+          </div>
+          <div id="heroes-box" style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
+            <input id="sh-hero" placeholder="Главный герой (напр.: Князь Игорь, 35 лет, шлем, красный плащ)" style="width:100%; padding:9px 11px; border-radius:10px; border:1px solid #E5E2D9; font-size:12.5px; background:#FAF9F5;" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+            <select id="sh-count" style="width:100%; padding:8px; border-radius:9px; border:1px solid #E5E2D9; font-size:12px; background:#FFF; font-weight:700;">
+              <option value="8">8 сцен (200 Искр)</option>
+              <option value="12">12 сцен (280 Искр)</option>
+              <option value="16">16 сцен (360 Искр)</option>
+              <option value="30">30 сцен (650 Искр)</option>
+            </select>
+            <button id="btn-sh-run" onclick="runMxShedevr()" style="width:100%; padding:9px; border-radius:9px; border:none; background:#D97757; color:#FFFFFF; font-size:12.5px; font-weight:800; cursor:pointer;">ИИ-генерация</button>
+          </div>
+          <select id="sh-genre" style="display:none;"><option value="Новелла" selected>Новелла</option></select>
+          <input type="checkbox" id="sh-autotext" checked style="display:none;" />
+        </div>
+
       <select id="in-style" style="width:100%; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px; background:#FFF;">
         <option value="Аниме • Повседневность">Жанр: Аниме • Повседневность и школа</option>
         <option value="Аниме • Киберпанк">Жанр: Аниме • Киберпанк и фантастика</option>
@@ -261,29 +257,28 @@
         <option value="pulse">Звук: Удар сердца (Пульс)</option>
       </select>
 
-      <div style="display:flex; gap:8px; align-items:center; background:#FFF; border:1px solid #E5E2D9; border-radius:12px; padding:8px; margin-bottom:8px; flex-shrink:0;">
-        <canvas id="fx-canvas" width="360" height="480" style="display:none; width:54px; height:76px; border-radius:8px; flex-shrink:0;"></canvas>
-        <img id="fx-anim" src="preview.jpg" onerror="this.onerror=null;this.src='story1_1.jpg';" alt="Превью кадра 9:16" style="display:block; width:54px; height:76px; object-fit:cover; border-radius:8px; border:1px solid #E5E2D9; flex-shrink:0;" />
-        <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:5px;">
-          <label style="display:inline-block; padding:5px 8px; border-radius:7px; border:1px solid #E5E2D9; background:#FAF9F5; color:#141413; font-size:11px; font-weight:700; cursor:pointer; text-align:center;">
+      <div style="display:flex; gap:10px; align-items:center; background:#FFF; border:1px solid #E5E2D9; border-radius:12px; padding:10px; margin-bottom:8px; flex-shrink:0;">
+        <canvas id="fx-canvas" width="360" height="480" style="display:none; width:82px; height:124px; border-radius:9px; flex-shrink:0;"></canvas>
+        <img id="fx-anim" src="preview.jpg" onerror="this.onerror=null;this.src='story1_1.jpg';" alt="Превью кадра 9:16" style="display:block; width:82px; height:124px; object-fit:cover; border-radius:9px; border:1px solid #E5E2D9; flex-shrink:0; background:#141413;" />
+        <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+          <div style="font-size:11.5px; font-weight:700; color:#5E5D59;">Кадр 9:16 (ручная загрузка)</div>
+          <label style="display:block; padding:8px 10px; border-radius:8px; border:1px solid #E5E2D9; background:#FAF9F5; color:#141413; font-size:12px; font-weight:700; cursor:pointer; text-align:center;">
             Загрузить файл 9:16
             <input type="file" id="in-photo" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;" />
           </label>
-          <button id="btn-gen-img" onclick="generateAiImage()" style="padding:6px 8px; border-radius:7px; border:none; background:#D97757; color:#FFF; font-size:11px; font-weight:700; cursor:pointer;">ИИ-кадр 9:16 (30 Искр)</button>
+          <div id="img-tools" style="display:none;">
+            <button onclick="clearSceneImage()" style="width:100%; padding:6px; border-radius:8px; border:1px solid #E5E2D9; background:#EFECE6; color:#5E5D59; font-size:11px; font-weight:700; cursor:pointer;">Удалить картинку</button>
+          </div>
         </div>
       </div>
-      <div id="img-tools" style="display:none; gap:6px; margin-bottom:8px; flex-shrink:0;">
-        <button onclick="generateAiImage()" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid #141413; background:#FFF; color:#141413; font-size:11.5px; font-weight:700; cursor:pointer;">Перегенерировать (30 Искр)</button>
-        <button onclick="clearSceneImage()" style="padding:6px 10px; border-radius:8px; border:1px solid #E5E2D9; background:#EFECE6; color:#5E5D59; font-size:11.5px; font-weight:700; cursor:pointer;">Удалить кадр</button>
-      </div>
       <textarea id="in-text" rows="3" placeholder="Реплика героя (можно редактировать вручную)..." style="width:100%; min-height:76px; flex-shrink:0; background:#FFF; color:#141413; padding:10px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:14px; line-height:1.35;"></textarea>
-
       <input id="in-c1" placeholder="Кнопка выбора (например: Открыть дверь)" style="width:100%; padding:9px; border-radius:10px; border:1px solid #E5E2D9; margin-bottom:8px; font-size:13px;" />
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <div id="draft-count" style="font-size:12px; font-weight:700; color:#D97757;">Собрано сцен: 0 (минимум 8)</div>
-        <button onclick="saveDraftLocal()" style="padding:4px 9px; border-radius:7px; border:1px solid #E5E2D9; background:#FFF; color:#141413; font-size:11px; font-weight:700; cursor:pointer;">Сохранить черновик</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+        <div id="draft-count" onclick="toggleDraftExpand()" style="font-size:13px; font-weight:800; color:#D97757; cursor:pointer;">Черновик: 0 сцен (нажмите, чтобы раскрыть)</div>
+        <button onclick="saveDraftLocal()" style="padding:5px 9px; border-radius:7px; border:1px solid #E5E2D9; background:#FFF; color:#141413; font-size:11px; font-weight:700; cursor:pointer;">Сохранить</button>
       </div>
-      <div id="draft-strip" style="display:none; gap:6px; overflow-x:auto; padding:6px; background:#FFF; border:1px solid #E5E2D9; border-radius:10px; margin-bottom:8px;"></div>
+      <div id="draft-strip" style="display:none; flex-direction:column; gap:8px; max-height:380px; overflow-y:auto; padding:8px; background:#FFF; border:1px solid #E5E2D9; border-radius:12px; margin-bottom:10px;"></div>
+
       <div style="background:#FFF; border:1px solid #E5E2D9; border-radius:10px; padding:8px 10px; margin-bottom:8px;">
         <div style="display:flex; gap:8px; align-items:center; font-size:12px; font-weight:700;">
           <label style="cursor:pointer;"><input type="radio" name="pub-mode" value="free" checked onchange="togglePriceBox()" style="accent-color:#D97757;" /> Бесплатно</label>
@@ -302,9 +297,10 @@
         <button id="btn-add-step" onclick="addSceneStep()" style="flex:1; padding:11px; border-radius:11px; border:1px solid #141413; background:#FFF; color:#141413; font-weight:700; font-size:13px; cursor:pointer;">+ Добавить сцену</button>
         <button onclick="publishStory()" style="flex:1; padding:11px; border-radius:11px; border:none; background:#D97757; color:#FFF; font-weight:700; font-size:13px; cursor:pointer;">Опубликовать (+20 Искр)</button>
       </div>
+      </div>
     </div>
-
     <div id="scr-top" class="screen" style="background:#FAF9F5; color:#141413; padding:54px 12px 16px;">
+
       <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
         <div style="font-size:20px; font-weight:800; letter-spacing:-0.02em;">Витрина миров</div>
         <span style="font-size:11px; font-weight:700; color:#D97757;">Выбор редакции</span>
@@ -844,18 +840,46 @@
       if (draftSteps.some(s => s.text.toLowerCase() === txt.toLowerCase())) return 'Такая сцена уже есть в этой новелле — придумайте продолжение сюжета.';
       return '';
     }
-    let editStepIdx = -1;
+    let editStepIdx = -1, draftExpanded = true;
+    function _normalizeImgData(raw) {
+      if (!raw || typeof raw !== 'string') return '';
+      const s = raw.trim();
+      if (s.startsWith('data:image/') || s.startsWith('http://') || s.startsWith('https://') || s.endsWith('.jpg') || s.endsWith('.png')) return s;
+      return 'data:image/jpeg;base64,' + s;
+    }
+    function toggleDraftExpand() {
+      draftExpanded = !draftExpanded;
+      renderDraftStrip();
+    }
+    function clearWholeDraft() {
+      if (!draftSteps.length && !document.getElementById('sh-plot').value.trim()) return;
+      draftSteps = []; editStepIdx = -1;
+      document.getElementById('sh-plot').value = '';
+      document.getElementById('in-title').value = '';
+      document.getElementById('sh-hero').value = '';
+      document.getElementById('in-text').value = '';
+      document.getElementById('in-c1').value = '';
+      clearSceneImage();
+      localStorage.removeItem('mxs_draft_wip');
+      renderDraftStrip();
+      showToast('Черновик полностью очищен.');
+    }
     function renderDraftStrip() {
       const strip = document.getElementById('draft-strip');
-      document.getElementById('draft-count').textContent = 'Собрано сцен: ' + draftSteps.length + ' (минимум 8)';
+      const cntEl = document.getElementById('draft-count');
+      if (cntEl) cntEl.textContent = `Черновик: ${draftSteps.length} сцен ${draftSteps.length ? (draftExpanded ? '▾ (свернуть)' : '▸ (нажмите, чтобы раскрыть)') : '(минимум 8)'}`;
       if (!strip) return;
-      if (!draftSteps.length) { strip.style.display = 'none'; return; }
+      if (!draftSteps.length || !draftExpanded) { strip.style.display = 'none'; return; }
       strip.style.display = 'flex';
-      strip.innerHTML = draftSteps.map((st, i) => `<div onclick="loadDraftStep(${i})" style="width:46px; flex-shrink:0; cursor:pointer; text-align:center;">
-        <img src="${st.img || 'preview.jpg'}" onerror="this.onerror=null;this.src='story1_1.jpg';" style="width:46px; height:64px; object-fit:cover; border-radius:6px; border:2px solid ${editStepIdx === i ? '#D97757' : '#E5E2D9'};" />
-        <div style="font-size:10px; font-weight:700; color:#141413;">${i + 1}</div>
+      strip.innerHTML = draftSteps.map((st, i) => `<div onclick="loadDraftStep(${i})" style="display:flex; gap:10px; align-items:center; background:#FAF9F5; padding:8px; border-radius:10px; border:2px solid ${editStepIdx === i ? '#D97757' : '#E5E2D9'}; cursor:pointer;">
+        <img src="${st.img || 'preview.jpg'}" onerror="this.onerror=null;this.src='story1_1.jpg';" style="width:76px; height:116px; object-fit:cover; border-radius:8px; flex-shrink:0; background:#141413;" />
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:11.5px; font-weight:800; color:#D97757; margin-bottom:3px;">Кадр ${i + 1} из ${draftSteps.length}</div>
+          <div style="font-size:12.5px; color:#141413; line-height:1.35; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden;">${st.text}</div>
+        </div>
       </div>`).join('');
     }
+
     function loadDraftStep(i) {
       const st = draftSteps[i];
       if (!st) return;
@@ -1199,72 +1223,83 @@
       return arr;
     }
 
+    function addExtraHeroSlot() {
+      const box = document.getElementById('heroes-box');
+      if (!box) return;
+      const cnt = box.querySelectorAll('input').length;
+      if (cnt >= 4) { showToast('Максимум 4 персонажа в одной новелле.'); return; }
+      const inp = document.createElement('input');
+      inp.className = 'extra-hero-in';
+      inp.placeholder = `Персонаж #${cnt + 1} (имя и внешность)`;
+      inp.style.cssText = 'width:100%; padding:9px 11px; border-radius:10px; border:1px solid #E5E2D9; font-size:12.5px; background:#FAF9F5;';
+      box.appendChild(inp);
+    }
+    function setCreateLocked(locked, statusText) {
+      const zone = document.getElementById('create-lock-zone');
+      const bar = document.getElementById('gen-status-bar');
+      const txt = document.getElementById('gen-status-txt');
+      if (txt && statusText) txt.textContent = statusText;
+      if (bar) bar.style.display = locked ? 'flex' : 'none';
+      if (zone) {
+        zone.style.opacity = locked ? '0.45' : '1';
+        zone.style.pointerEvents = locked ? 'none' : 'auto';
+        zone.querySelectorAll('input, textarea, select, button').forEach(el => { el.disabled = locked; });
+      }
+    }
     async function runMxShedevr() {
       const plot = document.getElementById('sh-plot').value.trim();
-      const hero = document.getElementById('sh-hero').value.trim();
+      const allHeroes = [document.getElementById('sh-hero').value.trim(), ...[...document.querySelectorAll('.extra-hero-in')].map(i => i.value.trim())].filter(Boolean);
+      const hero = allHeroes.join('; ');
       const genre = document.getElementById('sh-genre').value;
-      const count = parseInt(document.getElementById('sh-count').value || '8', 10);
-      const autoText = document.getElementById('sh-autotext').checked;
-      const priceMap = { 8: 200, 12: 280, 30: 650 };
+      const count = Math.max(8, parseInt(document.getElementById('sh-count').value || '8', 10));
+      const priceMap = { 8: 200, 12: 280, 16: 360, 30: 650 };
       const cost = priceMap[count] || 200;
-
-      if (plot.length < 4) { showToast('Введите сюжет истории (например: Князь Игорь идёт на Царьград)'); return; }
-      if (!isGod && sparks < cost) { showToast(`Для серии из ${count} сцен нужно ${cost} Искр (поделитесь ссылкой с другом: +30 Искр)`); return; }
-
+      if (plot.length < 4) { showToast('Введите тему новеллы (например: Князь Игорь идёт на Царьград)'); return; }
+      if (!isGod && sparks < cost) { showToast(`Для серии из ${count} сцен нужно ${cost} Искр`); return; }
       stopShedevr = false;
-      const runBtn = document.getElementById('btn-sh-run');
-      const stopBtn = document.getElementById('btn-sh-stop');
-      runBtn.disabled = true; stopBtn.style.display = 'inline-block';
-      if (!document.getElementById('in-title').value.trim()) document.getElementById('in-title').value = plot;
-
+      draftExpanded = true;
+      setCreateLocked(true, `Генерация 1 из ${count}...`);
+      document.getElementById('in-title').value = plot;
       const arc = buildShedevrArc(plot, genre, count);
-      const heroLock = hero ? `consistent character (${hero}), same face and outfit in every frame` : 'consistent main character';
-      const basePrompt = buildFluxPrompt();
       const adminHash = isGod ? '9067bc066753762535c6be9763c35f1beebdf3c16a4be9289bd8faef73580e9b' : '';
       let done = 0;
-
       const styleLabel = document.getElementById('in-style').value;
       const safeEnv = ['у древней морской гавани на рассвете', 'на палубе деревянной ладьи среди волн', 'у высоких каменных стен старого города', 'в тронном зале при свете факелов', 'на смотровой башне над морем'];
       for (let i = 0; i < count; i++) {
         if (stopShedevr) break;
-        runBtn.textContent = `GigaChat рисует кадр ${i + 1} из ${count}...`;
-        const ruHero = hero ? `Главный герой (сохраняй черты лица и образ на всех кадрах): ${hero}.` : 'Главный герой: благородный правитель в историческом плаще.';
-        const envNote = safeEnv[i % safeEnv.length];
-        const scenePrompt = `Художественная иллюстрация, стиль: ${styleLabel}. ${ruHero} Локация: ${envNote}, кадр ${i + 1} из ${count}. Вертикальный формат 9:16, мягкий кинематографичный свет, высокая детализация, без текста и надписей.`;
+        setCreateLocked(true, `GigaChat рисует кадр ${i + 1} из ${count}...`);
+        const ruHero = hero ? `Персонажи (сохраняй внешность на всех кадрах): ${hero}.` : 'Главный герой в историческом образе.';
+        const scenePrompt = `Художественная иллюстрация, стиль: ${styleLabel}. ${ruHero} Сюжет: ${plot}. Локация: ${safeEnv[i % safeEnv.length]}, кадр ${i + 1} из ${count}. Вертикальный формат 9:16, без текста и надписей.`;
         let imgUrl = '';
         try {
-          const res = await fetch('https://srflgmidyrzhenzzdzvc.supabase.co/functions/v1/flux-gen', {
+          const res = await fetch('https://supabase.co', {
             method: 'POST',
             headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify({ prompt: scenePrompt, uid, adminHash, provider: 'gigachat' })
           });
           const rawTxt = await res.text();
-          if (!rawTxt) throw new Error('Пустой ответ сервера (HTTP ' + res.status + ')');
+          if (!rawTxt) throw new Error('Пустой ответ (HTTP ' + res.status + ')');
           const data = JSON.parse(rawTxt);
-          if (!data.img) throw new Error(data.error || 'Кадр не получен');
-          imgUrl = data.img;
+          imgUrl = _normalizeImgData(data.img || data.image || data.url || '');
+          if (!imgUrl) throw new Error(data.error || 'Кадр не получен');
           if (!isGod && typeof data.sparks === 'number') { sparks = data.sparks; updateSparks(0); }
         } catch (e) {
           showToast('Кадр ' + (i + 1) + ': ' + (e.message || e));
         }
-
-
-        const stText = autoText ? arc[i].text : `Сцена ${i + 1}: напишите реплику героя вручную...`;
         draftSteps.push({
           img: imgUrl, cam: arc[i].cam, sfx: i === 0 ? 'wind' : 'drone',
-          speaker: uid, text: stText, choices: [{ t: arc[i].btn, next: draftSteps.length + 1 }]
+          speaker: uid, text: arc[i].text, choices: [{ t: arc[i].btn, next: draftSteps.length + 1 }]
         });
         renderDraftStrip();
         done++;
       }
-
-      runBtn.disabled = false; runBtn.textContent = 'Создать серию в МХ-Шедевр';
-      stopBtn.style.display = 'none';
+      setCreateLocked(false);
       if (done > 0) {
         loadDraftStep(0);
-        showToast(`МХ-Шедевр собрал ${done} сцен! Нажимайте на миниатюры сцен ниже, чтобы править текст вручную.`);
+        showToast(`Готово! Создано ${done} сцен. Нажмите на черновик, чтобы проверить кадры 9:16 и опубликовать.`);
       }
     }
+
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     renderStory();
