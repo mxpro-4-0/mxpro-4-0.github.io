@@ -2637,7 +2637,7 @@ wLbl.position.set(0, 2.35, wz);
       const badge = getWotBadges();
       const wNames = { plasma: 'Плазма', rocket: 'Ракетомёт', rail: 'Рельсотрон' };
       const curShots = arenaAmmo[curWeapon] || 0;
-      const place = inArena ? `Арена [${wNames[curWeapon]}: ${curShots}/50] • HP: ${arenaHp}` : (inHall ? 'Зал Чемпионов' : (onRoof ? 'Крыша башни (60м)' : 'Площадь'));
+      const place = inArena ? `Арена [${wNames[curWeapon]}: ${curShots}/50] • HP: ${arenaHp}` : (typeof inHall !== 'undefined' && inHall ? 'Зал Чемпионов' : (onRoof ? 'Крыша башни (60м)' : 'Площадь'));
       document.getElementById('hud-stat').textContent = `${place}${badge} • Синие: ${getBlueSparks().toLocaleString('ru-RU')}`;
     }
 
