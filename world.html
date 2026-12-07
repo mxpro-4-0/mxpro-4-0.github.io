@@ -1745,13 +1745,32 @@ wLbl.position.set(0, 2.35, wz);
           solidObjs.push({ x: sx, z: bz + 1.4, r: 1.15 }, { x: sx, z: bz + 3.8, r: 0.85 });
         });
       });
+      window.exitArena = function () {
+        if (!inArena) return;
+        inArena = false;
+        heroSkinAura.clear();
+        attachGlbModel(heroMesh, playerGender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true, false);
+        setArenaControlsLayout(false);
+        heroGunHolder.clear();
+        heroHpSprite.visible = false;
+        arenaEnemies.forEach(e => scene.remove(e.m)); arenaEnemies = [];
+        arenaShots.forEach(s => scene.remove(s.m)); arenaShots = [];
+        player.x = -8.5; player.z = -12.0; player.y = 0;
+        document.getElementById('act-btn').textContent = 'ДЕЙСТВИЕ';
+        updHud();
+      };
       function canStep(nx, nz) {
+        if (inHall) {
+          const lx = nx + 120, lz = nz - 120;
+          return Math.abs(lx) < 16.5 && Math.abs(lz) < 20.5;
+        }
         if (inArena) {
           const lx = nx - 120, lz = nz - 120;
           if (Math.abs(lx) > 20.0 || Math.abs(lz) > 20.0) return false;
           return !arenaCovers.some(([cx, cz, cw, ch, cd]) => Math.abs(lx - cx) < cw / 2 + 0.95 && Math.abs(lz - cz) < cd / 2 + 0.95);
         }
         if (onRoof) return Math.abs(nx + 22) < 4.3 && Math.abs(nz) < 4.3;
+
         if (Math.abs(nx) > 45 || Math.abs(nz) > 45) return false;
         if (buildingBoxes.some(b => Math.abs(nx - b.x) < b.half + 0.45 && Math.abs(nz - b.z) < b.half + 0.45)) return false;
 
