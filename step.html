@@ -370,19 +370,9 @@
       }
       document.getElementById('info-modal').style.display = 'block';
     }
-    const tgApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tgApp) {
-      tgApp.ready();
-      tgApp.expand();
-      if (tgApp.setHeaderColor) tgApp.setHeaderColor('#141413');
-      if (tgApp.setBackgroundColor) tgApp.setBackgroundColor('#141413');
-    }
-    const tgUser = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user ? tgApp.initDataUnsafe.user : null;
-    const uid = tgUser ? ('TG-' + tgUser.id) : (localStorage.getItem('mxs_uid') || ('MX-' + Math.floor(1000 + Math.random() * 9000)));
+    const uid = localStorage.getItem('mxs_uid') || ('MX-' + Math.floor(1000 + Math.random() * 9000));
     localStorage.setItem('mxs_uid', uid);
-    if (tgUser && !localStorage.getItem('mxs_nick')) {
-      localStorage.setItem('mxs_nick', tgUser.username ? ('@' + tgUser.username) : (tgUser.first_name || ('@' + uid)));
-    }
+
 
     let sparks = parseInt(localStorage.getItem('mxs_sparks_v2') || '60', 10);
     let orangeSparks = parseInt(localStorage.getItem('mxs_orange_v2') || '0', 10);
