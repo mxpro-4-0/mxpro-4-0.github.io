@@ -1589,11 +1589,9 @@ wpPed.position.set(0, 0.45, wz);
 const wm = make3DWeaponMesh(wt); wm.scale.set(1.35, 1.35, 1.35); wm.position.set(0, 1.45, wz);
 const wLbl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.46), new THREE.MeshBasicMaterial({ map: makeSignTex(wn, 'АРСЕНАЛ АРЕНЫ', '#060913', wh), side: THREE.DoubleSide }));
 wLbl.position.set(0, 2.35, wz);
-hallGroup.add(wpPed, wm, wLbl);
-hallSpinners.push(wm);
-});
-
-```javascript
+        hallGroup.add(wpPed, wm, wLbl);
+        hallSpinners.push(wm);
+      });
       let inHall = false, curDifficulty = 'normal';
       window.enterChampionsHall = function () {
         inHall = true; inArena = false; onRoof = false;
@@ -1601,21 +1599,8 @@ hallSpinners.push(wm);
         updHud();
         openVnCard('Добро пожаловать в Зал Чемпионов!', 'Осмотрите 10 боевых 3D-образов и арсенал оружия на подиумах, а затем подойдите к одному из 4 порталов сложности Quake в конце зала (или нажмите «ДЕЙСТВИЕ»)!', [{ label: 'Осмотреть Зал' }]);
       };
-      function canStep(nx, nz) {
-        if (inHall) {
-          const lx = nx + 120, lz = nz - 120;
-          return Math.abs(lx) < 16.5 && Math.abs(lz) < 20.5;
-        }
-        if (inArena) {
-          const lx = nx - 120, lz = nz - 120;
-          if (Math.abs(lx) > 20.0 || Math.abs(lz) > 20.0) return false;
-          return !arenaCovers.some(([cx, cz, cw, ch, cd]) => Math.abs(lx - cx) < cw / 2 + 0.95 && Math.abs(lz - cz) < cd / 2 + 0.95);
-        }
-        if (onRoof) return Math.abs(nx + 22) < 4.3 && Math.abs(nz) < 4.3;
-
-
-
       const heroMesh = makeRealistic3DChar(playerGender === 'female', playerGender === 'female' ? 0xf472b6 : 0x38bdf8);
+
       scene.add(heroMesh);
       attachGlbModel(heroMesh, playerGender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true);
       const heroHpSprite = makeHpBarSprite();
