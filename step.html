@@ -1267,17 +1267,18 @@
       const safeEnv = ['у древней морской гавани на рассвете', 'на палубе деревянной ладьи среди волн', 'у высоких каменных стен старого города', 'в тронном зале при свете факелов', 'на смотровой башне над морем'];
       for (let i = 0; i < count; i++) {
         if (stopShedevr) break;
-        setCreateLocked(true, `GigaChat рисует кадр ${i + 1} из ${count}...`);
-        const ruHero = hero ? `Персонажи (сохраняй внешность на всех кадрах): ${hero}.` : 'Главный герой в историческом образе.';
-        const scenePrompt = `Художественная иллюстрация, стиль: ${styleLabel}. ${ruHero} Сюжет: ${plot}. Локация: ${safeEnv[i % safeEnv.length]}, кадр ${i + 1} из ${count}. Вертикальный формат 9:16, без текста и надписей.`;
+        setCreateLocked(true, `OpenRouter рисует кадр ${i + 1} из ${count}...`);
+        const heroDesc = hero ? `Consistent characters in every frame: ${hero}.` : 'Consistent main hero.';
+        const scenePrompt = `Vertical 9:16 anime illustration, style: ${styleLabel}. ${heroDesc} Story theme: ${plot}. Scene ${i + 1} of ${count}: ${safeEnv[i % safeEnv.length]}. Cinematic lighting, detailed background, safe for work, no text, no watermark.`;
         let imgUrl = '';
         try {
           const fnUrl = SB_URL.replace('/rest/v1/stories', '/functions/v1/flux-gen');
           const res = await fetch(fnUrl, {
             method: 'POST',
             headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: scenePrompt, uid, adminHash, provider: 'gigachat' })
+            body: JSON.stringify({ prompt: scenePrompt, uid, adminHash, provider: 'openrouter' })
           });
+
 
           const rawTxt = await res.text();
           if (!rawTxt) throw new Error('Пустой ответ (HTTP ' + res.status + ')');
