@@ -120,6 +120,7 @@
       </div>
     </div>
     <div id="npc-speech"></div>
+    <div id="quake-announcer" style="display:none;position:fixed;top:92px;left:50%;transform:translateX(-50%);z-index:22;background:rgba(9,13,22,0.92);border:2px solid #F97316;color:#FEF08A;padding:10px 22px;border-radius:14px;font-size:17px;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;box-shadow:0 0 28px rgba(249,115,22,0.65);pointer-events:none;text-align:center;"></div>
     <div id="crosshair" style="display:none;position:fixed;top:44%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;z-index:14;pointer-events:none;">
       <div style="position:absolute;top:13px;left:0;width:9px;height:2px;background:#38BDF8;box-shadow:0 0 6px #38BDF8;"></div>
       <div style="position:absolute;top:13px;right:0;width:9px;height:2px;background:#38BDF8;box-shadow:0 0 6px #38BDF8;"></div>
@@ -266,31 +267,34 @@
     function makeRoadTex() {
       const c = document.createElement('canvas'); c.width = 512; c.height = 512;
       const g = c.getContext('2d');
-      // Винтажная мостовая из старого тёсаного булыжника 1960-х
-      g.fillStyle = '#1c1917'; g.fillRect(0, 0, 512, 512);
-      const stoneCols = ['#44403c', '#57534e', '#3f3f46', '#52525b', '#4b453f'];
-      for (let y = 0; y < 512; y += 16) {
-        const off = (y / 16) % 2 ? 10 : 0;
-        for (let x = -12; x < 512; x += 20) {
-          g.fillStyle = stoneCols[Math.abs((x * 7 + y * 11) % stoneCols.length)];
-          g.fillRect(x + off + 1.5, y + 1.5, 17, 13);
-          g.fillStyle = 'rgba(255,255,255,0.08)';
-          g.fillRect(x + off + 3, y + 2.5, 12, 2);
+      // Гладкая светлая гранитная плитка в духе Макото Синкая с мягкими световыми бликами
+      g.fillStyle = '#293241'; g.fillRect(0, 0, 512, 512);
+      const tileCols = ['#334155', '#3b495e', '#2e3a4d', '#415066'];
+      for (let y = 0; y < 512; y += 32) {
+        const off = (y / 32) % 2 ? 16 : 0;
+        for (let x = -16; x < 512; x += 32) {
+          g.fillStyle = tileCols[Math.abs((x * 3 + y * 5) % tileCols.length)];
+          g.fillRect(x + off + 1, y + 1, 30, 30);
+          g.fillStyle = 'rgba(186,230,253,0.07)';
+          g.fillRect(x + off + 2, y + 2, 28, 3);
         }
       }
-
-      // Асфальтовая проезжая часть в центре и старинная разметка Нью-Йорка
-      g.fillStyle = '#27272a'; g.fillRect(198, 0, 116, 512); g.fillRect(0, 198, 512, 116);
-      g.fillStyle = '#78716c'; g.fillRect(192, 0, 6, 512); g.fillRect(314, 0, 6, 512);
-      g.fillStyle = '#facc15';
-      for (let z = 0; z < 512; z += 36) {
-        if (z < 185 || z > 325) { g.fillRect(254, z, 4, 20); g.fillRect(z, 254, 20, 4); }
+      // Зеркальные дождевые блики неба и заката на плитке
+      const puddle1 = g.createRadialGradient(110, 120, 4, 110, 120, 46);
+      puddle1.addColorStop(0, 'rgba(56,189,248,0.22)'); puddle1.addColorStop(1, 'rgba(56,189,248,0)');
+      g.fillStyle = puddle1; g.fillRect(60, 70, 100, 100);
+      const puddle2 = g.createRadialGradient(400, 390, 4, 400, 390, 48);
+      puddle2.addColorStop(0, 'rgba(251,191,36,0.18)'); puddle2.addColorStop(1, 'rgba(251,191,36,0)');
+      g.fillStyle = puddle2; g.fillRect(350, 340, 100, 100);
+      // Аккуратная пешеходная зебра без разметки под столиками
+      g.fillStyle = 'rgba(250,249,245,0.65)';
+      for (let z = 208; z < 304; z += 22) {
+        g.fillRect(164, z, 26, 8); g.fillRect(322, z, 26, 8);
       }
-      g.fillStyle = '#fafaf9';
-      for (let z = 204; z < 308; z += 18) { g.fillRect(156, z, 28, 9); g.fillRect(328, z, 28, 9); g.fillRect(z, 156, 9, 28); g.fillRect(z, 328, 9, 28); }
       const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(3, 3);
       return tx;
     }
+
 
     function makeSignTex(line1, line2, bgCol, borderCol) {
       const c = document.createElement('canvas'); c.width = 512; c.height = 160;
@@ -316,53 +320,65 @@
       const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
       const g = c.getContext('2d');
       const bg = g.createLinearGradient(0, 0, 0, 512);
-      bg.addColorStop(0, '#02040a'); bg.addColorStop(0.55, '#0b1026'); bg.addColorStop(0.85, '#1e1b4b'); bg.addColorStop(1, '#4c1d95');
+      bg.addColorStop(0, '#040814'); bg.addColorStop(0.45, '#0f172a'); bg.addColorStop(0.8, '#1e1b4b'); bg.addColorStop(1, '#312e81');
       g.fillStyle = bg; g.fillRect(0, 0, 1024, 512);
-      for (let s = 0; s < 320; s++) {
-        g.fillStyle = s % 5 === 0 ? '#fde047' : '#ffffff';
-        g.fillRect((s * 317) % 1024, (s * 173) % 360, 1.5, 1.5);
+      // Диагональный Млечный Путь в стиле Макото Синкая
+      g.save(); g.translate(512, 190); g.rotate(-0.24);
+      const mw = g.createLinearGradient(0, -68, 0, 68);
+      mw.addColorStop(0, 'rgba(56,189,248,0)');
+      mw.addColorStop(0.35, 'rgba(147,197,253,0.22)');
+      mw.addColorStop(0.5, 'rgba(244,114,182,0.26)');
+      mw.addColorStop(0.65, 'rgba(186,230,253,0.22)');
+      mw.addColorStop(1, 'rgba(56,189,248,0)');
+      g.fillStyle = mw; g.fillRect(-650, -68, 1300, 136);
+      for (let m = 0; m < 420; m++) {
+        g.fillStyle = m % 3 === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(186,230,253,0.6)';
+        g.fillRect(Math.sin(m * 11.7) * 580, Math.cos(m * 7.1) * 52, (m % 2) + 1, (m % 2) + 1);
       }
+      g.restore();
+      // Звёзды и крестообразные блики
+      for (let s = 0; s < 380; s++) {
+        const sx = (s * 317) % 1024, sy = (s * 173) % 340;
+        g.fillStyle = s % 5 === 0 ? '#fef08a' : '#ffffff';
+        g.fillRect(sx, sy, s % 7 === 0 ? 2.2 : 1.3, s % 7 === 0 ? 2.2 : 1.3);
+        if (s % 23 === 0) {
+          g.fillStyle = 'rgba(255,255,255,0.65)';
+          g.fillRect(sx - 4, sy, 9, 1); g.fillRect(sx, sy - 4, 1, 9);
+        }
+      }
+      // Яркая светящаяся Луна со свечением на ночном небе
+      const mx = 340, my = 145;
+      const mg = g.createRadialGradient(mx, my, 8, mx, my, 68);
+      mg.addColorStop(0, '#ffffff'); mg.addColorStop(0.28, 'rgba(254,249,195,0.92)');
+      mg.addColorStop(0.55, 'rgba(254,240,138,0.28)'); mg.addColorStop(1, 'rgba(254,240,138,0)');
+      g.fillStyle = mg; g.beginPath(); g.arc(mx, my, 68, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fef9c3'; g.beginPath(); g.arc(mx, my, 22, 0, Math.PI * 2); g.fill();
       return new THREE.CanvasTexture(c);
     }
 
+
     function makeTowerTex(seed, style, col) {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 1024;
+      const c = document.createElement('canvas'); c.width = 256; c.height = 512;
       const g = c.getContext('2d');
-      // Винтажный Нью-Йорк 1960-х: терракотовый кирпич, светлый известняк (Brownstone) или тёплый беж
       const wallCol = style === 'wood' ? '#7c2d12' : (style === 'glass' ? '#9a3412' : '#78350f');
       const stoneTrim = '#e7e5e4';
-      g.fillStyle = wallCol; g.fillRect(0, 0, 512, 1024);
-      // Кирпичная фактура
+      g.fillStyle = wallCol; g.fillRect(0, 0, 256, 512);
       g.fillStyle = 'rgba(0,0,0,0.14)';
-      for (let by = 0; by < 1024; by += 12) {
-        g.fillRect(0, by, 512, 2);
-        const shift = (by / 12) % 2 ? 16 : 0;
-        for (let bx = shift; bx < 512; bx += 32) g.fillRect(bx, by, 2, 12);
-      }
-      // Межэтажные каменные карнизы и ряды окон 1960-х с сандриками-лепниной
-      for (let y = 48; y < 940; y += 112) {
-        g.fillStyle = stoneTrim; g.fillRect(0, y - 16, 512, 8);
-        g.fillStyle = '#a8a29e'; g.fillRect(0, y - 8, 512, 4);
-        for (let x = 36; x < 470; x += 92) {
+      for (let by = 0; by < 512; by += 8) g.fillRect(0, by, 256, 1.5);
+      for (let y = 24; y < 470; y += 56) {
+        g.fillStyle = stoneTrim; g.fillRect(0, y - 8, 256, 4);
+        for (let x = 18; x < 235; x += 46) {
           const rnd = (x * 7 + y * 13 + seed * 19) % 5;
-          // Каменный наличник и верхний резной карниз-лепнина
-          g.fillStyle = stoneTrim;
-          g.fillRect(x - 8, y - 6, 66, 8);
-          g.fillRect(x - 5, y + 2, 60, 74);
-          g.fillRect(x - 8, y + 74, 66, 7);
-          // Тёплый уютный свет в окнах 1960-х
-          const winGr = g.createLinearGradient(x, y + 4, x, y + 72);
-          if (rnd === 0 || rnd === 2 || rnd === 4) { winGr.addColorStop(0, '#fef3c7'); winGr.addColorStop(0.65, '#f59e0b'); winGr.addColorStop(1, '#92400e'); }
-          else { winGr.addColorStop(0, '#1e293b'); winGr.addColorStop(1, '#0f172a'); }
-          g.fillStyle = winGr; g.fillRect(x, y + 4, 50, 68);
-          // Классический белый переплёт на 6 секций
-          g.strokeStyle = '#fafaf9'; g.lineWidth = 3; g.strokeRect(x, y + 4, 50, 68);
-          g.beginPath(); g.moveTo(x + 25, y + 4); g.lineTo(x + 25, y + 72); g.moveTo(x, y + 38); g.lineTo(x + 50, y + 38); g.stroke();
+          g.fillStyle = stoneTrim; g.fillRect(x - 3, y - 3, 31, 43);
+          g.fillStyle = (rnd === 0 || rnd === 2 || rnd === 4) ? '#f59e0b' : '#1e293b';
+          g.fillRect(x, y + 2, 25, 34);
+          g.strokeStyle = '#fafaf9'; g.lineWidth = 1.5; g.strokeRect(x, y + 2, 25, 34);
         }
       }
-      g.fillStyle = stoneTrim; g.fillRect(0, 0, 12, 1024); g.fillRect(500, 0, 12, 1024);
+      g.fillStyle = stoneTrim; g.fillRect(0, 0, 6, 512); g.fillRect(250, 0, 6, 512);
       return new THREE.CanvasTexture(c);
     }
+
 
 
 
@@ -493,138 +509,39 @@
 
 
 
-      // === ДАЛЬНИЙ 3D-КОСМОС (ВЫСОКО НАД КРЫШАМИ, НИКОГДА НЕ ПЕРЕСЕКАЕТ ДОМА) ===
-      function makeStarGlowTex() {
-        const c = document.createElement('canvas'); c.width = 64; c.height = 64;
-        const g = c.getContext('2d');
-        const gr = g.createRadialGradient(32, 32, 0, 32, 32, 26);
-        gr.addColorStop(0, 'rgba(255,255,255,1)');
-        gr.addColorStop(0.22, 'rgba(254,249,195,0.95)');
-        gr.addColorStop(0.55, 'rgba(186,230,253,0.35)');
-        gr.addColorStop(1, 'rgba(0,0,0,0)');
-        g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-        // Острые 4-лучевые звёздные блики
-        g.fillStyle = 'rgba(255,255,255,0.95)';
-        g.beginPath(); g.moveTo(32, 2); g.lineTo(35, 29); g.lineTo(62, 32); g.lineTo(35, 35); g.lineTo(32, 62); g.lineTo(29, 35); g.lineTo(2, 32); g.lineTo(29, 29); g.closePath(); g.fill();
-        return new THREE.CanvasTexture(c);
-      }
-
-      function makeMoonSurfaceTex() {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 256;
-        const g = c.getContext('2d');
-        g.fillStyle = '#fef9c3'; g.fillRect(0, 0, 512, 256);
-        for (let i = 0; i < 65; i++) {
-          const cx = (i * 97) % 512, cy = (i * 53) % 256, cr = 4 + (i % 14);
-          g.fillStyle = i % 3 === 0 ? 'rgba(161,98,7,0.22)' : 'rgba(202,138,4,0.15)';
-          g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill();
-        }
-        return new THREE.CanvasTexture(c);
-      }
-      function makeGasPlanetTex() {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 256;
-        const g = c.getContext('2d');
-        const cols = ['#0c4a6e', '#38bdf8', '#818cf8', '#e0f2fe', '#6366f1', '#1e1b4b', '#7dd3fc'];
-        for (let y = 0; y < 256; y += 16) {
-          g.fillStyle = cols[(y / 16) % cols.length];
-          g.fillRect(0, y, 512, 16);
-        }
-        return new THREE.CanvasTexture(c);
-      }
+      // === СТАТИЧНЫЙ 2D-КУПОЛ НОЧИ И ДНЯ В ДУХЕ МАКОТО СИНКАЯ (0 ЛИШНИХ 3D-МЕШЕЙ) ===
       const spaceGroup = new THREE.Group();
-      const skyDome = new THREE.Mesh(new THREE.SphereGeometry(320, 32, 20), new THREE.MeshBasicMaterial({ map: makeSpaceTex(), side: THREE.BackSide }));
+      const skyDome = new THREE.Mesh(new THREE.SphereGeometry(320, 24, 16), new THREE.MeshBasicMaterial({ map: makeSpaceTex(), side: THREE.BackSide, depthWrite: false }));
       spaceGroup.add(skyDome);
-      const starTex = makeStarGlowTex();
-      const starGeo = new THREE.BufferGeometry();
-      const starPos = new Float32Array(2400 * 3), starCol = new Float32Array(2400 * 3);
-      for (let i = 0; i < 2400; i++) {
-        const u = Math.random(), v = Math.random();
-        const theta = 2 * Math.PI * u, phi = Math.acos(2 * v - 1);
-        const r = 270 + (i % 11) * 2.2;
-        starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-        starPos[i * 3 + 1] = Math.abs(r * Math.cos(phi)) + 32;
-        starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-        starCol[i * 3] = i % 5 === 0 ? 0.72 : 1.0;
-        starCol[i * 3 + 1] = i % 4 === 0 ? 0.92 : 1.0;
-        starCol[i * 3 + 2] = i % 3 === 0 ? 0.68 : 1.0;
-      }
-      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-      starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
-      spaceGroup.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 4.5, map: starTex, vertexColors: true, transparent: true, opacity: 1.0, depthWrite: false })));
-      const bigStarGeo = new THREE.BufferGeometry();
-      const bigPos = new Float32Array(320 * 3);
-      for (let i = 0; i < 320; i++) {
-        const theta = (i * 2.399) % (Math.PI * 2), phi = Math.acos(1 - (i / 320) * 0.88);
-        bigPos[i * 3] = 285 * Math.sin(phi) * Math.cos(theta);
-        bigPos[i * 3 + 1] = 285 * Math.cos(phi) + 42;
-        bigPos[i * 3 + 2] = 285 * Math.sin(phi) * Math.sin(theta);
-      }
-      bigStarGeo.setAttribute('position', new THREE.BufferAttribute(bigPos, 3));
-      spaceGroup.add(new THREE.Points(bigStarGeo, new THREE.PointsMaterial({ size: 9.2, map: starTex, color: 0xffffff, transparent: true, opacity: 1.0, depthWrite: false })));
-      const mwGeo = new THREE.BufferGeometry();
-      const mwPos = new Float32Array(1100 * 3);
-      for (let i = 0; i < 1100; i++) {
-        const a = (i / 1100) * Math.PI * 1.15 - Math.PI * 0.57;
-        const spread = (Math.random() - 0.5) * 30;
-        mwPos[i * 3] = Math.sin(a) * 265 + spread * 0.5;
-        mwPos[i * 3 + 1] = Math.cos(a) * 150 + 105 + spread * 0.6;
-        mwPos[i * 3 + 2] = -185 + spread;
-      }
-      mwGeo.setAttribute('position', new THREE.BufferAttribute(mwPos, 3));
-      spaceGroup.add(new THREE.Points(mwGeo, new THREE.PointsMaterial({ size: 11.0, map: starTex, color: 0xbae6fd, transparent: true, opacity: 0.38, depthWrite: false })));
-      // Яркая светящаяся 3D-Луна (рисуется поверх звёзд — ни одна звезда не просвечивает сквозь неё!)
-      const moon3D = new THREE.Mesh(new THREE.SphereGeometry(10.5, 36, 36), new THREE.MeshBasicMaterial({ map: makeMoonSurfaceTex(), color: 0xffffff }));
-      moon3D.position.set(-78, 86, -145);
-      const moonHalo = new THREE.Mesh(new THREE.SphereGeometry(15.5, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false }));
-      moonHalo.position.copy(moon3D.position);
-      spaceGroup.add(moon3D, moonHalo);
-      // Яркая светящаяся 3D-Планета с кольцами (полностью перекрывает фон и звёзды)
-      const planetGrp = new THREE.Group();
-      const planetBody = new THREE.Mesh(new THREE.SphereGeometry(12.5, 36, 36), new THREE.MeshBasicMaterial({ map: makeGasPlanetTex(), color: 0xffffff }));
-      const planetGlow = new THREE.Mesh(new THREE.SphereGeometry(14.8, 24, 24), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false }));
-      const planetRing1 = new THREE.Mesh(new THREE.RingGeometry(15.5, 19.8, 56), new THREE.MeshBasicMaterial({ color: 0x7dd3fc, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
-      const planetRing2 = new THREE.Mesh(new THREE.RingGeometry(20.4, 24.5, 56), new THREE.MeshBasicMaterial({ color: 0xf472b6, side: THREE.DoubleSide, transparent: true, opacity: 0.68 }));
-      planetRing1.rotation.x = planetRing2.rotation.x = Math.PI * 0.37;
-      planetRing1.rotation.y = planetRing2.rotation.y = 0.24;
-      planetGrp.add(planetBody, planetGlow, planetRing1, planetRing2);
-      planetGrp.position.set(84, 82, -152);
-      spaceGroup.add(planetGrp);
-      // Тройное яркое сияние Луны и ночной лунный свет на площадь
-      const moonCoreHalo = new THREE.Mesh(new THREE.SphereGeometry(24, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfef9c3, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false }));
-      moonCoreHalo.position.copy(moon3D.position);
-      spaceGroup.add(moonCoreHalo);
       scene.add(spaceGroup);
-
-      // === ДНЕВНОЕ НЕБО: ЛАЗУРНЫЙ КУПОЛ, ЯРКОЕ 3D-СОЛНЦЕ И ПУШИСТЫЕ ОБЛАКА ===
       const dayGroup = new THREE.Group();
       dayGroup.visible = false;
       function makeDaySkyTex() {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
         const g = c.getContext('2d');
         const gr = g.createLinearGradient(0, 0, 0, 512);
-        gr.addColorStop(0, '#0284c7'); gr.addColorStop(0.45, '#38bdf8'); gr.addColorStop(0.82, '#bae6fd'); gr.addColorStop(1, '#f0f9ff');
-        g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+        gr.addColorStop(0, '#0369a1'); gr.addColorStop(0.38, '#0ea5e9'); gr.addColorStop(0.75, '#7dd3fc'); gr.addColorStop(1, '#fef3c7');
+        g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+        // Сияющее Солнце Макото Синкая с радужным гало и лучами
+        const sx = 680, sy = 135;
+        const sg = g.createRadialGradient(sx, sy, 8, sx, sy, 115);
+        sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.2, 'rgba(254,249,195,0.95)');
+        sg.addColorStop(0.45, 'rgba(253,224,71,0.35)'); sg.addColorStop(1, 'rgba(253,224,71,0)');
+        g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, 115, 0, Math.PI * 2); g.fill();
+        // Величественные статичные кучевые облака в духе Синкая
+        const drawShinkaiCloud = (cx, cy, sc) => {
+          const puffs = [[0, 12, 46, 0], [-36, 18, 34, 0], [38, 16, 36, 0], [0, -8, 42, 1], [-28, 2, 30, 1], [30, 0, 32, 1], [0, -24, 30, 1]];
+          puffs.forEach(([px, py, pr, top]) => {
+            g.fillStyle = top ? 'rgba(255,255,255,0.94)' : 'rgba(186,230,253,0.78)';
+            g.beginPath(); g.arc(cx + px * sc, cy + py * sc, pr * sc, 0, Math.PI * 2); g.fill();
+          });
+        };
+        drawShinkaiCloud(210, 225, 1.15); drawShinkaiCloud(540, 245, 0.92); drawShinkaiCloud(860, 215, 1.25);
         return new THREE.CanvasTexture(c);
       }
-      dayGroup.add(new THREE.Mesh(new THREE.SphereGeometry(315, 32, 20), new THREE.MeshBasicMaterial({ map: makeDaySkyTex(), side: THREE.BackSide })));
-      const sun3D = new THREE.Mesh(new THREE.SphereGeometry(14, 32, 32), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-      sun3D.position.set(85, 115, -155);
-      const sunHalo = new THREE.Mesh(new THREE.SphereGeometry(25, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
-      sunHalo.position.copy(sun3D.position);
-      dayGroup.add(sun3D, sunHalo);
-      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 0.45, roughness: 0.9 });
-      const clouds = [];
-      for (let cl = 0; cl < 18; cl++) {
-        const cg = new THREE.Group();
-        const puffs = [[0, 0, 0, 5.5], [-4.5, -0.8, 1.2, 4.2], [4.8, -0.6, -1.0, 4.4], [1.5, 1.8, 0.5, 3.8], [-2.2, 1.4, -0.8, 3.6]];
-        puffs.forEach(([px, py, pz, pr]) => {
-          const pf = new THREE.Mesh(new THREE.DodecahedronGeometry(pr, 1), cloudMat);
-          pf.position.set(px, py, pz); cg.add(pf);
-        });
-        const ang = (cl / 18) * Math.PI * 2, dist = 75 + (cl % 3) * 35;
-        cg.position.set(Math.cos(ang) * dist, 58 + (cl % 4) * 11, Math.sin(ang) * dist);
-        dayGroup.add(cg); clouds.push(cg);
-      }
+      dayGroup.add(new THREE.Mesh(new THREE.SphereGeometry(315, 24, 16), new THREE.MeshBasicMaterial({ map: makeDaySkyTex(), side: THREE.BackSide, depthWrite: false })));
       scene.add(dayGroup);
+
       // Панорамная стеклянная шахта скоростного лифта от 1-го до 50-го этажа
       const liftShaft = new THREE.Mesh(
         new THREE.BoxGeometry(2.2, 28, 2.2),
@@ -753,7 +670,7 @@
       // === ВИНТАЖНЫЙ НЬЮ-ЙОРК 1960-Х (3–7 ЭТАЖЕЙ ВОКРУГ ПЛОЩАДИ, КАРНИЗЫ, БАЛЮСТРАДЫ, ПОЖАРНЫЕ КОЛОНКИ) ===
       const towers = [
         [-22, -16, 'БАР «НЕОН»', 'NY • 1964', '#D97757', 13.5, 9.2, 'cyber', 'cafe', 'Бродвей, д. 2', 'brownstone'],
-        [-22, 0,   'КАФЕ «САКУРА»', 'NY • 1962', '#38BDF8', 27.6, 10.2, 'wood', 'cafe', '5-я Авеню, д. 4', 'terrace_ny'],
+        [-22, 0,   'РЕСТОРАН «БАШКИРСКИЙ БАТЫР»', 'УФА • 1962', '#38BDF8', 27.6, 10.2, 'wood', 'cafe', 'пр. Октября, д. 4', 'terrace_ny'],
         [-22, 16,  'БУТИК ОДЕЖДЫ', 'NY • 1965', '#FACC15', 12.0, 9.0, 'glass', 'shop', 'Мэдисон, д. 6', 'brownstone'],
         [22, -16,  'КЛУБ «АКСИС»', 'NY • 1968', '#F472B6', 16.5, 9.6, 'cyber', 'cafe', 'Бродвей, д. 1', 'watertower'],
         [22, 0,    'MX-STEP • ШОУРУМ', 'NY • 1960', '#D97757', 19.5, 10.0, 'glass', 'office', 'пл. Создателей, д. 1', 'billboard_house'],
@@ -938,6 +855,26 @@
       battlePortal.add(pStep, pPillarL, pPillarR, pArch, pCore, pSign);
       scene.add(battlePortal);
       window._mirrorPortalCore = pCore;
+      // === 3D-ЛАВКА «НЕО-УФИМСКИЙ АСТРОЛОГ» (x = 9.5, z = -14.5) ===
+      const astroShop = new THREE.Group();
+      astroShop.position.set(9.5, 0, -14.5);
+      astroShop.rotation.y = -0.45;
+      const aBase = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.8, 0.25, 16), new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.6 }));
+      aBase.position.y = 0.125;
+      const aWalls = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.8, 12, 1, true, 0.55, Math.PI * 1.65), new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.5, side: THREE.DoubleSide }));
+      aWalls.position.y = 1.65;
+      const aDome = new THREE.Mesh(new THREE.SphereGeometry(2.3, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.75, roughness: 0.2 }));
+      aDome.position.y = 3.05;
+      const aRing = new THREE.Mesh(new THREE.TorusGeometry(2.32, 0.08, 8, 28), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      aRing.rotation.x = Math.PI / 2; aRing.position.y = 3.05;
+      const aGlobe = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 1), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true }));
+      aGlobe.position.set(0, 1.35, 0);
+      const aSign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('НЕО-УФИМСКИЙ АСТРОЛОГ', 'НАТАЛЬНАЯ КАРТА И ГРАФИКИ В СМАРТФОН', '#090d16', '#FACC15'), side: THREE.DoubleSide }));
+      aSign.position.set(0, 5.75, 0);
+      astroShop.add(aBase, aWalls, aDome, aRing, aGlobe, aSign);
+      scene.add(astroShop);
+      propColliders.push({ x: 9.5, z: -14.5, hx: 1.8, hz: 1.8 });
+
 
       // === ЗАЛ ЧЕМПИОНОВ: МУЗЕЙ 10 СКИНОВ И ОРУЖИЯ ПЕРЕД 4 ПОРТАЛАМИ СЛОЖНОСТИ (x = -120, z = 120) ===
       const hallGroup = new THREE.Group();
@@ -1273,24 +1210,43 @@
         const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
         const g = c.getContext('2d');
         g.clearRect(0, 0, 1024, 256);
-        const cols = ['#0f172a', '#1e1b4b', '#172554'];
-        const neons = ['#38bdf8', '#f472b6', '#facc15', '#a855f7'];
-        for (let x = 0; x < 1024; x += 28) {
-          const h = 75 + ((x * 17) % 155), w = 22 + ((x * 5) % 12);
-          g.fillStyle = cols[(x / 28) % cols.length];
+        // Дальний хребет зелёных гор в атмосферной дымке Макото Синкая
+        const mtnBack = g.createLinearGradient(0, 45, 0, 256);
+        mtnBack.addColorStop(0, '#047857'); mtnBack.addColorStop(0.55, '#065f46'); mtnBack.addColorStop(1, '#064e3b');
+        g.fillStyle = mtnBack;
+        g.beginPath(); g.moveTo(0, 256);
+        for (let mx = 0; mx <= 1024; mx += 32) {
+          const mh = 155 + Math.sin(mx * 0.012) * 48 + Math.cos(mx * 0.025) * 26;
+          g.lineTo(mx, 256 - mh);
+        }
+        g.lineTo(1024, 256); g.closePath(); g.fill();
+        // Ближние изумрудные холмы с солнечным подсветом вершин
+        g.fillStyle = '#10b981';
+        g.beginPath(); g.moveTo(0, 256);
+        for (let mx = 0; mx <= 1024; mx += 32) {
+          const mh = 115 + Math.cos(mx * 0.018) * 34 + Math.sin(mx * 0.031) * 18;
+          g.lineTo(mx, 256 - mh);
+        }
+        g.lineTo(1024, 256); g.closePath(); g.fill();
+        // Небоскрёбы Нео-Уфы в стиле Синкая перед зелёными горами
+        const cols = ['#1e293b', '#312e81', '#1e3a8a'];
+        const neons = ['#38bdf8', '#f472b6', '#fef08a', '#7dd3fc'];
+        for (let x = 0; x < 1024; x += 32) {
+          const h = 68 + ((x * 17) % 125), w = 22 + ((x * 5) % 10);
+          g.fillStyle = cols[(x / 32) % cols.length];
           g.fillRect(x, 256 - h, w, h);
-          const nc = neons[(x / 28) % neons.length];
+          const nc = neons[(x / 32) % neons.length];
           g.fillStyle = nc;
           g.fillRect(x + 2, 256 - h, 2, h);
-          g.fillRect(x + 2, 256 - h, w - 4, 3);
+          g.fillRect(x + 2, 256 - h, w - 4, 2.5);
           for (let wy = 264 - h; wy < 248; wy += 12) {
             if ((x + wy) % 3 !== 0) g.fillRect(x + 6, wy, w - 12, 3);
           }
-          if ((x / 28) % 3 === 0) g.fillRect(x + w / 2 - 1, 256 - h - 24, 2, 24);
         }
         const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(4, 1);
         return tx;
       }
+
       const cyberHorizon = new THREE.Mesh(
         new THREE.CylinderGeometry(118, 118, 68, 32, 1, true),
         new THREE.MeshBasicMaterial({ map: makeCyberHorizonTex(), transparent: true, side: THREE.BackSide, depthWrite: false })
@@ -1305,8 +1261,9 @@
 
       flushInstancedTrees();
 
-      // Пустые летние столики у Кафе «Сакура» (без старых примитивных ботов)
+      // Летняя веранда ресторана «Башкирский батыр» на чистом гранитном тротуаре
       const cafeGuests = [];
+
       [-2.2, 2.2].forEach((cz) => {
         const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.06, 16), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 0.75, 10), new THREE.MeshStandardMaterial({ color: 0x334155 }));
@@ -1714,7 +1671,7 @@ wLbl.position.set(0, 2.35, wz);
       npcs = [
         { name: 'Робот-патруль (Mike)', mesh: cop1, isCop: true, x: -2.6, z: -4.2, lines: ['Привет! Я робот Mike, слежу за порядком в MX-Оазисе!', 'Загляни в сундук трофеев рядом с центром площади!'] },
         { name: 'Гид Стойки Информации', mesh: make3DNpc('Suit.gltf', 1.08), isFaq: true, x: 0, z: -8.0, lines: ['Привет! Над нами светится табло «ИНФОРМАЦИЯ». Нажми «ДЕЙСТВИЕ», чтобы открыть FAQ!', 'За небоскрёбами открылся новый квартал: Пекарня, Сладости, Скины, Кузница и Таверна!'] },
-        { name: 'Бариста Сакуры (Leela)', mesh: make3DNpc('Leela.gltf', 0.34), x: -16.2, z: -1.5, lines: ['Добро пожаловать в Кафе «Сакура»! Поднимайся на лифте на 50-й этаж — там уютная терраса!', 'С террасы открывается вид на яркое Солнце днём и Луну ночью!'] },
+        { name: 'Хостес «Башкирского батыра» (Leela)', mesh: make3DNpc('Leela.gltf', 0.34), x: -16.2, z: -1.5, lines: ['Айда, заходи, учпочмак, чак чак и кумыс. Всё для тебя путник!', 'Поднимайся на панорамном лифте на террасу 50-го этажа — оттуда видны Уральские горы!'] },
         { name: 'Охранник Клуба (George)', mesh: make3DNpc('George.gltf', 0.34), x: 16.2, z: -15.5, lines: ['Клуб «Аксис» и Шоурум открыты! Роботизированная охрана на посту.', 'Обойди небоскрёбы справа — там открылись Кузница и Таверна!'] },
         { name: 'Стилист Бутика (Punk)', mesh: make3DNpc('Punk.gltf', 1.08), x: -16.2, z: 15.5, lines: ['Загляни в витрину Бутика Одежды или пройди за дом в Магазин «Скины»!', 'Подберём яркий киберпанк-образ для прогулок по Нео-Уфе!'] },
         { name: 'Пекарь и Кондитер (Worker)', mesh: make3DNpc('Worker.gltf', 1.08), x: -29.2, z: -7.0, lines: ['В нашей Пекарне и Сладостях только что из печи свежие круассаны и торты!', 'Заходи прямо внутрь здания — двери открыты!'] },
@@ -1997,9 +1954,9 @@ wLbl.position.set(0, 2.35, wz);
         mixers.forEach(mx => mx.update(0.016));
 
 
-        spaceGroup.rotation.y = t * 0.000009;
-        dayGroup.rotation.y = t * 0.000012;
-        planetBody.rotation.y = t * 0.00015;
+        spaceGroup.rotation.y = t * 0.000008;
+        dayGroup.rotation.y = t * 0.00001;
+
         if (Math.floor(t / 40) !== Math.floor((t - 16) / 40)) {
           infoCtx.fillStyle = '#060913'; infoCtx.fillRect(0, 0, 1024, 160);
           infoCtx.strokeStyle = '#38bdf8'; infoCtx.lineWidth = 10; infoCtx.strokeRect(8, 8, 1008, 144);
@@ -2749,6 +2706,92 @@ wLbl.position.set(0, 2.35, wz);
       updHud();
     }
 
+    function openAstrologerModal() {
+      const m = document.getElementById('vn-modal');
+      document.getElementById('vn-t').textContent = 'Лавка «Нео-уфимский астролог»';
+      document.getElementById('vn-b').innerHTML = `
+        <div style="font-size:12px;color:#5E5D59;margin-bottom:10px;">Введите точные данные рождения. Алгоритм рассчитает натальную карту, баланс стихий и сформирует готовый файл с графиками для вашего смартфона.</div>
+        <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px;">
+          <input id="ast-city" value="Уфа, Россия" placeholder="Место рождения (город, страна)" style="padding:9px 10px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
+          <input id="ast-year" type="number" value="1992" placeholder="Год" style="padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+          <input id="ast-month" type="number" min="1" max="12" value="6" placeholder="Месяц (1-12)" style="padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+          <input id="ast-day" type="number" min="1" max="31" value="15" placeholder="День" style="padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <input id="ast-hour" type="number" min="0" max="23" value="14" placeholder="Часы (0-23)" style="padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+          <input id="ast-min" type="number" min="0" max="59" value="30" placeholder="Минуты (0-59)" style="padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+        </div>
+      `;
+      const box = document.getElementById('vn-opts'); box.innerHTML = '';
+      const bGen = document.createElement('button'); bGen.className = 'vn-opt';
+      bGen.style.cssText = 'background:#D97757;color:#FFF;text-align:center;border-color:#D97757;';
+      bGen.textContent = 'Сформировать и скачать файл с графиками (-150 Искр)';
+      bGen.onclick = () => {
+        const city = (document.getElementById('ast-city').value || 'Уфа').trim();
+        const yr = parseInt(document.getElementById('ast-year').value || '1992', 10);
+        const mo = Math.max(1, Math.min(12, parseInt(document.getElementById('ast-month').value || '6', 10)));
+        const dy = Math.max(1, Math.min(31, parseInt(document.getElementById('ast-day').value || '15', 10)));
+        const hr = Math.max(0, Math.min(23, parseInt(document.getElementById('ast-hour').value || '12', 10)));
+        const mn = Math.max(0, Math.min(59, parseInt(document.getElementById('ast-min').value || '0', 10)));
+        if (getBlueSparks() < 150) { alert('Недостаточно Синих Искр (нужно 150). Соберите кристалл на площади или победите на арене!'); return; }
+        addBlueSparks(-150);
+        downloadAstroReport(city, yr, mo, dy, hr, mn);
+        m.style.display = 'none';
+      };
+      const bClose = document.createElement('button'); bClose.className = 'vn-opt'; bClose.style.textAlign = 'center'; bClose.textContent = 'Закрыть';
+      bClose.onclick = () => { m.style.display = 'none'; };
+      box.append(bGen, bClose);
+      m.style.display = 'flex';
+    }
+    function downloadAstroReport(city, yr, mo, dy, hr, mn) {
+      const signs = ['Козерог', 'Водолей', 'Рыбы', 'Овен', 'Телец', 'Близнецы', 'Рак', 'Лев', 'Дева', 'Весы', 'Скорпион', 'Стрелец'];
+      const cutoffs =;
+      const sunIdx = dy < cutoffs[mo - 1] ? (mo - 1) : (mo % 12);
+      const sunSign = signs[sunIdx];
+      const seed = (yr * 37 + mo * 13 + dy * 7 + hr * 5 + mn + city.length * 11);
+      const moonSign = signs[(sunIdx + (seed % 11) + 1) % 12];
+      const ascSign = signs[(Math.floor((hr * 60 + mn) / 120) + mo) % 12];
+      const fire = 20 + (seed % 35), earth = 18 + ((seed * 3) % 32), air = 18 + ((seed * 5) % 30), water = Math.max(10, 100 - fire - earth - air);
+      const sunDeg = (sunIdx * 30 + (dy % 29)) % 360;
+      const moonDeg = (sunDeg + 115 + (hr * 7)) % 360;
+      const jupDeg = (yr * 30 + mo * 12) % 360;
+      const pol = (deg, r) => [160 + r * Math.cos((deg - 90) * Math.PI / 180), 160 + r * Math.sin((deg - 90) * Math.PI / 180)];
+      const [sx, sy] = pol(sunDeg, 105), [mx, my] = pol(moonDeg, 88), [jx, jy] = pol(jupDeg, 72);
+      const htmlDoc = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Натальная карта • ${city}</title>
+      <style>body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f8fafc;padding:20px;max-width:680px;margin:0 auto;line-height:1.5}
+      .card{background:#111827;border:1px solid #1e293b;border-radius:16px;padding:18px;margin-bottom:16px}
+      h1{color:#facc15;font-size:22px;margin:0 0 6px}h2{color:#38bdf8;font-size:16px;margin:0 0 10px}
+      .tag{display:inline-block;background:#1e293b;color:#fef08a;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin:2px}
+      .bar{height:12px;border-radius:6px;background:#1e293b;overflow:hidden;margin:6px 0 12px}.fill{height:100%}</style></head><body>
+      <div class="card"><h1>Нео-уфимский астролог • Персональный паспорт</h1>
+      <div style="color:#94a3b8;font-size:13px;">Место: <b>${city}</b> • Дата: <b>${String(dy).padStart(2,'0')}.${String(mo).padStart(2,'0')}.${yr}</b> • Время: <b>${String(hr).padStart(2,'0')}:${String(mn).padStart(2,'0')}</b></div>
+      <div style="margin-top:10px;"><span class="tag">Солнце: ${sunSign}</span><span class="tag">Луна: ${moonSign}</span><span class="tag">Асцендент: ${ascSign}</span></div></div>
+      <div class="card" style="text-align:center;"><h2>1. Натальный круг и аспекты планет</h2>
+      <svg width="320" height="320" viewBox="0 0 320 320" style="max-width:100%;">
+        <circle cx="160" cy="160" r="142" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="160" cy="160" r="115" fill="none" stroke="#334155" stroke-width="1.5"/>
+        <circle cx="160" cy="160" r="60" fill="none" stroke="#1e293b" stroke-width="1"/>
+        <line x1="${sx}" y1="${sy}" x2="${mx}" y2="${my}" stroke="#facc15" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <line x1="${sx}" y1="${sy}" x2="${jx}" y2="${jy}" stroke="#38bdf8" stroke-width="1.5"/>
+        <circle cx="${sx}" cy="${sy}" r="8" fill="#facc15"/><text x="${sx}" y="${sy-12}" fill="#fef08a" font-size="11" text-anchor="middle">Солнце</text>
+        <circle cx="${mx}" cy="${my}" r="7" fill="#e2e8f0"/><text x="${mx}" y="${my-11}" fill="#e2e8f0" font-size="11" text-anchor="middle">Луна</text>
+        <circle cx="${jx}" cy="${jy}" r="7" fill="#f472b6"/><text x="${jx}" y="${jy-11}" fill="#f472b6" font-size="11" text-anchor="middle">Юпитер</text>
+      </svg></div>
+      <div class="card"><h2>2. График баланса четырёх стихий</h2>
+      <div>Огонь (Энергия и инициатива): <b>${fire}%</b></div><div class="bar"><div class="fill" style="width:${fire}%;background:#f97316;"></div></div>
+      <div>Земля (Практичность и финансы): <b>${earth}%</b></div><div class="bar"><div class="fill" style="width:${earth}%;background:#22c55e;"></div></div>
+      <div>Воздух (Интеллект и связи): <b>${air}%</b></div><div class="bar"><div class="fill" style="width:${air}%;background:#38bdf8;"></div></div>
+      <div>Вода (Интуиция и творчество): <b>${water}%</b></div><div class="bar"><div class="fill" style="width:${water}%;background:#a855f7;"></div></div></div>
+      <div class="card"><h2>3. Стратегический прогноз и рекомендации</h2>
+      <p>Ваше Солнце в знаке <b>${sunSign}</b> в сочетании с Асцендентом в знаке <b>${ascSign}</b> наделяет вас сильным лидерским потенциалом и способностью запускать масштабные проекты.</p>
+      <p>Луна в знаке <b>${moonSign}</b> подсказывает: лучшие решения приходят в спокойной обстановке после анализа фактов. В ближайшие 90 дней благоприятны новые партнёрства, обучение и цифровые инициативы.</p>
+      <div style="font-size:11px;color:#64748b;margin-top:12px;">Сформировано в экосистеме MX-Оазис 3D (Нео-Уфа)</div></div></body></html>`;
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `astro-map-${dy}-${mo}-${yr}.html`; a.click();
+    }
     function openFaqMenu() {
       openVnCard('Стойка Информации • FAQ MX-Оазиса', 'Выберите вопрос о правилах и возможностях мира:', [
         { label: 'В чём разница Синих и Оранжевых Искр?', fn: () => openVnCard('Двухконтурные Искры', 'Синие Искры — бесплатные бонусы за игры и квесты. Оранжевые Искры приобретаются по СБП и выводятся на карту по закону РФ (422-ФЗ) при наличии лицензии.', [{ label: 'Назад к FAQ', fn: openFaqMenu }]) },
@@ -2844,13 +2887,18 @@ wLbl.position.set(0, 2.35, wz);
 
         return;
       }
+      if (Math.hypot(player.x - 9.5, player.z + 14.5) < 4.2) {
+        openAstrologerModal();
+        return;
+      }
       if (player.x < -7.5 && Math.abs(player.z) < 6) {
-        openVnCard('Вход в Кафе «Сакура»', 'За панорамным стеклом горят тёплые лампы, пахнет корицей и играет спокойная музыка. Что выберете?', [
-          { label: 'Заказать латте и пирожное (-150 Синих Искр)', fn: () => { addBlueSparks(-150); openVnCard('Кафе «Сакура»', 'Вы отдохнули за деревянным столиком у окна. Атмосфера уюта восстановлена!', [{ label: 'Выйти на площадь' }]); } },
-          { label: 'Скоростной лифт на крышу (60м • Фото)', fn: () => toggleRoof(true) },
+        openVnCard('Ресторан «Башкирский батыр»', 'Айда, заходи, учпочмак, чак чак и кумыс. Всё для тебя путник! За панорамным стеклом горят тёплые огни и играет курай.', [
+          { label: 'Заказать учпочмак, чак-чак и кумыс (-120 Синих Искр)', fn: () => { addBlueSparks(-120); openVnCard('Ресторан «Башкирский батыр»', 'Вкуснейший горячий учпочмак, медовый чак-чак и свежий кумыс восстановили силы путника!', [{ label: 'Выйти на площадь' }]); } },
+          { label: 'Скоростной лифт на крышу (60м • Вид на горы)', fn: () => toggleRoof(true) },
           { label: 'Остаться на площади' }
         ]);
       } else if (player.x > 7.5 && Math.abs(player.z) < 6) {
+
         openVnCard('Первый этаж: MX-STEP • ШОУРУМ', 'Добро пожаловать в штаб-квартиру экосистемы MXPro! Здесь представлены все приложения и свежие новости платформы.', [
           { label: 'Новости и обновления (Ноябрь 2026)', fn: () => openVnCard('Новости MXPro / MX-Оазис', '1. Открыта Центральная площадь 360° с космосом.\n2. Запущена двухконтурная система Синих и Оранжевых Искр.\n3. Подключена генерация сцен из текста.', [{ label: 'Назад в Шоурум', fn: triggerAction }]) },
           { label: 'Наши приложения (MXPro 4.0 / MX-Step)', fn: () => openVnCard('Экосистема продуктов', '• MXPro 4.0 — студия академического аудита текста и симулятор Монте-Карло.\n• MX-Step — свайп-лента новелл 9:16.\n• MX-Оазис — 3D-мегаполис.', [{ label: 'Перейти в MX-Step', fn: () => location.href = 'step.html' }, { label: 'Назад', fn: triggerAction }]) },
@@ -2912,8 +2960,23 @@ wLbl.position.set(0, 2.35, wz);
       el.style.display = next ? 'block' : 'none';
       if (next) move = { x: 0, z: 0 };
     };
-    onkeydown = e => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); toggleBossMode(); return; } const k = e.key.toLowerCase();
+    onkeydown = e => {
+      if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); toggleBossMode(); return; }
+      const k = e.key.toLowerCase();
+      if (k === 'arrowup' || k === 'w' || k === 'ц') move.z = -1;
+      if (k === 'arrowdown' || k === 's' || k === 'ы') move.z = 1;
+      if (k === 'arrowleft' || k === 'a' || k === 'ф') move.x = -1;
+      if (k === 'arrowright' || k === 'd' || k === 'в') move.x = 1;
+      if (k === '1' && inArena) selectArenaWeapon('plasma');
+      if (k === '2' && inArena) selectArenaWeapon('rocket');
+      if (k === '3' && inArena) selectArenaWeapon('rail');
+      if ((k === 'q' || k === 'й') && window.doArenaDodge) window.doArenaDodge(-1);
+      if ((k === 'e' || k === 'у') && window.doArenaDodge) window.doArenaDodge(1);
+      if ((k === 'shift' || k === 'c' || k === 'с') && inArena && window.doArenaJump) window.doArenaJump();
+      if (k === ' ' && inArena) triggerAction();
+    };
     onkeyup = () => { move = { x: 0, z: 0 }; };
+
     window.toggleDayNight = function () {
       isNight = !isNight;
       const dayMode = !isNight;
