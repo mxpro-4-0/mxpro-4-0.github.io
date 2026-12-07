@@ -1648,13 +1648,13 @@
           hub.rotation.z = Math.PI / 2; hub.position.set(wx, 0.36, wz);
           car.add(wh, hub);
         });
-        const cz = -11.5 - idx * 5.2;
-        car.position.set(9.2, 0, cz); car.rotation.y = 0.12;
+        const cz = 4.5 + idx * 5.6;
+        car.position.set(11.2, 0, cz); car.rotation.y = 0;
         scene.add(car);
-        return { m: car, x: 9.2, z: cz };
+        return { m: car, x: 11.2, z: cz };
       });
-
       const walkers = [];
+
       function make3DNpc(file, scaleVal, isWalkerFlag) {
         const g = new THREE.Group();
         attachGlbModel(g, file, scaleVal, false, isWalkerFlag);
@@ -2729,19 +2729,36 @@
       document.getElementById('vn-t').textContent = 'Лавка «Нео-уфимский астролог»';
       document.getElementById('vn-b').innerHTML = `
         <div style="font-size:12px;color:#5E5D59;margin-bottom:10px;">Введите точные данные рождения. Алгоритм рассчитает натальную карту, баланс стихий и сформирует готовый файл с графиками для вашего смартфона.</div>
-        <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px;">
-          <input id="ast-city" value="Уфа, Россия" placeholder="Место рождения (город, страна)" style="padding:9px 10px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+        <div style="margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:700;color:#4A4945;margin-bottom:3px;">Место рождения (город, страна)</div>
+          <input id="ast-city" value="Уфа, Россия" placeholder="Уфа, Россия" style="width:100%;padding:9px 10px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
-          <input id="ast-year" type="number" value="1992" placeholder="Год" style="padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
-          <input id="ast-month" type="number" min="1" max="12" value="6" placeholder="Месяц (1-12)" style="padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
-          <input id="ast-day" type="number" min="1" max="31" value="15" placeholder="День" style="padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#4A4945;margin-bottom:3px;">Год</div>
+            <input id="ast-year" type="number" value="1992" style="width:100%;padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#4A4945;margin-bottom:3px;">Месяц (1-12)</div>
+            <input id="ast-month" type="number" min="1" max="12" value="6" style="width:100%;padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#4A4945;margin-bottom:3px;">День (1-31)</div>
+            <input id="ast-day" type="number" min="1" max="31" value="15" style="width:100%;padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+          </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
-          <input id="ast-hour" type="number" min="0" max="23" value="14" placeholder="Часы (0-23)" style="padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
-          <input id="ast-min" type="number" min="0" max="59" value="30" placeholder="Минуты (0-59)" style="padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#4A4945;margin-bottom:3px;">Часы рождения (0-23)</div>
+            <input id="ast-hour" type="number" min="0" max="23" value="14" style="width:100%;padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#4A4945;margin-bottom:3px;">Минуты рождения (0-59)</div>
+            <input id="ast-min" type="number" min="0" max="59" value="30" style="width:100%;padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
+          </div>
         </div>
       `;
+
       const box = document.getElementById('vn-opts'); box.innerHTML = '';
       const bGen = document.createElement('button'); bGen.className = 'vn-opt';
       bGen.style.cssText = 'background:#D97757;color:#FFF;text-align:center;border-color:#D97757;';
