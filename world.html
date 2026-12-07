@@ -104,6 +104,21 @@
     </div>
 
 
+    <button id="exit-arena-btn" onclick="exitArena()" style="display:none;position:fixed;top:52px;left:14px;z-index:16;padding:7px 14px;border-radius:12px;border:1px solid #EF4444;background:rgba(15,23,42,0.88);color:#FCA5A5;font-size:12px;font-weight:800;cursor:pointer;">Выйти с арены</button>
+    <div id="boss-stealth" onclick="toggleBossMode(false)" style="display:none;position:fixed;inset:0;z-index:9999;background:#F8FAFC;color:#0F172A;padding:28px;font-family:system-ui,sans-serif;overflow:auto;cursor:pointer;">
+      <div style="max-width:920px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #E2E8F0;padding-bottom:12px;margin-bottom:20px;">
+          <h2 style="font-size:18px;font-weight:700;">Сводный аналитический отчёт KPI • Q4 2026</h2>
+          <span style="font-size:12px;color:#64748B;">Нажмите Esc или кликните в любое место, чтобы вернуться</span>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;background:#FFF;border:1px solid #CBD5E1;">
+          <tr style="background:#F1F5F9;text-align:left;"><th style="padding:10px;border:1px solid #CBD5E1;">Подразделение</th><th style="padding:10px;border:1px solid #CBD5E1;">План</th><th style="padding:10px;border:1px solid #CBD5E1;">Факт</th><th style="padding:10px;border:1px solid #CBD5E1;">Выполнение</th></tr>
+          <tr><td style="padding:10px;border:1px solid #CBD5E1;">Департамент цифровой инфраструктуры</td><td style="padding:10px;border:1px solid #CBD5E1;">14 200</td><td style="padding:10px;border:1px solid #CBD5E1;">14 890</td><td style="padding:10px;border:1px solid #CBD5E1;color:#15803D;font-weight:700;">104.8%</td></tr>
+          <tr><td style="padding:10px;border:1px solid #CBD5E1;">Отдел регионального развития</td><td style="padding:10px;border:1px solid #CBD5E1;">9 500</td><td style="padding:10px;border:1px solid #CBD5E1;">9 640</td><td style="padding:10px;border:1px solid #CBD5E1;color:#15803D;font-weight:700;">101.5%</td></tr>
+          <tr><td style="padding:10px;border:1px solid #CBD5E1;">Центр клиентских сервисов</td><td style="padding:10px;border:1px solid #CBD5E1;">21 000</td><td style="padding:10px;border:1px solid #CBD5E1;">20 580</td><td style="padding:10px;border:1px solid #CBD5E1;color:#B45309;font-weight:700;">98.0%</td></tr>
+        </table>
+      </div>
+    </div>
     <div id="npc-speech"></div>
     <div id="crosshair" style="display:none;position:fixed;top:44%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;z-index:14;pointer-events:none;">
       <div style="position:absolute;top:13px;left:0;width:9px;height:2px;background:#38BDF8;box-shadow:0 0 6px #38BDF8;"></div>
@@ -1417,27 +1432,32 @@
         const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6, roughness: 0.35 });
         const trimMat = new THREE.MeshBasicMaterial({ color: pal.trim });
         const skinMat = new THREE.MeshStandardMaterial({ color: pal.isCyborg ? 0x334155 : 0xfde6d8, roughness: 0.45 });
-        // Плавные округлые конечности (цилиндры + сферические суставы и ботинки — никаких квадратов!)
-        const makeSmoothLimb = (rTop, rBot, len, py, isArm) => {
-          const piv = new THREE.Group();
-          const joint = new THREE.Mesh(new THREE.SphereGeometry(rTop * 1.08, 12, 10), bodyMat);
-          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, len, 14), bodyMat);
-          shaft.position.y = py;
-          const cuff = new THREE.Mesh(new THREE.TorusGeometry(rBot * 1.02, 0.018, 8, 16), trimMat);
-          cuff.rotation.x = Math.PI / 2; cuff.position.y = py * 1.75;
-          piv.add(joint, shaft, cuff);
+        const makeJointedLimb = (rTop, rMid, rBot, upperLen, lowerLen, isArm) => {
+          const upperPiv = new THREE.Group();
+          const jointTop = new THREE.Mesh(new THREE.SphereGeometry(rTop * 1.08, 12, 10), bodyMat);
+          const upperShaft = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rMid, upperLen, 14), bodyMat);
+          upperShaft.position.y = -upperLen / 2;
+          const lowerPiv = new THREE.Group();
+          lowerPiv.position.y = -upperLen;
+          const jointMid = new THREE.Mesh(new THREE.SphereGeometry(rMid * 1.08, 10, 10), darkMat);
+          const lowerShaft = new THREE.Mesh(new THREE.CylinderGeometry(rMid, rBot, lowerLen, 14), isArm ? skinMat : bodyMat);
+          lowerShaft.position.y = -lowerLen / 2;
+          const cuff = new THREE.Mesh(new THREE.TorusGeometry(rBot * 1.04, 0.018, 8, 16), trimMat);
+          cuff.rotation.x = Math.PI / 2; cuff.position.y = -lowerLen * 0.82;
+          lowerPiv.add(jointMid, lowerShaft, cuff);
           if (isArm) {
-            const hand = new THREE.Mesh(new THREE.SphereGeometry(rBot * 1.15, 10, 10), skinMat);
-            hand.position.y = -len; piv.add(hand);
+            const hand = new THREE.Mesh(new THREE.SphereGeometry(rBot * 1.18, 10, 10), skinMat);
+            hand.position.y = -lowerLen; lowerPiv.add(hand);
           } else {
-            const boot = new THREE.Mesh(new THREE.CylinderGeometry(rBot * 1.05, rBot * 1.25, 0.16, 12), darkMat);
-            boot.position.set(0, -len + 0.04, 0.04); piv.add(boot);
+            const boot = new THREE.Mesh(new THREE.CylinderGeometry(rBot * 1.06, rBot * 1.28, 0.16, 12), darkMat);
+            boot.position.set(0, -lowerLen + 0.04, 0.045); lowerPiv.add(boot);
           }
-          return piv;
+          upperPiv.add(jointTop, upperShaft, lowerPiv);
+          upperPiv.userData.lower = lowerPiv;
+          return upperPiv;
         };
-        const legL = makeSmoothLimb(0.095, 0.072, 0.78, -0.39, false); legL.position.set(-0.13, 0.78, 0);
-        const legR = makeSmoothLimb(0.095, 0.072, 0.78, -0.39, false); legR.position.set(0.13, 0.78, 0);
-        // Анатомический торс (коническая грудная клетка + пояс + реактор + плащ сзади)
+        const legL = makeJointedLimb(0.096, 0.08, 0.068, 0.4, 0.38, false); legL.position.set(-0.13, 0.78, 0);
+        const legR = makeJointedLimb(0.096, 0.08, 0.068, 0.4, 0.38, false); legR.position.set(0.13, 0.78, 0);
         const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.22, 16), darkMat); pelvis.position.y = 0.84;
         const belt = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.024, 8, 20), trimMat); belt.rotation.x = Math.PI / 2; belt.position.y = 0.92;
         const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.19, 0.52, 18), bodyMat); chest.scale.set(1.12, 1, 0.76); chest.position.y = 1.18;
@@ -1445,30 +1465,59 @@
         const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.36, 0.88, 14, 1, true, Math.PI * 0.72, Math.PI * 0.56), new THREE.MeshStandardMaterial({ color: pal.body, side: THREE.DoubleSide, roughness: 0.6 }));
         cape.position.set(0, 0.98, -0.06);
         const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 0.14, 12), skinMat); neck.position.y = 1.48;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 18), skinMat); head.scale.set(0.92, 1.06, 0.96); head.position.y = 1.68;
-        const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.202, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), new THREE.MeshStandardMaterial({ color: pal.hair, roughness: 0.55 }));
-        hairCap.position.set(0, 1.7, -0.02);
-        const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.185, 0.075, 16, 1, true, -0.65, 1.3), new THREE.MeshBasicMaterial({ color: pal.visor, side: THREE.DoubleSide }));
-        visor.position.set(0, 1.69, 0.02);
+        const headGroup = new THREE.Group(); headGroup.position.y = 1.68;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 18), skinMat); head.scale.set(0.92, 1.06, 0.96);
+        const hairMat = new THREE.MeshStandardMaterial({ color: pal.hair, roughness: 0.52 });
+        const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.204, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.6), hairMat);
+        hairCap.position.set(0, 0.02, -0.02);
+        const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const eyeIrisMat = new THREE.MeshBasicMaterial({ color: pal.visor });
+        [-0.068, 0.068].forEach(ex => {
+          const ew = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), eyeWhiteMat);
+          ew.scale.set(0.9, 1.25, 0.45); ew.position.set(ex, 0.01, 0.168);
+          const ei = new THREE.Mesh(new THREE.SphereGeometry(0.023, 10, 10), eyeIrisMat);
+          ei.scale.set(0.9, 1.25, 0.5); ei.position.set(ex, 0.008, 0.178);
+          headGroup.add(ew, ei);
+        });
+        if (fileName === 'Punk.gltf' || fileName === 'Leela.gltf') {
+          [-0.17, 0.17].forEach(tx => {
+            const tail = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.36, 8), hairMat);
+            tail.position.set(tx, -0.04, -0.08); tail.rotation.z = tx < 0 ? 0.32 : -0.32;
+            headGroup.add(tail);
+          });
+        }
+        headGroup.add(head, hairCap);
         const shL = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), trimMat); shL.position.set(-0.31, 1.41, 0);
         const shR = shL.clone(); shR.position.x = 0.31;
-        const armL = makeSmoothLimb(0.072, 0.056, 0.6, -0.3, true); armL.position.set(-0.32, 1.4, 0);
-        const armR = makeSmoothLimb(0.072, 0.056, 0.6, -0.3, true); armR.position.set(0.32, 1.4, 0);
-        targetGroup.add(legL, legR, pelvis, belt, chest, chestCore, cape, neck, head, hairCap, visor, shL, shR, armL, armR);
+        const armL = makeJointedLimb(0.072, 0.06, 0.052, 0.31, 0.29, true); armL.position.set(-0.32, 1.4, 0);
+        const armR = makeJointedLimb(0.072, 0.06, 0.052, 0.31, 0.29, true); armR.position.set(0.32, 1.4, 0);
+        targetGroup.add(legL, legR, pelvis, belt, chest, chestCore, cape, neck, headGroup, shL, shR, armL, armR);
         if (pal.isCyborg) {
-          const h1 = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.34, 10), trimMat); h1.position.set(-0.13, 1.96, 0); h1.rotation.z = 0.22;
-          const h2 = h1.clone(); h2.position.x = 0.13; h2.rotation.z = -0.22; targetGroup.add(h1, h2);
+          const h1 = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.34, 10), trimMat); h1.position.set(-0.13, 0.28, 0); h1.rotation.z = 0.22;
+          const h2 = h1.clone(); h2.position.x = 0.13; h2.rotation.z = -0.22; headGroup.add(h1, h2);
         }
         if (pal.isGuard) {
-          // Строгий берет и энергетическая алебарда-копьё охранника портала
           const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.19, 0.09, 16), new THREE.MeshStandardMaterial({ color: 0x1e3a8a }));
-          beret.position.set(0.02, 1.86, 0); beret.rotation.z = -0.14;
+          beret.position.set(0.02, 0.18, 0); beret.rotation.z = -0.14;
+          headGroup.add(beret);
+          const halberdGrp = new THREE.Group();
           const halberd = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 2.35, 10), darkMat);
-          halberd.position.set(0.44, 1.18, 0.18);
+          halberd.position.set(0, 0.55, 0);
           const blade = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.36, 6), trimMat);
-          blade.position.set(0.44, 2.42, 0.18);
-          targetGroup.add(beret, halberd, blade);
+          blade.position.set(0, 1.82, 0);
+          halberdGrp.add(halberd, blade);
+          halberdGrp.position.set(0, -0.28, 0.06);
+          halberdGrp.rotation.x = 0.42;
+          if (armR.userData.lower) {
+            armR.rotation.set(-0.42, 0, -0.06);
+            armR.userData.lower.rotation.x = -0.65;
+            armR.userData.lower.add(halberdGrp);
+          } else {
+            halberdGrp.position.set(0.32, 0.9, 0.22);
+            targetGroup.add(halberdGrp);
+          }
         }
+
         if (isHeroFlag) {
           heroGunHolder.position.set(0, 1.14, 0.44);
           heroGunHolder.rotation.set(0, 0, 0);
@@ -1477,9 +1526,11 @@
           if (window._equipHeroWeapon) window._equipHeroWeapon(curWeapon);
         }
         const state = {
-          g: targetGroup, legL, legR, armL, armR, chest, head, cape,
-          isHero: !!isHeroFlag, moving: !!isWalkerFlag, phase: Math.random() * 6.28
+          g: targetGroup, legL, legR, armL, armR, chest, head: headGroup, cape,
+          isHero: !!isHeroFlag, isGuard: !!pal.isGuard, moving: !!isWalkerFlag, phase: Math.random() * 6.28,
+          lastX: targetGroup.position.x, lastZ: targetGroup.position.z
         };
+
         targetGroup.userData.idleAct = { play: () => { state.moving = false; }, stop: () => {} };
         targetGroup.userData.stepAct = { play: () => { state.moving = true; state.fast = false; }, stop: () => {} };
         targetGroup.userData.walkAct = { play: () => { state.moving = true; state.fast = true; }, stop: () => {} };
@@ -1491,29 +1542,47 @@
               const nowT = performance.now() * 0.011;
               procCharacters.forEach(c => {
                 if (!c.g.parent) return;
+                const movedDist = Math.hypot(c.g.position.x - c.lastX, c.g.position.z - c.lastZ);
+                c.lastX = c.g.position.x; c.lastZ = c.g.position.z;
+                const actuallyMoving = c.moving && (movedDist > 0.002 || (c.isHero && (Math.abs(move.x) + Math.abs(move.z) > 0.05)));
                 const breath = Math.sin(nowT * 0.28 + c.phase);
                 if (c.chest) {
                   c.chest.scale.set(1.12 + breath * 0.025, 1 + breath * 0.015, 0.76 + breath * 0.03);
                   c.chest.position.y = 1.18 + breath * 0.012;
                 }
-                if (c.moving) {
+                if (actuallyMoving) {
                   const spd = c.fast ? 1.32 : 0.92;
                   const sw = Math.sin(nowT * spd + c.phase) * (c.fast ? 0.68 : 0.44);
                   const bounce = Math.abs(Math.cos(nowT * spd + c.phase)) * (c.fast ? 0.045 : 0.025);
                   c.legL.rotation.x = sw; c.legR.rotation.x = -sw;
+                  if (c.legL.userData.lower) c.legL.userData.lower.rotation.x = Math.max(0, -sw) * 0.95;
+                  if (c.legR.userData.lower) c.legR.userData.lower.rotation.x = Math.max(0, sw) * 0.95;
                   if (c.head) {
                     c.head.position.y = 1.68 + bounce;
                     c.head.rotation.y = Math.sin(nowT * 0.35 + c.phase) * 0.08;
                   }
                   if (c.cape) c.cape.rotation.x = 0.14 + bounce * 2.2;
                   if (c.isHero && inArena) {
-                    c.armL.rotation.set(-1.35, -0.45, 0);
-                    c.armR.rotation.set(-1.35, 0.45, 0);
+                    c.armL.rotation.set(-1.1, -0.45, 0);
+                    c.armR.rotation.set(-1.1, 0.45, 0);
+                    if (c.armL.userData.lower) c.armL.userData.lower.rotation.x = -0.35;
+                    if (c.armR.userData.lower) c.armR.userData.lower.rotation.x = -0.35;
+                  } else if (c.isGuard) {
+                    c.armL.rotation.x = breath * 0.025;
+                    if (c.armL.userData.lower) c.armL.userData.lower.rotation.x = -0.08;
+                    c.armR.rotation.set(-0.42, 0, -0.06);
+                    if (c.armR.userData.lower) c.armR.userData.lower.rotation.x = -0.65 + breath * 0.02;
                   } else {
-                    c.armL.rotation.x = -sw * 0.78; c.armR.rotation.x = sw * 0.78;
+                    c.armL.rotation.x = breath * 0.035;
+                    c.armR.rotation.x = -breath * 0.035;
+                    if (c.armL.userData.lower) c.armL.userData.lower.rotation.x = -0.08;
+                    if (c.armR.userData.lower) c.armR.userData.lower.rotation.x = -0.08;
                   }
+
                 } else {
-                  c.legL.rotation.x *= 0.85; c.legR.rotation.x *= 0.85;
+                  c.legL.rotation.x = 0; c.legR.rotation.x = 0;
+                  if (c.legL.userData.lower) c.legL.userData.lower.rotation.x = 0;
+                  if (c.legR.userData.lower) c.legR.userData.lower.rotation.x = 0;
                   if (c.head) {
                     c.head.position.y = 1.68 + breath * 0.012;
                     c.head.rotation.y = Math.sin(nowT * 0.16 + c.phase) * 0.14;
@@ -1521,17 +1590,22 @@
                   }
                   if (c.cape) c.cape.rotation.x = 0.04 + breath * 0.03;
                   if (c.isHero && inArena) {
-                    c.armL.rotation.set(-1.35, -0.45, 0);
-                    c.armR.rotation.set(-1.35, 0.45, 0);
+                    c.armL.rotation.set(-1.1, -0.45, 0);
+                    c.armR.rotation.set(-1.1, 0.45, 0);
+                    if (c.armL.userData.lower) c.armL.userData.lower.rotation.x = -0.35;
+                    if (c.armR.userData.lower) c.armR.userData.lower.rotation.x = -0.35;
                   } else {
-                    c.armL.rotation.x = breath * 0.045;
-                    c.armR.rotation.x = -breath * 0.045;
+                    c.armL.rotation.x = breath * 0.035;
+                    c.armR.rotation.x = -breath * 0.035;
+                    if (c.armL.userData.lower) c.armL.userData.lower.rotation.x = -0.08;
+              
                   }
                 }
               });
             }
           });
         }
+
 
       }
       // Два строгих охранника с алебардами по бокам Зеркального портала
@@ -1942,14 +2016,17 @@ wLbl.position.set(0, 2.35, wz);
         rider.rotation.y = t * 0.0008; rider.position.y = Math.sin(t * 0.003) * 0.12;
         tsMat.map = novelArts[Math.floor(t / 4500) % novelArts.length];
         const isDesktop = !('ontouchstart' in window);
-        if ((inArena || isDesktop) && Math.abs(move.x) > 0.08) {
-          camYaw -= move.x * (inArena ? 0.052 : 0.045);
+        if (isDesktop && !inArena && Math.abs(move.x) > 0.08) {
+          camYaw -= move.x * 0.045;
         }
         const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw), rgtX = Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
-        const moveSpd = inArena ? (0.18 + getHeroUpgrades().spd * 0.018) : (0.125 + getHeroUpgrades().spd * 0.01);
-        const strafeAmt = (inArena || isDesktop) ? 0 : move.x;
+        if (window._fragBoost > 0) window._fragBoost--;
+        const boostMult = window._fragBoost > 0 ? 1.24 : 1.0;
+        const moveSpd = (inArena ? (0.185 + getHeroUpgrades().spd * 0.018) : (0.125 + getHeroUpgrades().spd * 0.01)) * boostMult;
+        const strafeAmt = (isDesktop && !inArena) ? 0 : move.x;
         const stepDx = (rgtX * strafeAmt - fwdX * move.z) * moveSpd;
         const stepDz = (rgtZ * strafeAmt - fwdZ * move.z) * moveSpd;
+
         for (let sub = 0; sub < 2; sub++) {
           const nx = player.x + stepDx * 0.5;
           const nz = player.z + stepDz * 0.5;
@@ -2166,20 +2243,25 @@ wLbl.position.set(0, 2.35, wz);
                 if (sh.wType === 'rocket') camShake = 0.28;
                 if (hit.hpBar) updateHpBarSprite(hit.hpBar, hit.hp, 150);
                 if (sh.wType !== 'rail') sh.life = 0;
+                const stHit = getBattleStats(); stHit.hits = (stHit.hits || 0) + 1;
+                localStorage.setItem('mxs_wot_stats', JSON.stringify(stHit));
                 if (hit.hp <= 0) {
                   hit.m.visible = false; arenaScore++;
+                  const maxArenaHp = 300 + getHeroUpgrades().hp * 50;
+                  arenaHp = Math.min(maxArenaHp, arenaHp + 40);
+                  window._fragBoost = 90;
+                  updHud();
                   triggerQuakeStreak(arenaScore);
-
-
-                  if (arenaEnemies.every(e => e.hp <= 0)) {
-                    const newWins = getArenaWins() + 1;
-                    localStorage.setItem('mxs_arena_wins', String(newWins));
-                    addBlueSparks(300);
-                    const gotBadge = newWins === 5 ? '\n\n🏆 ПОЗДРАВЛЯЕМ! Вам присвоен почётный нагрудный значок «Защитник Нео-Уфы»!' : `\nПрогресс до значка «Защитник Нео-Уфы»: ${Math.min(5, newWins)} / 5 побед.`;
-                    exitArena();
-                    openVnCard('Победа в Секторе Омега! (+300 Синих Искр)', `Вы очистили арену от противников! Всего побед: ${newWins}.${gotBadge}`, [{ label: 'Продолжить' }]);
+                  if (arenaScore >= arenaEnemies.length) {
+                    const wins = getArenaWins() + 1;
+                    localStorage.setItem('mxs_arena_wins', String(wins));
+                    const stWin = getBattleStats(); stWin.battles = (stWin.battles || 0) + 1; stWin.wins = (stWin.wins || 0) + 1;
+                    localStorage.setItem('mxs_wot_stats', JSON.stringify(stWin));
+                    addBlueSparks(250);
+                    setTimeout(() => { exitArena(); openVnCard('Победа на Арене!', `Вы уничтожили всех противников! Награда: +250 Синих Искр.\nВсего побед на арене: ${wins}.`, [{ label: 'Отлично!' }]); }, 350);
                   }
                 }
+
               }
             } else if (Math.hypot(player.x - sh.m.position.x, player.z - sh.m.position.z) < 0.95 && player.y < 2.2) {
               arenaHp = Math.max(0, arenaHp - 12); sh.life = 0; camShake = 0.24; hapticPulse([35, 30, 35]); updHud();
@@ -2348,11 +2430,14 @@ wLbl.position.set(0, 2.35, wz);
         const wheelEl = document.getElementById('weapon-wheel');
         const radarEl = document.getElementById('arena-radar');
         const crossEl = document.getElementById('crosshair');
+        const exitBtnEl = document.getElementById('exit-arena-btn');
         if (dodgeEl) dodgeEl.style.display = active ? 'flex' : 'none';
         if (jumpEl) jumpEl.style.display = active ? 'block' : 'none';
         if (wheelEl) wheelEl.style.display = active ? 'block' : 'none';
         if (radarEl) radarEl.style.display = active ? 'block' : 'none';
         if (crossEl) crossEl.style.display = active ? 'block' : 'none';
+        if (exitBtnEl) exitBtnEl.style.display = active ? 'block' : 'none';
+
 
 
 
@@ -2681,8 +2766,11 @@ wLbl.position.set(0, 2.35, wz);
           else return;
         }
         arenaAmmo[curWeapon] = Math.max(0, (arenaAmmo[curWeapon] || 0) - 1);
+        const stShot = getBattleStats(); stShot.shots = (stShot.shots || 0) + 1;
+        localStorage.setItem('mxs_wot_stats', JSON.stringify(stShot));
         window._gunRecoil = 0.14;
         updHud();
+
         const yaw = window._camYaw || 0;
         let dirX = -Math.sin(yaw), dirZ = -Math.cos(yaw);
         // Умный авто-доводчик прицела (Aim Assist) на ближайшего врага в секторе обзора
@@ -2817,7 +2905,14 @@ wLbl.position.set(0, 2.35, wz);
       openVnCard('Порталы Нео-Уфы • Улицы и Шоурумы', 'Мгновенное перемещение по улицам мегаполиса:', pts.map(p => ({ label: p.name, fn: p.fn })).concat([{ label: 'Закрыть' }]));
     }
 
-    onkeydown = e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w' || k === 'ц') move.z = -1; if (k === 'arrowdown' || k === 's' || k === 'ы') move.z = 1; if (k === 'arrowleft' || k === 'a' || k === 'ф') move.x = -1; if (k === 'arrowright' || k === 'd' || k === 'в') move.x = 1; if (k === '1' && inArena) selectArenaWeapon('plasma'); if (k === '2' && inArena) selectArenaWeapon('rocket'); if (k === '3' && inArena) selectArenaWeapon('rail'); if (k === 'q' || k === 'й') window.doArenaDodge && window.doArenaDodge(-1); if (k === 'e' || k === 'у') window.doArenaDodge && window.doArenaDodge(1); if ((k === 'shift' || k === 'c' || k === 'с') && inArena) window.doArenaJump && window.doArenaJump(); if (k === ' ' && inArena) triggerAction(); };
+    window.toggleBossMode = function (forceState) {
+      const el = document.getElementById('boss-stealth');
+      if (!el) return;
+      const next = typeof forceState === 'boolean' ? forceState : (el.style.display === 'none');
+      el.style.display = next ? 'block' : 'none';
+      if (next) move = { x: 0, z: 0 };
+    };
+    onkeydown = e => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); toggleBossMode(); return; } const k = e.key.toLowerCase();
     onkeyup = () => { move = { x: 0, z: 0 }; };
     window.toggleDayNight = function () {
       isNight = !isNight;
