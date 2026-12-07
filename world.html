@@ -153,7 +153,8 @@
 
   <script>
     let player = { x: 0, z: 11, y: 0 }, npcs = [], move = { x: 0, z: 0 }, animId = null, isNight = false;
-    let inArena = false, arenaTeam = 'humans', arenaHp = 100, arenaScore = 0, arenaEnemies = [], arenaShots = [];
+    let inArena = false, inHall = false, curDifficulty = 'normal', arenaTeam = 'humans', arenaHp = 100, arenaScore = 0, arenaEnemies = [], arenaShots = [];
+
     const SPR = {};
 
 
@@ -774,17 +775,9 @@
             [[-bw / 2, bp], [bw / 2, bp], [bp, -bw / 2], [bp, bw / 2]].forEach(([px, pz]) => {
               window._balCoords.push([bx + px, bh + 0.85, bz + pz]);
             });
-     if (window._balCoords && window._balCoords.length) {
-        const balInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.14, 0.72, 6), stoneMatNY, window._balCoords.length);
-        const dummyB = new THREE.Object3D();
-        window._balCoords.forEach(([x, y, z], idx) => { dummyB.position.set(x, y, z); dummyB.updateMatrix(); balInst.setMatrixAt(idx, dummyB.matrix); });
-        balInst.instanceMatrix.needsUpdate = true;
-        scene.add(balInst);
-      }
-
-
           }
         }
+
 
 
         // Деревянная водонапорная башня на крыше в стиле старого Нью-Йорка 1960-х
@@ -847,6 +840,14 @@
           spawn3DTree(sx, bz + 4.4, i % 2 === 1);
         }
       });
+      if (window._balCoords && window._balCoords.length) {
+        const balInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.14, 0.72, 6), stoneMatNY, window._balCoords.length);
+        const dummyB = new THREE.Object3D();
+        window._balCoords.forEach(([x, y, z], idx) => { dummyB.position.set(x, y, z); dummyB.updateMatrix(); balInst.setMatrixAt(idx, dummyB.matrix); });
+        balInst.instanceMatrix.needsUpdate = true;
+        scene.add(balInst);
+        window._balCoords = [];
+      }
 
 
 
@@ -1569,7 +1570,7 @@ wLbl.position.set(0, 2.35, wz);
         hallGroup.add(wpPed, wm, wLbl);
         hallSpinners.push(wm);
       });
-      let inHall = false, curDifficulty = 'normal';
+      inHall = false; curDifficulty = 'normal';
       window.enterChampionsHall = function () {
         inHall = true; inArena = false; onRoof = false;
         player.x = -120; player.z = 135; player.y = 0.08;
@@ -2408,18 +2409,6 @@ wLbl.position.set(0, 2.35, wz);
           heroSkinAura.add(h1, h2);
         }
       }
-        if (inHall) {
-          hallSpinners.forEach(sp => { sp.rotation.y += 0.025; });
-          if (Math.hypot(player.x + 120, player.z - 138.5) < 2.2) { inHall = false; player.x = -8.5; player.z = -12.0; player.y = 0; updHud(); }
-          const nearP = (window._hallDiffPortals || []).find(dp => Math.hypot(player.x - dp.x, player.z - dp.z) < 2.1);
-          if (nearP && !window._hallModalLock) { window._hallModalLock = true; curDifficulty = nearP.id; openArenaLobby(); setTimeout(() => { window._hallModalLock = false; }, 1800); }
-        }
-        if (onRoof && Math.hypot(player.x + 24.7, player.z) < 1.35) {
-          toggleRoof(false); player.x = -16.2; player.z = 0;
-        }
-
-
-
     window.startArenaBattle = function (team, mapId, skinCfg) {
         const upg = getHeroUpgrades();
         const diffHpMap = { easy: 100, normal: 150, hard: 210, nightmare: 280 };
