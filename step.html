@@ -786,9 +786,11 @@
         im.src = photoData; im.style.display = 'block';
         document.getElementById('img-tools').style.display = 'flex';
         showToast('Кадр 9:16 готов (GigaChat / Kandinsky)!');
-      } catch (e) {
-        showToast('Ответ сервера: ' + (e.message || e));
-      }
+        } catch (e) {
+          alert('Ошибка OpenRouter на кадре ' + (i + 1) + ':\n\n' + (e.message || e));
+          stopShedevr = true;
+        }
+
       btn.textContent = 'ИИ-кадр 9:16 (30 Искр)'; btn.disabled = false;
     }
 
