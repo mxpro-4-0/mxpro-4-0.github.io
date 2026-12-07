@@ -17,16 +17,8 @@
   <title>MX-Оазис 3D — Неоновый мегаполис, открытый мир и боевые арены</title>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <style>
-
-
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
     html, body { font-family:system-ui,-apple-system,sans-serif; background:#FAF9F5; color:#141413; overflow:hidden; height:100vh; overscroll-behavior:none; touch-action:none; }
     #ui-book { position:fixed; inset:0; z-index:20; background:#FAF9F5; display:none; flex-direction:column; padding:20px 16px; max-width:560px; margin:0 auto; }
@@ -164,48 +156,6 @@
     let inArena = false, arenaTeam = 'humans', arenaHp = 100, arenaScore = 0, arenaEnemies = [], arenaShots = [];
     const SPR = {};
 
-    function loadCleanSprite(key, src, cutBg) {
-      const im = new Image();
-      im.onload = () => {
-        if (!cutBg) { SPR[key] = im; return; }
-        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
-        const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-        const w = c.width, h = c.height, d = g.getImageData(0, 0, w, h), p = d.data;
-        const vis = new Uint8Array(w * h), q = [0, w - 1, (h - 1) * w, w * h - 1];
-        const lum = idx => (p[idx * 4] + p[idx * 4 + 1] + p[idx * 4 + 2]) / 3;
-        while (q.length) {
-          const idx = q.pop();
-          if (idx < 0 || idx >= w * h || vis[idx] || lum(idx) < 205) continue;
-          vis[idx] = 1; p[idx * 4 + 3] = lum(idx) > 232 ? 0 : Math.round((232 - lum(idx)) * 6);
-          const x = idx % w;
-          if (x > 0) q.push(idx - 1); if (x < w - 1) q.push(idx + 1);
-          q.push(idx - w, idx + w);
-        }
-        g.putImageData(d, 0, 0);
-        let x0 = w, y0 = h, x1 = 0, y1 = 0;
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (p[(y * w + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-        if (x1 > x0 && y1 > y0) {
-          const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
-          out.getContext('2d').drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
-          SPR[key] = out;
-        } else SPR[key] = c;
-      };
-      im.src = src + '?v=3';
-    }
-
-    loadCleanSprite('hero', 'hero.png', true);
-    loadCleanSprite('npc1', 'npc1.png', true);
-    loadCleanSprite('npc2', 'npc2.png', true);
-    loadCleanSprite('house', 'house.png', true);
-    loadCleanSprite('school', 'school.png', true);
-    loadCleanSprite('kiber', 'kiber.png', true);
-    loadCleanSprite('castle', 'castle.png', true);
-    loadCleanSprite('station', 'station.png', true);
-    loadCleanSprite('tree', 'tree.png', true);
-    loadCleanSprite('tower', 'tower.png', false);
-    loadCleanSprite('cops', 'cops.png', true);
-
-
 
     const PRESETS = [
       'Тёплый летний закат у моря. По улочке кружатся лепестки сакуры. Пекарь Артур у пекарни говорит: «Свежие булочки с корицей уже готовы!». Художник Алиса у фонаря улыбается: «Какой золотой свет над заливом!».',
@@ -306,14 +256,13 @@
       for (let y = 0; y < 512; y += 16) {
         const off = (y / 16) % 2 ? 10 : 0;
         for (let x = -12; x < 512; x += 20) {
-          g.fillStyle = stoneCols[(x * 7 + y * 11) % stoneCols.length];
-          g.beginPath();
-          g.roundRect(x + off + 1.5, y + 1.5, 17, 13, 4);
-          g.fill();
+          g.fillStyle = stoneCols[Math.abs((x * 7 + y * 11) % stoneCols.length)];
+          g.fillRect(x + off + 1.5, y + 1.5, 17, 13);
           g.fillStyle = 'rgba(255,255,255,0.08)';
           g.fillRect(x + off + 3, y + 2.5, 12, 2);
         }
       }
+
       // Асфальтовая проезжая часть в центре и старинная разметка Нью-Йорка
       g.fillStyle = '#27272a'; g.fillRect(198, 0, 116, 512); g.fillRect(0, 198, 512, 116);
       g.fillStyle = '#78716c'; g.fillRect(192, 0, 6, 512); g.fillRect(314, 0, 6, 512);
@@ -347,41 +296,19 @@
       return new THREE.CanvasTexture(c);
     }
 
-
-
     function makeSpaceTex() {
-      const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
       const g = c.getContext('2d');
-      const bg = g.createLinearGradient(0, 0, 0, 1024);
+      const bg = g.createLinearGradient(0, 0, 0, 512);
       bg.addColorStop(0, '#02040a'); bg.addColorStop(0.55, '#0b1026'); bg.addColorStop(0.85, '#1e1b4b'); bg.addColorStop(1, '#4c1d95');
-      g.fillStyle = bg; g.fillRect(0, 0, 2048, 1024);
-      g.save(); g.translate(1024, 340); g.rotate(-0.28);
-      const mw = g.createLinearGradient(0, -90, 0, 90);
-      mw.addColorStop(0, 'rgba(56,189,248,0)'); mw.addColorStop(0.5, 'rgba(199,210,254,0.26)'); mw.addColorStop(1, 'rgba(244,114,182,0)');
-      g.fillStyle = mw; g.fillRect(-1200, -90, 2400, 180);
-      for (let i = 0; i < 900; i++) {
-        g.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(186,230,253,0.55)';
-        g.fillRect((Math.sin(i * 12.9) * 1100), (Math.cos(i * 7.3) * 75), (i % 2) + 1.2, (i % 2) + 1.2);
-      }
-      g.restore();
-      for (let s = 0; s < 650; s++) {
+      g.fillStyle = bg; g.fillRect(0, 0, 1024, 512);
+      for (let s = 0; s < 320; s++) {
         g.fillStyle = s % 5 === 0 ? '#fde047' : '#ffffff';
-        g.fillRect((s * 317) % 2048, (s * 173) % 720, s % 4 === 0 ? 2.2 : 1.3, s % 4 === 0 ? 2.2 : 1.3);
+        g.fillRect((s * 317) % 1024, (s * 173) % 360, 1.5, 1.5);
       }
-      const mx = 680, my = 240;
-      const mg = g.createRadialGradient(mx, my, 10, mx, my, 95);
-      mg.addColorStop(0, '#fef9c3'); mg.addColorStop(0.45, 'rgba(254,240,138,0.45)'); mg.addColorStop(1, 'rgba(254,240,138,0)');
-      g.fillStyle = mg; g.beginPath(); g.arc(mx, my, 95, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#fef08a'; g.beginPath(); g.arc(mx, my, 38, 0, Math.PI * 2); g.fill();
-      g.fillStyle = 'rgba(161,98,7,0.22)'; g.beginPath(); g.arc(mx - 10, my - 8, 9, 0, Math.PI * 2); g.arc(mx + 12, my + 7, 7, 0, Math.PI * 2); g.fill();
-      const px = 1320, py = 220;
-      const pg = g.createLinearGradient(px - 60, py - 60, px + 60, py + 60);
-      pg.addColorStop(0, '#38bdf8'); pg.addColorStop(0.55, '#818cf8'); pg.addColorStop(1, '#1e1b4b');
-      g.fillStyle = pg; g.beginPath(); g.arc(px, py, 56, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = 'rgba(244,114,182,0.75)'; g.lineWidth = 8;
-      g.beginPath(); g.ellipse(px, py, 105, 22, -0.35, 0, Math.PI * 2); g.stroke();
       return new THREE.CanvasTexture(c);
     }
+
     function makeTowerTex(seed, style, col) {
       const c = document.createElement('canvas'); c.width = 512; c.height = 1024;
       const g = c.getContext('2d');
@@ -468,24 +395,43 @@
       document.getElementById('char-modal').style.display = 'none';
       buildWorld();
     }
+    window.onerror = function (msg, src, line) {
+      const box = document.getElementById('npc-speech');
+      if (box) { box.style.display = 'block'; box.innerHTML = '<b>Диагностика MX-Оазис:</b> ' + msg + ' (стр. ' + line + ')'; }
+    };
     function buildWorld() {
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
       if (!playerGender) {
         document.getElementById('ui-world').style.display = 'block';
         document.getElementById('char-modal').style.display = 'flex';
         return;
       }
-
       document.getElementById('ui-book').style.display = 'none';
       const wBox = document.getElementById('ui-world'); wBox.style.display = 'block';
       wBox.querySelectorAll('canvas').forEach(c => c.remove());
+
+      wBox.querySelectorAll('canvas').forEach(c => c.remove());
       const scene = new THREE.Scene();
       scene.fog = new THREE.FogExp2(0x060913, 0.011);
-      const cam = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 520);
-      const ren = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-      ren.setSize(innerWidth, innerHeight); ren.setPixelRatio(Math.min(1.25, window.devicePixelRatio || 1));
-      ren.toneMapping = THREE.ACESFilmicToneMapping;
-      ren.toneMappingExposure = 1.15;
+      if (!window.THREE) {
+        alert('Не удалось загрузить 3D-движок Three.js. Проверьте интернет и обновите страницу.');
+        return;
+      }
+      const vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 800);
+      const vh = Math.max(240, window.innerHeight || document.documentElement.clientHeight || 600);
+      const cam = new THREE.PerspectiveCamera(62, vw / vh, 0.1, 520);
+      let ren;
+      try {
+        ren = new THREE.WebGLRenderer({ antialias: false, alpha: false, preserveDrawingBuffer: true });
+      } catch (e) {
+        ren = new THREE.WebGLRenderer();
+      }
+      ren.setClearColor(0x0b1026, 1);
+      ren.setSize(vw, vh);
+      ren.setPixelRatio(Math.min(1.25, window.devicePixelRatio || 1));
+      ren.domElement.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:1;';
       wBox.appendChild(ren.domElement);
+
       scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x3b2f4a, 1.25));
       const dL = new THREE.DirectionalLight(0xfffbeb, 1.35);
       dL.position.set(22, 42, 24);
@@ -711,18 +657,20 @@
         const rail = new THREE.Mesh(new THREE.BoxGeometry(rw, rh, rd), glassRailMat);
         rail.position.set(rx, ry, rz); skyTerrace.add(rail);
       });
-      // Диванчики и столики на террасе
+      // Диванчики и столики на террасе (объединённая лёгкая геометрия)
       const sofaMat = new THREE.MeshStandardMaterial({ color: 0xd97757, roughness: 0.7 });
       const tblMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.3 });
+      const tblGeo = new THREE.CylinderGeometry(0.65, 0.55, 0.55, 10);
+      const sofaGeo = new THREE.BoxGeometry(1.7, 0.45, 0.75);
+      const backGeo = new THREE.BoxGeometry(1.7, 0.45, 0.18);
       [[-3.2, -3.2], [3.2, -3.2], [-3.2, 3.2], [3.2, 3.2]].forEach(([lx, lz]) => {
-        const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.55, 0.55, 16), tblMat);
-        tbl.position.set(lx, 0.3, lz);
-        const sofa1 = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.45, 0.75), sofaMat);
-        sofa1.position.set(lx, 0.25, lz + 1.05);
-        const back1 = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.45, 0.18), sofaMat);
-        back1.position.set(lx, 0.55, lz + 1.34);
+        const tbl = new THREE.Mesh(tblGeo, tblMat); tbl.position.set(lx, 0.3, lz);
+        const sofa1 = new THREE.Mesh(sofaGeo, sofaMat); sofa1.position.set(lx, 0.25, lz + 1.05);
+        const back1 = new THREE.Mesh(backGeo, sofaMat); back1.position.set(lx, 0.55, lz + 1.34);
         skyTerrace.add(tbl, sofa1, back1);
       });
+
+
       // Декоративная сакура в кадке на террасе
       const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.42, 0.6, 12), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
       pot.position.set(0, 0.3, -3.8);
@@ -821,14 +769,24 @@
           const railTop = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.7, 0.16, bw + 0.7), stoneMatNY);
           railTop.position.y = bh + 1.25;
           bGroup.add(railTop);
+          if (!window._balCoords) window._balCoords = [];
           for (let bp = -bw / 2; bp <= bw / 2; bp += 1.45) {
             [[-bw / 2, bp], [bw / 2, bp], [bp, -bw / 2], [bp, bw / 2]].forEach(([px, pz]) => {
-              const bal = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.72, 8), stoneMatNY);
-              bal.position.set(px, bh + 0.85, pz);
-              bGroup.add(bal);
+              window._balCoords.push([bx + px, bh + 0.85, bz + pz]);
             });
+     if (window._balCoords && window._balCoords.length) {
+        const balInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.14, 0.72, 6), stoneMatNY, window._balCoords.length);
+        const dummyB = new THREE.Object3D();
+        window._balCoords.forEach(([x, y, z], idx) => { dummyB.position.set(x, y, z); dummyB.updateMatrix(); balInst.setMatrixAt(idx, dummyB.matrix); });
+        balInst.instanceMatrix.needsUpdate = true;
+        scene.add(balInst);
+      }
+
+
           }
         }
+
+
         // Деревянная водонапорная башня на крыше в стиле старого Нью-Йорка 1960-х
         if (arch === 'watertower') {
           const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 2.3, 14), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 }));
@@ -914,9 +872,14 @@
         const board = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.72, 0.12), new THREE.MeshBasicMaterial({ map: makeSignTex(t1, t2, '#0F172A', '#38BDF8') }));
         board.position.set(ux, 3.1, uz); scene.add(pole, board);
       });
-      // Один большой винтажный рекламный баннер на стене центрального дома с кадрами из новелл
-      const novelArts = ['story1_1.jpg', 'story2_1.jpg', 'story3_1.jpg'].map(src => new THREE.TextureLoader().load(src));
-      const tsMat = new THREE.MeshBasicMaterial({ map: novelArts[0], side: THREE.DoubleSide });
+      // Один большой винтажный рекламный баннер на стене центрального дома с запасной текстурой
+      const fallbackPoster = makeBannerTex('НОВЕЛЛЫ MX-STEP', 'ЧИТАЙ И СОЗДАВАЙ МИРЫ 3D', '#D97757');
+      const novelArts = ['story1_1.jpg', 'story2_1.jpg', 'story3_1.jpg'].map(src => {
+        const tx = new THREE.TextureLoader().load(src, undefined, undefined, () => { tx.image = fallbackPoster.image; tx.needsUpdate = true; });
+        return tx;
+      });
+      const tsMat = new THREE.MeshBasicMaterial({ map: fallbackPoster, side: THREE.DoubleSide });
+
       const bFrame = new THREE.Mesh(new THREE.BoxGeometry(0.32, 8.2, 5.6), ironMatNY);
       bFrame.position.set(16.75, 10.6, 0);
       const bLampBar = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.18, 5.8), brassMatNY);
@@ -1290,24 +1253,39 @@
 
 
 
-      // Величественный горизонт небоскрёбов Нью-Йорка вдалеке со ступенчатыми башнями и шпилями
-      for (let d = 0; d < 36; d++) {
-        const ang = (d / 36) * Math.PI * 2, dist = 78 + (d % 4) * 18;
-        const dh = 52 + (d % 5) * 24, dw = 12 + (d % 3) * 4;
-        const dCol = d % 3 === 0 ? 0xfef08a : (d % 3 === 1 ? 0x38bdf8 : 0xf472b6);
-        const nyMat = new THREE.MeshStandardMaterial({ map: makeTowerTex(d, 'glass', '#' + dCol.toString(16).padStart(6, '0')) });
-        const dm = new THREE.Mesh(new THREE.BoxGeometry(dw, dh, dw), nyMat);
-        dm.position.set(Math.cos(ang) * dist, dh / 2, Math.sin(ang) * dist);
-        scene.add(dm);
-        if (d % 3 === 0) {
-          const topTier = new THREE.Mesh(new THREE.BoxGeometry(dw * 0.62, dh * 0.25, dw * 0.62), nyMat);
-          topTier.position.set(dm.position.x, dh + dh * 0.12, dm.position.z);
-          const spireNY = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.35, 14, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-          spireNY.position.set(dm.position.x, dh + dh * 0.25 + 7, dm.position.z);
-          scene.add(topTier, spireNY);
+      function makeCyberHorizonTex() {
+        const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
+        const g = c.getContext('2d');
+        g.clearRect(0, 0, 1024, 256);
+        const cols = ['#0f172a', '#1e1b4b', '#172554'];
+        const neons = ['#38bdf8', '#f472b6', '#facc15', '#a855f7'];
+        for (let x = 0; x < 1024; x += 28) {
+          const h = 75 + ((x * 17) % 155), w = 22 + ((x * 5) % 12);
+          g.fillStyle = cols[(x / 28) % cols.length];
+          g.fillRect(x, 256 - h, w, h);
+          const nc = neons[(x / 28) % neons.length];
+          g.fillStyle = nc;
+          g.fillRect(x + 2, 256 - h, 2, h);
+          g.fillRect(x + 2, 256 - h, w - 4, 3);
+          for (let wy = 264 - h; wy < 248; wy += 12) {
+            if ((x + wy) % 3 !== 0) g.fillRect(x + 6, wy, w - 12, 3);
+          }
+          if ((x / 28) % 3 === 0) g.fillRect(x + w / 2 - 1, 256 - h - 24, 2, 24);
         }
-        if (d % 2 === 0) spawn3DTree(Math.cos(ang) * 47, Math.sin(ang) * 47, d % 4 === 0);
+        const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(4, 1);
+        return tx;
       }
+      const cyberHorizon = new THREE.Mesh(
+        new THREE.CylinderGeometry(118, 118, 68, 32, 1, true),
+        new THREE.MeshBasicMaterial({ map: makeCyberHorizonTex(), transparent: true, side: THREE.BackSide, depthWrite: false })
+      );
+      cyberHorizon.position.y = 33;
+      scene.add(cyberHorizon);
+      for (let d = 0; d < 18; d++) {
+        const ang = (d / 18) * Math.PI * 2;
+        spawn3DTree(Math.cos(ang) * 47, Math.sin(ang) * 47, d % 2 === 0);
+      }
+
 
       flushInstancedTrees();
 
@@ -1351,13 +1329,12 @@
         // Внутренний прилавок, стеллаж с товарами и светящаяся лампа под потолком
         const cntr = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.05, 0.95), new THREE.MeshStandardMaterial({ color: 0x1e293b })); cntr.position.set(0, 0.6, -1.2);
         const goods = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.35, 0.6), new THREE.MeshBasicMaterial({ color: sh.itemCol })); goods.position.set(0, 1.28, -1.2);
-        const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfef9c3 })); lampBulb.position.set(0, 4.1, 0);
-        const intLight = new THREE.PointLight(0xfef08a, 1.2, 11); intLight.position.set(0, 3.8, 0.2);
-        // Неоновая вывеска и уличный фонарь у входа
+        const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef9c3 })); lampBulb.position.set(0, 4.1, 0);
         const signBrd = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.95, 0.22), new THREE.MeshBasicMaterial({ map: makeSignTex(sh.name, sh.sub, '#060913', sh.col) }));
         signBrd.position.set(0, 5.1, 3.4);
-        const porchLantern = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), neonM); porchLantern.position.set(3.2, 3.8, 3.6);
-        sg.add(fl, rf, bk, sL, sR, cntr, goods, lampBulb, intLight, signBrd, porchLantern);
+        const porchLantern = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), neonM); porchLantern.position.set(3.2, 3.8, 3.6);
+        sg.add(fl, rf, bk, sL, sR, cntr, goods, lampBulb, signBrd, porchLantern);
+
         scene.add(sg);
       });
       // === НЕОНОВОЕ ТАБЛО «ИНФОРМАЦИЯ» С ЖИВОЙ БЕГУЩЕЙ СТРОКОЙ ===
@@ -2329,8 +2306,11 @@ wLbl.position.set(0, 2.35, wz);
             box.style.display = 'block';
           } else { box.style.display = 'none'; copSpoken = false; }
         }
+        hallGroup.visible = inHall;
+        arenaGroup.visible = inArena;
         ren.render(scene, cam); 
       }
+
 
 
       window.spawnArenaBolt = function (sx, sz, dirX, dirZ, fromPlayer, wType) {
@@ -2428,21 +2408,17 @@ wLbl.position.set(0, 2.35, wz);
           heroSkinAura.add(h1, h2);
         }
       }
-       // Вращение 10 манекенов и оружия в Зале Чемпионов + проверка входа в 4 портала сложности
-      setInterval(() => {
-        if (!inHall) return;
-        hallSpinners.forEach(sp => { sp.rotation.y += 0.03; });
-        if (Math.hypot(player.x + 120, player.z - 138.5) < 2.2) {
-          inHall = false; player.x = -8.5; player.z = -12.0; player.y = 0; updHud();
+        if (inHall) {
+          hallSpinners.forEach(sp => { sp.rotation.y += 0.025; });
+          if (Math.hypot(player.x + 120, player.z - 138.5) < 2.2) { inHall = false; player.x = -8.5; player.z = -12.0; player.y = 0; updHud(); }
+          const nearP = (window._hallDiffPortals || []).find(dp => Math.hypot(player.x - dp.x, player.z - dp.z) < 2.1);
+          if (nearP && !window._hallModalLock) { window._hallModalLock = true; curDifficulty = nearP.id; openArenaLobby(); setTimeout(() => { window._hallModalLock = false; }, 1800); }
         }
-        const nearP = (window._hallDiffPortals || []).find(dp => Math.hypot(player.x - dp.x, player.z - dp.z) < 2.1);
-        if (nearP && !window._hallModalLock) {
-          window._hallModalLock = true;
-          curDifficulty = nearP.id;
-          openArenaLobby();
-          setTimeout(() => { window._hallModalLock = false; }, 1800);
+        if (onRoof && Math.hypot(player.x + 24.7, player.z) < 1.35) {
+          toggleRoof(false); player.x = -16.2; player.z = 0;
         }
-      }, 45);
+
+
 
     window.startArenaBattle = function (team, mapId, skinCfg) {
         const upg = getHeroUpgrades();
@@ -2551,8 +2527,14 @@ wLbl.position.set(0, 2.35, wz);
         ? '🏆 У вас уже есть почётный значок «Защитник Нео-Уфы»!'
         : `Побед: ${wins} из 5 (после 5 побед выдаётся значок «Защитник Нео-Уфы»).`;
       openVnCard('Портал Арены • Выбор локации', `Стартовое HP: ${300 + u.hp * 50} • Бонус урона: +${u.dmg * 15}\n${statusLine}`, [
-        { label: '⚡ Терминал прокачки героя (Броня / Урон / Скорость)', fn: openUpgradeTerminal },
-        { label: '🚀 Космический корабль (Тоннели и отсеки)', fn: () => chooseArenaTeam('ship') },
+        { label: 'БЫСТРЫЙ БОЙ (Случайная арена • Защитники)', fn: () => {
+          const maps = ['ship', 'crates', 'castle', 'street'];
+          const rndMap = maps[Math.floor(Math.random() * maps.length)];
+          window.startArenaBattle && window.startArenaBattle('humans', rndMap, { file: 'SciFi.gltf', scale: 1.08, col: 0x38bdf8, horns: false });
+        }},
+        { label: 'Терминал прокачки героя (Броня / Урон / Скорость)', fn: openUpgradeTerminal },
+        { label: 'Космический корабль (Тоннели и отсеки)', fn: () => chooseArenaTeam('ship') },
+
         { label: '📦 Открытая база (Ящики и контейнеры)', fn: () => chooseArenaTeam('crates') },
         { label: '🏰 Лабиринты разрушенного средневекового замка', fn: () => chooseArenaTeam('castle') },
         { label: '🌃 Городские улицы Нео-Уфы', fn: () => chooseArenaTeam('street') },
