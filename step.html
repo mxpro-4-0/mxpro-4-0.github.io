@@ -1281,7 +1281,8 @@
           if (!imgUrl) throw new Error(data.error || 'Кадр не получен');
           if (!isGod && typeof data.sparks === 'number') { sparks = data.sparks; updateSparks(0); }
         } catch (e) {
-          showToast('Кадр ' + (i + 1) + ': ' + (e.message || e));
+          setCreateLocked(true, 'ОШИБКА: ' + (e.message || e));
+          return;
         }
         draftSteps.push({
           img: imgUrl, cam: arc[i].cam, sfx: i === 0 ? 'wind' : 'drone',
@@ -1296,10 +1297,11 @@
         showToast(`Готово! Создано ${done} сцен. Нажмите на черновик, чтобы проверить кадры 9:16 и опубликовать.`);
       }
     }
-
-
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+    }
     renderStory();
+
 
   </script>
   <article class="sr-only">
