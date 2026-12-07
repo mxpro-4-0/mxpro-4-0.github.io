@@ -996,8 +996,8 @@
           street: { floor: 0x1e2430, wall: 0x0f172a, trim: 0xf472b6, lightCol: 0xe0f2fe, lightInt: 1.2 }
         };
         const th = themes[mapId] || themes.crates;
-        const pbrSet = mapId === 'castle' ? pbrStone : pbrMetal;
         const arenaAmbient = new THREE.HemisphereLight(th.lightCol, 0x1e293b, th.lightInt);
+
         arenaAmbient.position.set(0, 12, 0);
         arenaGroup.add(arenaAmbient);
         const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshLambertMaterial({
