@@ -1272,11 +1272,13 @@
         const scenePrompt = `Художественная иллюстрация, стиль: ${styleLabel}. ${ruHero} Сюжет: ${plot}. Локация: ${safeEnv[i % safeEnv.length]}, кадр ${i + 1} из ${count}. Вертикальный формат 9:16, без текста и надписей.`;
         let imgUrl = '';
         try {
-          const res = await fetch('https://supabase.co', {
+          const fnUrl = SB_URL.replace('/rest/v1/stories', '/functions/v1/flux-gen');
+          const res = await fetch(fnUrl, {
             method: 'POST',
             headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify({ prompt: scenePrompt, uid, adminHash, provider: 'gigachat' })
           });
+
           const rawTxt = await res.text();
           if (!rawTxt) throw new Error('Пустой ответ (HTTP ' + res.status + ')');
           const data = JSON.parse(rawTxt);
