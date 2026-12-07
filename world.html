@@ -1780,7 +1780,11 @@
           if (Math.abs(lx) > 20.0 || Math.abs(lz) > 20.0) return false;
           return !arenaCovers.some(([cx, cz, cw, ch, cd]) => Math.abs(lx - cx) < cw / 2 + 0.95 && Math.abs(lz - cz) < cd / 2 + 0.95);
         }
-        if (onRoof) return Math.abs(nx + 22) < 4.3 && Math.abs(nz) < 4.3;
+        if (onRoof) {
+          if (Math.abs(nx + 22) >= 4.3 || Math.abs(nz) >= 4.3) return false;
+          const roofObstacles = [[-25.2, -2.7, 1.15, 1.3], [-18.8, -2.7, 1.15, 1.3], [-25.2, 3.7, 1.15, 1.3], [-18.8, 3.7, 1.15, 1.3], [-22, -3.8, 0.75, 0.75]];
+          return !roofObstacles.some(([ox, oz, hx, hz]) => Math.abs(nx - ox) < hx && Math.abs(nz - oz) < hz);
+        }
 
         if (Math.abs(nx) > 45 || Math.abs(nz) > 45) return false;
         if (buildingBoxes.some(b => Math.abs(nx - b.x) < b.half + 0.45 && Math.abs(nz - b.z) < b.half + 0.45)) return false;
@@ -2343,8 +2347,9 @@
         });
         if (t - lastMc > 100) {
           lastMc = t;
-          const nearIdx = npcs.findIndex(n => Math.hypot(n.x - player.x, n.z - player.z) < 4.2);
-          const nearW = walkers.find(w => Math.hypot(w.m.position.x - player.x, w.m.position.z - player.z) < 2.6);
+          const nearIdx = (!onRoof && !inArena && !inHall) ? npcs.findIndex(n => Math.hypot(n.x - player.x, n.z - player.z) < 4.2) : -1;
+          const nearW = (!onRoof && !inArena && !inHall) ? walkers.find(w => Math.hypot(w.m.position.x - player.x, w.m.position.z - player.z) < 2.6) : null;
+
           const box = document.getElementById('npc-speech');
           if (nearIdx >= 0) {
             const near = npcs[nearIdx], line = near.lines[Math.floor((t / 9000) % near.lines.length)];
