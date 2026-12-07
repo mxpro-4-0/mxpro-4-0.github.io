@@ -459,58 +459,28 @@
       const vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 800);
       const vh = Math.max(240, window.innerHeight || document.documentElement.clientHeight || 600);
       const cam = new THREE.PerspectiveCamera(62, vw / vh, 0.1, 520);
+      const isMobileDev = ('ontouchstart' in window) || vw < 768;
       let ren;
       try {
-        ren = new THREE.WebGLRenderer({ antialias: false, alpha: false, preserveDrawingBuffer: true });
+        ren = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' });
       } catch (e) {
         ren = new THREE.WebGLRenderer();
       }
       ren.setClearColor(0x0b1026, 1);
       ren.setSize(vw, vh);
-      ren.setPixelRatio(Math.min(1.25, window.devicePixelRatio || 1));
+      ren.setPixelRatio(isMobileDev ? 1 : Math.min(1.25, window.devicePixelRatio || 1));
       ren.domElement.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:1;';
       wBox.appendChild(ren.domElement);
+      window._renderSnapshot = () => { ren.render(scene, cam); return ren.domElement; };
+
 
       scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x3b2f4a, 1.25));
       const dL = new THREE.DirectionalLight(0xfffbeb, 1.35);
       dL.position.set(22, 42, 24);
       scene.add(dL);
 
-      // === ПРОЦЕДУРНЫЕ PBR-КАРТЫ РЕЛЬЕФА (BUMP / ROUGHNESS) ДЛЯ КАМНЯ, МЕТАЛЛА И ПЛИТКИ ===
-      function makePbrSurfaceMaps(mode) {
-        const bCv = document.createElement('canvas'); bCv.width = 256; bCv.height = 256;
-        const rCv = document.createElement('canvas'); rCv.width = 256; rCv.height = 256;
-        const bg = bCv.getContext('2d'), rg = rCv.getContext('2d');
-        bg.fillStyle = '#808080'; bg.fillRect(0, 0, 256, 256);
-        rg.fillStyle = mode === 'metal' ? '#454545' : '#9a9a9a'; rg.fillRect(0, 0, 256, 256);
-        if (mode === 'stone') {
-          for (let y = 0; y < 256; y += 32) {
-            const off = (y / 32) % 2 ? 24 : 0;
-            for (let x = -24; x < 256; x += 48) {
-              const shade = 105 + ((x * 7 + y * 13) % 55);
-              bg.fillStyle = `rgb(${shade},${shade},${shade})`;
-              bg.fillRect(x + off + 2, y + 2, 44, 28);
-              bg.strokeStyle = '#222222'; bg.lineWidth = 3; bg.strokeRect(x + off + 1, y + 1, 46, 30);
-              rg.fillStyle = '#c8c8c8'; rg.fillRect(x + off + 2, y + 2, 44, 28);
-            }
-          }
-        } else {
-          // Металл с заклёпками, стыками плит и зеркальными полосами шероховатости
-          bg.strokeStyle = '#303030'; bg.lineWidth = 4;
-          bg.strokeRect(4, 4, 120, 120); bg.strokeRect(132, 4, 120, 120);
-          bg.strokeRect(4, 132, 120, 120); bg.strokeRect(132, 132, 120, 120);
-          rg.fillStyle = '#222222'; rg.fillRect(16, 16, 96, 96); rg.fillRect(144, 144, 96, 96);
-          for (let i = 0; i < 40; i++) {
-            const rx = (i * 67) % 248 + 4, ry = (i * 43) % 248 + 4;
-            bg.fillStyle = '#ffffff'; bg.beginPath(); bg.arc(rx, ry, 2.2, 0, Math.PI * 2); bg.fill();
-          }
-        }
-        const bumpMap = new THREE.CanvasTexture(bCv); bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping; bumpMap.repeat.set(6, 6);
-        const roughMap = new THREE.CanvasTexture(rCv); roughMap.wrapS = roughMap.wrapT = THREE.RepeatWrapping; roughMap.repeat.set(6, 6);
-        return { bumpMap, roughMap };
-      }
-      const pbrMetal = makePbrSurfaceMaps('metal');
-      const pbrStone = makePbrSurfaceMaps('stone');
+      // Лёгкий рендер без тяжёлых карт рельефа для мгновенного старта на смартфоне
+
       // === БЕЗОПАСНЫЙ РЕНДЕР С ПОДДЕРЖКОЙ PBR И ТОНОВОЙ КОРРЕКЦИИ ===
       let composer = null;
 
@@ -622,18 +592,8 @@
       scene.add(skyTerrace);
 
       const roadTexBig = makeRoadTex(); roadTexBig.repeat.set(10, 10);
-      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({
-        map: roadTexBig,
-        bumpMap: pbrMetal.bumpMap,
-        bumpScale: 0.06,
-        roughnessMap: pbrMetal.roughMap,
-        roughness: 0.28,
-        metalness: 0.42
-      }));
-      plaza.rotation.x = -Math.PI / 2; plaza.receiveShadow = true; scene.add(plaza);
-
-
-
+      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshLambertMaterial({ map: roadTexBig }));
+      plaza.rotation.x = -Math.PI / 2; scene.add(plaza);
 
       const treeColliders = [];
       const treeInstances = [];
@@ -695,7 +655,7 @@
         const tex = makeTowerTex(i, style, col);
         const bGroup = new THREE.Group();
         bGroup.position.set(bx, 0, bz);
-        const core = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }));
+        const core = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), new THREE.MeshLambertMaterial({ map: tex }));
         core.position.y = bh / 2;
         bGroup.add(core);
         // Объёмные каменные карнизы с лепниной на крыше и по этажам
@@ -1039,29 +999,20 @@
         const arenaAmbient = new THREE.HemisphereLight(th.lightCol, 0x1e293b, th.lightInt);
         arenaAmbient.position.set(0, 12, 0);
         arenaGroup.add(arenaAmbient);
-        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({
+        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshLambertMaterial({
           color: th.floor,
           emissive: mapId === 'ship' ? 0x0c4a6e : 0x090d16,
           emissiveIntensity: mapId === 'ship' ? 0.32 : 0.12,
-          bumpMap: pbrSet.bumpMap,
-          bumpScale: mapId === 'castle' ? 0.14 : 0.06,
-          roughnessMap: pbrSet.roughMap,
-          roughness: mapId === 'castle' ? 0.65 : 0.2,
-          metalness: mapId === 'castle' ? 0.12 : 0.72,
           polygonOffset: true,
           polygonOffsetFactor: -2
         }));
         aFloor.rotation.x = -Math.PI / 2; aFloor.position.y = 0.08; arenaGroup.add(aFloor);
-        const aWallMat = new THREE.MeshStandardMaterial({
+        const aWallMat = new THREE.MeshLambertMaterial({
           color: th.wall,
           emissive: mapId === 'ship' ? 0x1e293b : 0x090d16,
-          emissiveIntensity: mapId === 'ship' ? 0.35 : 0.1,
-          bumpMap: pbrSet.bumpMap,
-          bumpScale: mapId === 'castle' ? 0.18 : 0.08,
-          roughnessMap: pbrSet.roughMap,
-          roughness: mapId === 'castle' ? 0.8 : 0.25,
-          metalness: mapId === 'castle' ? 0.1 : 0.78
+          emissiveIntensity: mapId === 'ship' ? 0.35 : 0.1
         });
+
         [[0, 3.0, -23, 46, 6.0, 1], [0, 3.0, 23, 46, 6.0, 1], [-23, 3.0, 0, 1, 6.0, 46], [23, 3.0, 0, 1, 6.0, 46]].forEach(([wx, wy, wz, ww, wh, wd]) => {
           const wM = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, wd), aWallMat); wM.position.set(wx, wy, wz); arenaGroup.add(wM);
         });
@@ -1579,35 +1530,66 @@
       guardR.position.set(-7.1, 0, -15.3); guardR.rotation.y = 0.45;
       scene.add(guardL, guardR);
 
-      // Наполнение Зала Чемпионов: 10 вращающихся 3D-скинов на подиумах и 3 вида оружия в центре!
+      // Наполнение Зала Чемпионов: лёгкие 2D-витрины скинов в стиле аниме Макото Синкая (60 FPS на телефоне)
+      function makeShinkaiSkinCardTex(title, role, colHex, coatCol, hairCol, isCyborg) {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 384;
+        const g = c.getContext('2d');
+        const bg = g.createLinearGradient(0, 0, 0, 384);
+        bg.addColorStop(0, '#0f172a'); bg.addColorStop(0.55, '#1e1b4b'); bg.addColorStop(1, '#090d16');
+        g.fillStyle = bg; g.fillRect(0, 0, 256, 384);
+        const halo = g.createRadialGradient(128, 155, 10, 128, 155, 105);
+        halo.addColorStop(0, colHex + '55'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = halo; g.fillRect(16, 40, 224, 240);
+        // Силуэт персонажа в стиле Синкая с плащом, бликами и выразительными глазами
+        g.fillStyle = coatCol;
+        g.beginPath(); g.moveTo(86, 290); g.lineTo(96, 175); g.lineTo(160, 175); g.lineTo(170, 290); g.closePath(); g.fill();
+        g.fillStyle = colHex; g.fillRect(116, 185, 24, 34);
+        g.fillStyle = isCyborg ? '#475569' : '#fde6d8';
+        g.beginPath(); g.arc(128, 134, 30, 0, Math.PI * 2); g.fill();
+        g.fillStyle = hairCol;
+        g.beginPath(); g.arc(128, 126, 33, Math.PI * 0.92, Math.PI * 2.08); g.fill();
+        if (isCyborg) {
+          g.fillStyle = colHex;
+          g.beginPath(); g.moveTo(102, 105); g.lineTo(92, 72); g.lineTo(114, 98); g.fill();
+          g.beginPath(); g.moveTo(154, 105); g.lineTo(164, 72); g.lineTo(142, 98); g.fill();
+        }
+        g.fillStyle = '#ffffff'; g.fillRect(111, 130, 11, 13); g.fillRect(134, 130, 11, 13);
+        g.fillStyle = colHex; g.fillRect(114, 133, 6, 9); g.fillRect(137, 133, 6, 9);
+        g.strokeStyle = colHex; g.lineWidth = 6; g.strokeRect(6, 6, 244, 372);
+        g.fillStyle = 'rgba(6,9,19,0.88)'; g.fillRect(12, 296, 232, 74);
+        g.fillStyle = '#FAF9F5'; g.font = 'bold 20px system-ui'; g.textAlign = 'center'; g.fillText(title, 128, 326);
+        g.fillStyle = colHex; g.font = 'bold 14px system-ui'; g.fillText(role, 128, 352);
+        return new THREE.CanvasTexture(c);
+      }
       const museumShowcase = [
-        ['SciFi.gltf', 'КОМАНДОР', '#38BDF8', -7.5, -10], ['Suit.gltf', 'СПЕЦНАЗ', '#FACC15', -7.5, -4],
-['Punk.gltf', 'ВАЛЬКИРИЯ', '#F472B6', -7.5, 2],   ['Medieval.gltf', 'ПАЛАДИН', '#22C55E', -7.5, 8],
-['Worker.gltf', 'ШТУРМОВИК', '#F97316', -7.5, 14], ['George.gltf', 'КИБЕР-ДЕМОН', '#EF4444', 7.5, -10],
-['Mike.gltf', 'АНДРОИД MIKE', '#A855F7', 7.5, -4], ['Leela.gltf', 'ХИЩНИЦА LEELA', '#84CC16', 7.5, 2],
-['Guard.gltf', 'СТРАЖ ПОРТАЛА', '#38BDF8', 7.5, 8], ['SciFi.gltf', 'МУТАНТ-ОХОТНИК', '#2DD4BF', 7.5, 14]
-];
-museumShowcase.forEach(([mFile, mName, mHex, mx, mz]) => {
-const pedM = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 0.45, 20), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.25 }));
-pedM.position.set(mx, 0.225, mz);
-const ringM = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.04, 8, 28), new THREE.MeshBasicMaterial({ color: mHex }));
-ringM.rotation.x = Math.PI / 2; ringM.position.set(mx, 0.46, mz);
-const mannequin = new THREE.Group(); attachGlbModel(mannequin, mFile, 1.05, false, false);
-mannequin.position.set(mx, 0.45, mz);
-const tag = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.45), new THREE.MeshBasicMaterial({ map: makeSignTex(mName, 'БОЕВОЙ ОБЛИК', '#060913', mHex), side: THREE.DoubleSide }));
-tag.position.set(mx, 2.85, mz); tag.rotation.y = mx < 0 ? Math.PI / 2 : -Math.PI / 2;
-hallGroup.add(pedM, ringM, mannequin, tag);
-hallSpinners.push(mannequin);
-});
-[['plasma', 'ПЛАЗМОГАН', '#38BDF8', -7], ['rocket', 'РАКЕТОМЁТ', '#F97316', 0], ['rail', 'РЕЛЬСОТРОН', '#E879F9', 7]].forEach(([wt, wn, wh, wz]) => {
-const wpPed = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.0, 0.9, 16), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8 }));
-wpPed.position.set(0, 0.45, wz);
-const wm = make3DWeaponMesh(wt); wm.scale.set(1.35, 1.35, 1.35); wm.position.set(0, 1.45, wz);
-const wLbl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.46), new THREE.MeshBasicMaterial({ map: makeSignTex(wn, 'АРСЕНАЛ АРЕНЫ', '#060913', wh), side: THREE.DoubleSide }));
-wLbl.position.set(0, 2.35, wz);
-        hallGroup.add(wpPed, wm, wLbl);
+        ['КОМАНДОР', 'ЗАЩИТНИКИ • 1', '#38BDF8', '#0c4a6e', '#38bdf8', false, -7.5, -10],
+        ['СПЕЦНАЗ', 'ЗАЩИТНИКИ • 2', '#FACC15', '#1e293b', '#0f172a', false, -7.5, -4],
+        ['ВАЛЬКИРИЯ', 'ЗАЩИТНИКИ • 3', '#F472B6', '#831843', '#f472b6', false, -7.5, 2],
+        ['ПАЛАДИН', 'ЗАЩИТНИКИ • 4', '#22C55E', '#064e3b', '#78350f', false, -7.5, 8],
+        ['ШТУРМОВИК', 'ЗАЩИТНИКИ • 5', '#F97316', '#7c2d12', '#451a03', false, -7.5, 14],
+        ['КИБЕР-ДЕМОН', 'АНОМАЛИЯ • 1', '#EF4444', '#450a0a', '#ef4444', true, 7.5, -10],
+        ['АНДРОИД MIKE', 'АНОМАЛИЯ • 2', '#A855F7', '#3b0764', '#a855f7', true, 7.5, -4],
+        ['ХИЩНИЦА LEELA', 'АНОМАЛИЯ • 3', '#84CC16', '#1a2e05', '#84cc16', true, 7.5, 2],
+        ['СТРАЖ ПОРТАЛА', 'ОХРАНА ПЕРИМЕТРА', '#38BDF8', '#090d16', '#1e3a8a', false, 7.5, 8],
+        ['МУТАНТ-ОХОТНИК', 'АНОМАЛИЯ • 5', '#2DD4BF', '#115e59', '#2dd4bf', true, 7.5, 14]
+      ];
+      museumShowcase.forEach(([mName, mRole, mHex, cCol, hCol, isCyb, mx, mz]) => {
+        const cardTex = makeShinkaiSkinCardTex(mName, mRole, mHex, cCol, hCol, isCyb);
+        const stand = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 2.65), new THREE.MeshBasicMaterial({ map: cardTex, side: THREE.DoubleSide }));
+        stand.position.set(mx, 1.55, mz);
+        stand.rotation.y = mx < 0 ? Math.PI / 2 : -Math.PI / 2;
+        const baseGlow = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.88, 16), new THREE.MeshBasicMaterial({ color: mHex, side: THREE.DoubleSide }));
+        baseGlow.rotation.x = -Math.PI / 2; baseGlow.position.set(mx, 0.09, mz);
+        hallGroup.add(stand, baseGlow);
+      });
+      [['plasma', 'ПЛАЗМОГАН', '#38BDF8', -7], ['rocket', 'РАКЕТОМЁТ', '#F97316', 0], ['rail', 'РЕЛЬСОТРОН', '#E879F9', 7]].forEach(([wt, wn, wh, wz]) => {
+        const wm = make3DWeaponMesh(wt); wm.scale.set(1.3, 1.3, 1.3); wm.position.set(0, 1.35, wz);
+        const wLbl = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.44), new THREE.MeshBasicMaterial({ map: makeSignTex(wn, 'АРСЕНАЛ АРЕНЫ', '#060913', wh), side: THREE.DoubleSide }));
+        wLbl.position.set(0, 2.25, wz);
+        hallGroup.add(wm, wLbl);
         hallSpinners.push(wm);
       });
+
       inHall = false; curDifficulty = 'normal';
       window.enterChampionsHall = function () {
         inHall = true; inArena = false; onRoof = false;
@@ -2694,10 +2676,11 @@ wLbl.position.set(0, 2.35, wz);
 
 
     function takeOasisPhoto() {
-      const srcCv = document.querySelector('#ui-world canvas');
+      const srcCv = window._renderSnapshot ? window._renderSnapshot() : document.querySelector('#ui-world canvas');
       if (!srcCv) return;
       const out = document.createElement('canvas'); out.width = srcCv.width; out.height = srcCv.height;
       const g = out.getContext('2d'); g.drawImage(srcCv, 0, 0);
+
       const nick = localStorage.getItem('mxs_nick') || ('@' + (localStorage.getItem('mxs_uid') || 'Искатель'));
       g.fillStyle = 'rgba(15,23,42,0.78)'; g.fillRect(16, out.height - 54, 290, 38);
       g.strokeStyle = '#D97757'; g.lineWidth = 2; g.strokeRect(16, out.height - 54, 290, 38);
