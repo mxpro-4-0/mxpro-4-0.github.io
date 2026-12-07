@@ -1613,24 +1613,6 @@ hallSpinners.push(wm);
         }
         if (onRoof) return Math.abs(nx + 22) < 4.3 && Math.abs(nz) < 4.3;
 
-              let inHall = false, curDifficulty = 'normal';
-      window.enterChampionsHall = function () {
-        inHall = true; inArena = false; onRoof = false;
-        player.x = -120; player.z = 135; player.y = 0.08;
-        updHud();
-        openVnCard('Добро пожаловать в Зал Чемпионов!', 'Осмотрите 10 боевых 3D-образов и арсенал оружия на подиумах, а затем подойдите к одному из 4 порталов сложности Quake в конце зала (или нажмите «ДЕЙСТВИЕ»)!', [{ label: 'Осмотреть Зал' }]);
-      };
-      function canStep(nx, nz) {
-        if (inHall) {
-          const lx = nx + 120, lz = nz - 120;
-          return Math.abs(lx) < 16.5 && Math.abs(lz) < 20.5;
-        }
-        if (inArena) {
-          const lx = nx - 120, lz = nz - 120;
-          if (Math.abs(lx) > 20.0 || Math.abs(lz) > 20.0) return false;
-          return !arenaCovers.some(([cx, cz, cw, ch, cd]) => Math.abs(lx - cx) < cw / 2 + 0.95 && Math.abs(lz - cz) < cd / 2 + 0.95);
-        }
-        if (onRoof) return Math.abs(nx + 22) < 4.3 && Math.abs(nz) < 4.3;
 
 
       const heroMesh = makeRealistic3DChar(playerGender === 'female', playerGender === 'female' ? 0xf472b6 : 0x38bdf8);
