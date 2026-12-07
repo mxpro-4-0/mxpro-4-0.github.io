@@ -2746,7 +2746,8 @@ wLbl.position.set(0, 2.35, wz);
     }
     function downloadAstroReport(city, yr, mo, dy, hr, mn) {
       const signs = ['Овен', 'Телец', 'Близнецы', 'Рак', 'Лев', 'Дева', 'Весы', 'Скорпион', 'Стрелец', 'Козерог', 'Водолей', 'Рыбы'];
-      const elemMap =;
+      const elemMap = new Array(0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3);
+
 
       const norm = d => ((d % 360) + 360) % 360;
       const rad = d => d * Math.PI / 180;
@@ -2777,7 +2778,8 @@ wLbl.position.set(0, 2.35, wz);
       ];
       const fmtPos = lon => `${signs[Math.floor(lon / 30)]} ${Math.floor(lon % 30)}°${String(Math.floor((lon % 1) * 60)).padStart(2, '0')}'`;
       const sunSign = signs[Math.floor(sunLon / 30)], moonSign = signs[Math.floor(moonLon / 30)], ascSign = signs[Math.floor(ascLon / 30)];
-      const elCounts =;
+      const elCounts = new Array(0, 0, 0, 0);
+
 
       planets.forEach((p, idx) => { elCounts[elemMap[Math.floor(p.lon / 30)]] += (idx < 2 ? 3 : 2); });
       elCounts[elemMap[Math.floor(ascLon / 30)]] += 2;
