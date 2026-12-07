@@ -823,10 +823,10 @@
       battlePortal.add(pStep, pPillarL, pPillarR, pArch, pCore, pSign);
       scene.add(battlePortal);
       window._mirrorPortalCore = pCore;
-      // === 3D-ЛАВКА «НЕО-УФИМСКИЙ АСТРОЛОГ» (x = 9.5, z = -14.5) ===
+      // === 3D-ЛАВКА «НЕО-УФИМСКИЙ АСТРОЛОГ» (x = 10.2, z = -15.2) ===
       const astroShop = new THREE.Group();
-      astroShop.position.set(9.5, 0, -14.5);
-      astroShop.rotation.y = -0.45;
+      astroShop.position.set(10.2, 0, -15.2);
+      astroShop.rotation.y = -0.65;
       const aBase = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.8, 0.25, 16), new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.6 }));
       aBase.position.y = 0.125;
       const aWalls = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.8, 12, 1, true, 0.55, Math.PI * 1.65), new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.5, side: THREE.DoubleSide }));
@@ -841,7 +841,8 @@
       aSign.position.set(0, 5.75, 0);
       astroShop.add(aBase, aWalls, aDome, aRing, aGlobe, aSign);
       scene.add(astroShop);
-      propColliders.push({ x: 9.5, z: -14.5, hx: 1.8, hz: 1.8 });
+      propColliders.push({ x: 10.2, z: -15.2, hx: 1.7, hz: 1.7 });
+
 
 
       // === ЗАЛ ЧЕМПИОНОВ: МУЗЕЙ 10 СКИНОВ И ОРУЖИЯ ПЕРЕД 4 ПОРТАЛАМИ СЛОЖНОСТИ (x = -120, z = 120) ===
@@ -1648,11 +1649,12 @@
           hub.rotation.z = Math.PI / 2; hub.position.set(wx, 0.36, wz);
           car.add(wh, hub);
         });
-        const cz = 4.5 + idx * 5.6;
-        car.position.set(11.2, 0, cz); car.rotation.y = 0;
+        const cxCar = 8.4 + idx * 3.6;
+        car.position.set(cxCar, 0, 19.5); car.rotation.y = Math.PI;
         scene.add(car);
-        return { m: car, x: 11.2, z: cz };
+        return { m: car, x: cxCar, z: 19.5 };
       });
+
       const walkers = [];
 
       function make3DNpc(file, scaleVal, isWalkerFlag) {
