@@ -1,5 +1,5 @@
 <!DOCTYPE html>  
-<html lang="ru">            
+<html lang="ru">             
 <head>  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1695,16 +1695,16 @@
         return new THREE.CanvasTexture(c);
       }
       const museumShowcase = [
-        ['КОМАНДОР', 'ЗАЩИТНИКИ • 1', '#38BDF8', '#0c4a6e', '#38bdf8', false, -7.5, -10],
-        ['СПЕЦНАЗ', 'ЗАЩИТНИКИ • 2', '#FACC15', '#1e293b', '#0f172a', false, -7.5, -4],
-        ['ВАЛЬКИРИЯ', 'ЗАЩИТНИКИ • 3', '#F472B6', '#831843', '#f472b6', false, -7.5, 2],
-        ['ПАЛАДИН', 'ЗАЩИТНИКИ • 4', '#22C55E', '#064e3b', '#78350f', false, -7.5, 8],
-        ['ШТУРМОВИК', 'ЗАЩИТНИКИ • 5', '#F97316', '#7c2d12', '#451a03', false, -7.5, 14],
-        ['КИБЕР-ДЕМОН', 'АНОМАЛИЯ • 1', '#EF4444', '#450a0a', '#ef4444', true, 7.5, -10],
-        ['АНДРОИД MIKE', 'АНОМАЛИЯ • 2', '#A855F7', '#3b0764', '#a855f7', true, 7.5, -4],
-        ['ХИЩНИЦА LEELA', 'АНОМАЛИЯ • 3', '#84CC16', '#1a2e05', '#84cc16', true, 7.5, 2],
-        ['СТРАЖ ПОРТАЛА', 'ОХРАНА ПЕРИМЕТРА', '#38BDF8', '#090d16', '#1e3a8a', false, 7.5, 8],
-        ['МУТАНТ-ОХОТНИК', 'АНОМАЛИЯ • 5', '#2DD4BF', '#115e59', '#2dd4bf', true, 7.5, 14]
+        ['ПЕХОТИНЕЦ', 'ГРЕНАДЕР РФ • 1709', '#22C55E', '#15803d', '#09090b', false, -7.5, -10],
+        ['ОФИЦЕР', 'ГВАРДИЯ ПЕТРА I', '#FACC15', '#1e293b', '#facc15', false, -7.5, -4],
+        ['КАНОНИР', 'АРТИЛЛЕРИЯ РФ', '#F97316', '#7c2d12', '#18181b', false, -7.5, 2],
+        ['ГУСАР', 'ЛЕЙБ-ГВАРДИЯ • 1812', '#EF4444', '#b91c1c', '#09090b', false, -7.5, 8],
+        ['СЕВЕРНЫЙ АМУР', 'БАШКИРСКИЙ ЛУЧНИК', '#38BDF8', '#b45309', '#78350f', false, -7.5, 14],
+        ['КАРОЛИНЕР', 'ШВЕЦИЯ • ПОЛТАВА', '#38BDF8', '#1d4ed8', '#facc15', false, 7.5, -10],
+        ['ЯНЫЧАР', 'ОСМАНСКАЯ ИМПЕРИЯ', '#EF4444', '#991b1b', '#fef3c7', false, 7.5, -4],
+        ['ГВАРДЕЕЦ', 'ФРАНЦИЯ • БОРОДИНО', '#38BDF8', '#1e3a8a', '#dc2626', false, 7.5, 2],
+        ['ДРАГУН', 'КАВАЛЕРИЯ РОССИИ', '#FACC15', '#064e3b', '#09090b', false, 7.5, 8],
+        ['УРАЛ-БАТЫР', 'ЭПОС БАШКОРТОСТАНА', '#22C55E', '#15803d', '#facc15', false, 7.5, 14]
       ];
       museumShowcase.forEach(([mName, mRole, mHex, cCol, hCol, isCyb, mx, mz]) => {
         const cardTex = makeShinkaiSkinCardTex(mName, mRole, mHex, cCol, hCol, isCyb);
@@ -1715,13 +1715,7 @@
         baseGlow.rotation.x = -Math.PI / 2; baseGlow.position.set(mx, 0.09, mz);
         hallGroup.add(stand, baseGlow);
       });
-      [['plasma', 'ПЛАЗМОГАН', '#38BDF8', -7], ['rocket', 'РАКЕТОМЁТ', '#F97316', 0], ['rail', 'РЕЛЬСОТРОН', '#E879F9', 7]].forEach(([wt, wn, wh, wz]) => {
-        const wm = make3DWeaponMesh(wt); wm.scale.set(1.3, 1.3, 1.3); wm.position.set(0, 1.35, wz);
-        const wLbl = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.44), new THREE.MeshBasicMaterial({ map: makeSignTex(wn, 'АРСЕНАЛ АРЕНЫ', '#060913', wh), side: THREE.DoubleSide }));
-        wLbl.position.set(0, 2.25, wz);
-        hallGroup.add(wm, wLbl);
-        hallSpinners.push(wm);
-      });
+
 
       inHall = false; curDifficulty = 'normal';
       window.enterChampionsHall = function () {
@@ -2028,7 +2022,7 @@
         hapticPulse(22);
       };
 
-      function playQuakeSfx(kind, sx, sz) {
+      window.playQuakeSfx = function (kind, sx, sz) {
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
@@ -2765,19 +2759,22 @@
         player.x = 120; player.z = 136; player.y = 0.08;
         if (skinCfg) applyArenaSkin(skinCfg);
         arenaEnemies.forEach(e => scene.remove(e.m)); arenaEnemies = [];
+        const enemyByMap = {
+          poltava:  [['SciFi.gltf', 1.1, 0x2563eb, -14, -14], ['SciFi.gltf', 1.1, 0xfacc15, 0, -16], ['SciFi.gltf', 1.1, 0x2563eb, 14, -14], ['Worker.gltf', 1.1, 0xfacc15, -12, -2], ['SciFi.gltf', 1.1, 0x2563eb, 12, -2], ['Worker.gltf', 1.1, 0xfacc15, 0, -8]],
+          izmail:   [['Worker.gltf', 1.1, 0xdc2626, -14, -14], ['Worker.gltf', 1.1, 0xf97316, 0, -16], ['Suit.gltf', 1.1, 0xdc2626, 14, -14], ['Worker.gltf', 1.1, 0xf97316, -12, -2], ['Suit.gltf', 1.1, 0xdc2626, 12, -2], ['Worker.gltf', 1.1, 0xf97316, 0, -8]],
+          borodino: [['SciFi.gltf', 1.1, 0x1d4ed8, -14, -14], ['Guard.gltf', 1.1, 0xef4444, 0, -16], ['SciFi.gltf', 1.1, 0x1d4ed8, 14, -14], ['Guard.gltf', 1.1, 0xef4444, -12, -2], ['SciFi.gltf', 1.1, 0x1d4ed8, 12, -2], ['Guard.gltf', 1.1, 0xef4444, 0, -8]],
+          ural:     [['George.gltf', 1.12, 0xef4444, -14, -14], ['Mike.gltf', 1.12, 0xa855f7, 0, -16], ['Leela.gltf', 1.12, 0x84cc16, 14, -14], ['George.gltf', 1.12, 0xf97316, -12, -2], ['Mike.gltf', 1.12, 0xec4899, 12, -2], ['George.gltf', 1.12, 0xef4444, 0, -8]]
+        };
         const roster = team === 'humans'
-          ? [
-              ['George.gltf', 1.12, 0xef4444, -14, -14], ['Mike.gltf', 1.12, 0xa855f7, 0, -16],
-              ['Leela.gltf', 1.12, 0x84cc16, 14, -14],   ['George.gltf', 1.12, 0xf97316, -12, -2],
-              ['Mike.gltf', 1.12, 0xec4899, 12, -2],     ['SciFi.gltf', 1.12, 0x2dd4bf, 0, -8]
-            ]
+          ? (enemyByMap[mapId] || enemyByMap.poltava)
           : [
-              ['SciFi.gltf', 1.12, 0x38bdf8, -14, -14], ['Suit.gltf', 1.1, 0xfacc15, 0, -16],
-              ['Punk.gltf', 1.1, 0xf472b6, 14, -14],    ['Medieval.gltf', 1.12, 0x22c55e, -12, -2],
-              ['Worker.gltf', 1.1, 0xf97316, 12, -2],   ['SciFi.gltf', 1.12, 0x38bdf8, 0, -8]
+              ['Medieval.gltf', 1.1, 0x15803d, -14, -14], ['Suit.gltf', 1.1, 0xfacc15, 0, -16],
+              ['Guard.gltf', 1.1, 0x22c55e, 14, -14],    ['Medieval.gltf', 1.1, 0x15803d, -12, -2],
+              ['Worker.gltf', 1.1, 0xfacc15, 12, -2],    ['Guard.gltf', 1.1, 0x22c55e, 0, -8]
             ];
         roster.forEach(([eFile, eScale, eCol, ox, oz]) => {
           const em = make3DNpc(eFile, eScale, true);
+
           em.position.set(120 + ox, 0.08, 120 + oz);
           const aura = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.05, 8, 24), new THREE.MeshBasicMaterial({ color: eCol }));
           aura.rotation.x = Math.PI / 2; aura.position.y = 0.1;
