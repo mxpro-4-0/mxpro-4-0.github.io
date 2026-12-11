@@ -1,6 +1,6 @@
 <!DOCTYPE html>   
 <html lang="ru">               
-<head>  
+<head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -292,8 +292,12 @@
 
 
 
+    const _signCache = {};
     function makeSignTex(line1, line2, bgCol, borderCol) {
+      const key = line1 + '|' + (line2 || '');
+      if (_signCache[key]) return _signCache[key];
       const c = document.createElement('canvas'); c.width = 640; c.height = 240;
+
       const g = c.getContext('2d');
       g.fillStyle = '#0284C7'; g.fillRect(0, 0, 640, 240);
       g.strokeStyle = '#FFFFFF'; g.lineWidth = 10; g.strokeRect(10, 10, 620, 220);
@@ -314,8 +318,9 @@
       };
       drawTallFit(line1, line2 ? 84 : 122, 46, 1.32);
       drawTallFit(line2, 168, 34, 1.24);
-      return new THREE.CanvasTexture(c);
+      return (_signCache[key] = new THREE.CanvasTexture(c));
     }
+
 
     function makeCrosswalkSignTex() {
       const c = document.createElement('canvas'); c.width = 128; c.height = 128;
@@ -1156,10 +1161,13 @@
 
       let arenaTeleports = [];
       function buildArenaTheme(mapId) {
+        window._izmailMode = (mapId === 'izmail');
+        arenaGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); });
         arenaGroup.clear();
         window._arenaTorches = [];
         window._arenaSpinners = [];
         arenaTeleports = [];
+
         const themes = {
           poltava:  { floor: 0x3f6212, wall: 0x78350f, trim: 0xfacc15, lightCol: 0xfef9c3, lightInt: 1.55 },
           izmail:   { floor: 0x78716c, wall: 0x57534e, trim: 0xf97316, lightCol: 0xffedd5, lightInt: 1.5 },
@@ -3262,7 +3270,7 @@
               visor.position.set(0, 1.68, 0.03);
               const pack = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 0.22), new THREE.MeshStandardMaterial({ color: 0xfaf9f5 }));
               pack.position.set(0, 1.22, -0.22);
-              heroSkinAura.clear(); heroSkinAura.add(visor, pack);
+              if (window._heroSkinAura) { window._heroSkinAura.clear(); window._heroSkinAura.add(visor, pack); }
               player.x = 220; player.z = -212; player.y = 0.08;
               updHud();
               openVnCard(`Высадка завершена: ${nearGate.title.replace('ПОРТАЛ: ', '')}`, 'Вы в герметичном скафандре космонавта! Испытайте пониженную космическую гравитацию кнопкой «ПРЫЖОК», осмотрите посадочный модуль и марсоход.', [{ label: 'Начать исследование' }]);
@@ -3279,7 +3287,8 @@
       }
       if (window._onPlanet) {
         openVnCard(`Космическая экспедиция (${String(window._onPlanet).toUpperCase()})`, 'Скафандр герметичен. Вы можете прыгать в условиях низкой гравитации или вернуться через посадочный шлюз в Уфимский Планетарий.', [
-          { label: '🛸 Вернуться в Уфимский Планетарий', fn: () => { window._onPlanet = false; window._inPlanetarium = true; heroSkinAura.clear(); player.x = 0; player.z = -208; player.y = 0.08; updHud(); } },
+          { label: '🛸 Вернуться в Уфимский Планетарий', fn: () => { window._onPlanet = false; window._inPlanetarium = true; if (window._heroSkinAura) window._heroSkinAura.clear(); player.x = 0; player.z = -208; player.y = 0.08; updHud(); } },
+
           { label: 'Продолжить исследование планеты' }
         ]);
         return;
