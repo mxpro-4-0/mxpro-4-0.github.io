@@ -1,5 +1,5 @@
 <!DOCTYPE html>  
-<html lang="ru">           
+<html lang="ru">            
 <head>  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -293,14 +293,30 @@
 
 
     function makeSignTex(line1, line2, bgCol, borderCol) {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+      const c = document.createElement('canvas'); c.width = 640; c.height = 240;
       const g = c.getContext('2d');
-      g.fillStyle = bgCol || '#0F172A'; g.fillRect(0, 0, 512, 160);
-      g.strokeStyle = borderCol || '#38BDF8'; g.lineWidth = 8; g.strokeRect(8, 8, 496, 144);
-      g.fillStyle = '#FAF9F5'; g.font = 'bold 28px system-ui'; g.textAlign = 'center'; g.fillText(line1, 256, 68);
-      g.fillStyle = borderCol || '#FDE047'; g.font = '700 22px system-ui'; g.fillText(line2, 256, 118);
+      g.fillStyle = '#0284C7'; g.fillRect(0, 0, 640, 240);
+      g.strokeStyle = '#FFFFFF'; g.lineWidth = 10; g.strokeRect(10, 10, 620, 220);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      const drawTallFit = (txt, y, maxH, scaleY) => {
+        if (!txt) return;
+        g.save();
+        g.font = `900 ${maxH}px system-ui, sans-serif`;
+        const w = g.measureText(txt).width;
+        const scaleX = w > 580 ? 580 / w : 1;
+        g.translate(320, y);
+        g.scale(scaleX, scaleY);
+        g.fillStyle = '#075985';
+        g.fillText(txt, 2, 3);
+        g.fillStyle = '#FFFFFF';
+        g.fillText(txt, 0, 0);
+        g.restore();
+      };
+      drawTallFit(line1, line2 ? 84 : 122, 46, 1.32);
+      drawTallFit(line2, 168, 34, 1.24);
       return new THREE.CanvasTexture(c);
     }
+
     function makeCrosswalkSignTex() {
       const c = document.createElement('canvas'); c.width = 128; c.height = 128;
       const g = c.getContext('2d');
@@ -378,32 +394,8 @@
 
 
 
-    function makeStorefrontTex(ruText, jpText, col, kind) {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
-      const g = c.getContext('2d');
-      g.fillStyle = kind === 'cafe' ? '#291d18' : '#090d16'; g.fillRect(0, 0, 512, 256);
-      g.fillStyle = kind === 'cafe' ? 'rgba(253,224,71,0.22)' : 'rgba(56,189,248,0.16)';
-      g.fillRect(20, 68, 472, 180);
-      g.strokeStyle = col; g.lineWidth = 4; g.strokeRect(20, 68, 472, 180);
-      if (kind === 'shop') {
-        [120, 390].forEach((mx, idx) => {
-          g.fillStyle = idx === 0 ? '#f472b6' : '#38bdf8';
-          g.beginPath(); g.arc(mx, 118, 12, 0, Math.PI * 2); g.fill();
-          g.beginPath();
-          if (idx === 0) { g.moveTo(mx - 22, 225); g.lineTo(mx, 134); g.lineTo(mx + 22, 225); }
-          else { g.rect(mx - 14, 134, 28, 90); }
-          g.fill();
-        });
-      } else if (kind === 'cafe') {
-        g.fillStyle = '#fef3c7'; g.fillRect(70, 175, 372, 14);
-        [140, 256, 370].forEach(lx => { g.fillStyle = '#fde047'; g.beginPath(); g.arc(lx, 96, 10, 0, Math.PI * 2); g.fill(); });
-      }
-      g.fillStyle = 'rgba(6,9,19,0.96)'; g.fillRect(16, 8, 480, 52);
-      g.strokeStyle = col; g.lineWidth = 4; g.strokeRect(16, 8, 480, 52);
-      g.fillStyle = '#fff'; g.font = 'bold 24px system-ui'; g.textAlign = 'center'; g.fillText(`${ruText} • ${jpText}`, 256, 42);
-      return new THREE.CanvasTexture(c);
-    }
     function makeBannerTex(title, sub, col) {
+
       const c = document.createElement('canvas'); c.width = 512; c.height = 256;
       const g = c.getContext('2d');
       const gr = g.createLinearGradient(0, 0, 512, 256);
@@ -799,14 +791,14 @@
         [-6.2, -5.8, 'ПЛОЩАДЬ САЛАВАТА ЮЛАЕВА', '← ул. Заки Валиди • ул. Ленина →'],
         [6.2, 5.8, 'ПРОСПЕКТ ОКТЯБРЯ • ӨФӨ', '← Набережная Агидели • Планетарий →']
       ].forEach(([ux, uz, t1, t2]) => {
-
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.3), curbMat); pole.position.set(ux, 1.65, uz);
-        const board = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.72, 0.12), new THREE.MeshBasicMaterial({ map: makeSignTex(t1, t2, '#0F172A', '#38BDF8') }));
-        board.position.set(ux, 3.1, uz); scene.add(pole, board);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.6), curbMat); pole.position.set(ux, 1.8, uz);
+        const board = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.15, 0.14), new THREE.MeshBasicMaterial({ map: makeSignTex(t1, t2) }));
+        board.position.set(ux, 3.35, uz); scene.add(pole, board);
       });
+
       // Один большой винтажный рекламный баннер на стене центрального дома с запасной текстурой
       const fallbackPoster = makeBannerTex('НОВЕЛЛЫ MX-STEP', 'ЧИТАЙ И СОЗДАВАЙ МИРЫ 3D', '#D97757');
-      const novelArts = ['story1_1.jpg', 'story2_1.jpg', 'story3_1.jpg'].map(src => {
+      const novelArts = ['story6_1.jpg', 'story2_1.jpg', 'story5_1.jpg'].map(src => {
         const tx = new THREE.TextureLoader().load(src, undefined, undefined, () => { tx.image = fallbackPoster.image; tx.needsUpdate = true; });
         return tx;
       });
@@ -996,7 +988,19 @@
       rover.position.set(5.5, 0.55, -4);
       const retPortal = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.9), new THREE.MeshBasicMaterial({ map: makeSignTex('ШЛЮЗ ВОЗВРАТА', 'НАЖМИ «ДЕЙСТВИЕ» ДЛЯ ВОЗВРАТА В ПЛАНЕТАРИЙ', '#060913', '#38BDF8'), side: THREE.DoubleSide }));
       retPortal.position.set(-5, 3.6, -6);
-      planetSurface.add(pGround, pSky, lander, rover, retPortal, new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.4));
+      const skyEarth = new THREE.Mesh(new THREE.SphereGeometry(6.8, 24, 24), new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.5 }));
+      skyEarth.position.set(-14, 26, -34); skyEarth.visible = false;
+      const skyMars = new THREE.Group();
+      const phobos = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3, 1), new THREE.MeshStandardMaterial({ color: 0xd6d3d1 })); phobos.position.set(-12, 23, -32);
+      const deimos = new THREE.Mesh(new THREE.DodecahedronGeometry(1.3, 1), new THREE.MeshStandardMaterial({ color: 0xfef3c7 })); deimos.position.set(14, 28, -36);
+      skyMars.add(phobos, deimos); skyMars.visible = false;
+      const skySaturn = new THREE.Group();
+      const satBody = new THREE.Mesh(new THREE.SphereGeometry(11.5, 28, 28), new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.4 }));
+      const satRing = new THREE.Mesh(new THREE.RingGeometry(14.5, 24.5, 48), new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
+      satRing.rotation.set(1.18, 0.25, 0);
+      skySaturn.add(satBody, satRing); skySaturn.position.set(6, 29, -38); skySaturn.visible = false;
+      window._planetSkyBodies = { moon: skyEarth, mars: skyMars, titan: skySaturn, satRing, phobos, deimos };
+      planetSurface.add(pGround, pSky, lander, rover, retPortal, skyEarth, skyMars, skySaturn, new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.4));
       for (let cr = 0; cr < 14; cr++) {
         const ang = (cr / 14) * Math.PI * 2, dist = 9 + (cr % 3) * 6;
         const crater = new THREE.Mesh(new THREE.TorusGeometry(1.6 + (cr % 3) * 0.7, 0.35, 8, 20), pGroundMat);
@@ -1443,40 +1447,8 @@
 
       const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.4), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
       shard.position.set(-7.5, 1.0, 6.5); scene.add(shard);
-      function makeCharPlane(key, h, tintHex) {
-        const sp = SPR[key], tex = sp ? new THREE.CanvasTexture(sp) : null, asp = sp ? (sp.width / sp.height) : 0.55;
-        const grp = new THREE.Group();
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(h * asp, h), new THREE.MeshBasicMaterial({ map: tex, color: tex ? (tintHex || 0xffffff) : 0xd97757, transparent: true, alphaTest: 0.08, side: THREE.DoubleSide }));
-        m.position.y = h / 2 + 0.04;
-        const ring = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.48, 24), new THREE.MeshBasicMaterial({ color: tintHex || 0x38bdf8, side: THREE.DoubleSide }));
-        ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02;
-        grp.add(m, ring); return grp;
-      }
-      function makeCop3D(x, z) {
-        const g = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 12), new THREE.MeshStandardMaterial({ color: 0x1e3a8a }));
-        body.scale.set(1.15, 1.45, 0.9); body.position.y = 0.85;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfde6d8 })); head.position.y = 1.56;
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.1, 12), new THREE.MeshBasicMaterial({ color: 0x0f172a })); cap.position.y = 1.74;
-        const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.12), new THREE.MeshBasicMaterial({ color: 0x020617 })); glasses.position.set(0, 1.58, 0.17);
-        const donut = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.038, 8, 14), new THREE.MeshBasicMaterial({ color: 0xf472b6 })); donut.position.set(-0.28, 1.18, 0.28);
-        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.15, 10), new THREE.MeshBasicMaterial({ color: 0xfef3c7 })); cup.position.set(0.28, 1.16, 0.28);
-        g.add(body, head, cap, glasses, donut, cup); g.position.set(x, 0, z); scene.add(g); return g;
-      }
       let cop1 = null;
-        function makeRealistic3DChar(isFemale, suitCol) {
 
-        const g = new THREE.Group();
-        const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.78, 12), new THREE.MeshStandardMaterial({ color: 0x0f172a })); legL.position.set(-0.11, 0.39, 0);
-        const legR = legL.clone(); legR.position.x = 0.11;
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(isFemale ? 0.16 : 0.21, isFemale ? 0.14 : 0.18, 0.62, 14), new THREE.MeshStandardMaterial({ color: suitCol })); torso.position.y = 1.08;
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.12, 10), new THREE.MeshStandardMaterial({ color: 0xfde6d8 })); neck.position.y = 1.44;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.165, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfde6d8 })); head.position.y = 1.62;
-        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.178, 16, 16), new THREE.MeshStandardMaterial({ color: isFemale ? 0x3b0764 : 0x1e293b })); hair.position.set(0, 1.65, -0.02);
-        g.add(legL, legR, torso, neck, head, hair);
-        g.userData = { legL, legR };
-        return g;
-      }
       const mixers = [];
       const procCharacters = [];
       const heroGunHolder = new THREE.Group();
@@ -1758,9 +1730,9 @@
         updHud();
         openVnCard('Добро пожаловать в Зал Чемпионов!', 'Осмотрите 10 боевых 3D-образов и арсенал оружия на подиумах, а затем подойдите к одному из 4 порталов сложности Quake в конце зала (или нажмите «ДЕЙСТВИЕ»)!', [{ label: 'Осмотреть Зал' }]);
       };
-      const heroMesh = makeRealistic3DChar(playerGender === 'female', playerGender === 'female' ? 0xf472b6 : 0x38bdf8);
-
+      const heroMesh = new THREE.Group();
       scene.add(heroMesh);
+
       attachGlbModel(heroMesh, playerGender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true);
       const heroHpSprite = makeHpBarSprite();
       heroHpSprite.position.set(0, 2.35, 0);
@@ -2130,14 +2102,19 @@
         dayGroup.rotation.y = t * 0.00001;
 
         if (Math.floor(t / 40) !== Math.floor((t - 16) / 40)) {
-          infoCtx.fillStyle = '#060913'; infoCtx.fillRect(0, 0, 1024, 160);
-          infoCtx.strokeStyle = '#38bdf8'; infoCtx.lineWidth = 10; infoCtx.strokeRect(8, 8, 1008, 144);
-          infoCtx.fillStyle = '#38bdf8'; infoCtx.font = '900 54px system-ui';
+          infoCtx.fillStyle = '#0284C7'; infoCtx.fillRect(0, 0, 1024, 160);
+          infoCtx.strokeStyle = '#FFFFFF'; infoCtx.lineWidth = 10; infoCtx.strokeRect(8, 8, 1008, 144);
+          infoCtx.save();
+          infoCtx.font = '900 56px system-ui, sans-serif';
+          infoCtx.scale(1, 1.25);
+          infoCtx.fillStyle = '#FFFFFF';
           const scrollTxt = '★ ИНФОРМАЦИЯ • FAQ MX-ОАЗИСА • НАЖМИ «ДЕЙСТВИЕ» У СТОЙКИ ★   ';
           const shiftX = -((t * 0.14) % 1450);
-          infoCtx.fillText(scrollTxt + scrollTxt, 1024 + shiftX, 102);
+          infoCtx.fillText(scrollTxt + scrollTxt, 1024 + shiftX, 82);
+          infoCtx.restore();
           infoTex.needsUpdate = true;
         }
+
 
 
 
@@ -2210,6 +2187,14 @@
               sp.m.rotation.y += 0.015;
             });
           }
+          if (window._onPlanet && window._planetSkyBodies) {
+            const sb = window._planetSkyBodies;
+            if (sb.moon) sb.moon.rotation.y += 0.004;
+            if (sb.phobos) { sb.phobos.position.x = -12 + Math.sin(t * 0.0007) * 8; sb.phobos.rotation.y += 0.012; }
+            if (sb.deimos) { sb.deimos.position.x = 14 + Math.cos(t * 0.0004) * 6; sb.deimos.rotation.y -= 0.008; }
+            if (sb.satRing) sb.satRing.rotation.z += 0.006;
+          }
+
           if (!inArena && (player.y > window._baseGroundY || playerVy > 0)) {
             player.y += playerVy;
             playerVy -= window._onPlanet ? 0.007 : 0.018;
@@ -2548,6 +2533,12 @@
               if (pGate) {
                 window._liftCd = 90; window._inPlanetarium = false; window._onPlanet = pGate.id;
                 if (window._pGroundMat) window._pGroundMat.color.setHex(pGate.gCol);
+                if (window._planetSkyBodies) {
+                  window._planetSkyBodies.moon.visible = (pGate.id === 'moon');
+                  window._planetSkyBodies.mars.visible = (pGate.id === 'mars');
+                  window._planetSkyBodies.titan.visible = (pGate.id === 'titan');
+                }
+
                 const visor = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.1 }));
                 visor.position.set(0, 1.68, 0.03);
                 const pack = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 0.22), new THREE.MeshStandardMaterial({ color: 0xfaf9f5 }));
