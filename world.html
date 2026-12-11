@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">              
+<html lang="ru">               
 <head>  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1173,19 +1173,24 @@
 
         arenaAmbient.position.set(0, 12, 0);
         arenaGroup.add(arenaAmbient);
-        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshLambertMaterial({
+        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({
           color: th.floor,
-          emissive: mapId === 'ship' ? 0x0c4a6e : 0x090d16,
-          emissiveIntensity: mapId === 'ship' ? 0.32 : 0.12,
+          bumpMap: roadBump,
+          bumpScale: 0.14,
+          roughness: 0.88,
+          metalness: 0.05,
           polygonOffset: true,
           polygonOffsetFactor: -2
         }));
         aFloor.rotation.x = -Math.PI / 2; aFloor.position.y = 0.08; arenaGroup.add(aFloor);
-        const aWallMat = new THREE.MeshLambertMaterial({
+        const aWallMat = new THREE.MeshStandardMaterial({
           color: th.wall,
-          emissive: mapId === 'ship' ? 0x1e293b : 0x090d16,
-          emissiveIntensity: mapId === 'ship' ? 0.35 : 0.1
+          bumpMap: roadBump,
+          bumpScale: 0.18,
+          roughness: 0.85,
+          metalness: 0.08
         });
+
 
         [[0, 3.0, -23, 46, 6.0, 1], [0, 3.0, 23, 46, 6.0, 1], [-23, 3.0, 0, 1, 6.0, 46], [23, 3.0, 0, 1, 6.0, 46]].forEach(([wx, wy, wz, ww, wh, wd]) => {
           const wM = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, wd), aWallMat); wM.position.set(wx, wy, wz); arenaGroup.add(wM);
@@ -1198,13 +1203,46 @@
             [0, 0, 5.2, 2.0, 2.4, 0xfacc15]
           ];
         } else if (mapId === 'izmail') {
-          // Высокие каменные бастионы крепости Измаил
+          window._izmailMode = true;
+          // Нижние укрытия во дворе перед стеной (сама крепостная стена проходима по лестницам)
           arenaCovers = [
-            [-11, -8, 6.4, 4.6, 3.2, 0xf97316], [11, -8, 6.4, 4.6, 3.2, 0xf97316],
-            [-8, 6, 4.4, 3.2, 2.4, 0xd97757],   [8, 6, 4.4, 3.2, 2.4, 0xd97757],
-            [0, -12, 7.2, 4.8, 2.8, 0xef4444]
+            [-11, 5, 4.0, 2.0, 2.4, 0xd97757], [11, 5, 4.0, 2.0, 2.4, 0xd97757]
           ];
+          const wallTopY = 4.2;
+          // Главная каменная крепостная стена Измаила (z = -11, высота 4.2м, ширина 34м)
+          const fortWall = new THREE.Mesh(new THREE.BoxGeometry(34, wallTopY, 4.4), aWallMat);
+          fortWall.position.set(0, wallTopY / 2, -11);
+          // Центральная башня крепости Измаил с конусной крышей и полумесяцем
+          const towerBody = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 7.2, 16), aWallMat);
+          towerBody.position.set(0, 3.6, -13.5);
+          const towerRoof = new THREE.Mesh(new THREE.ConeGeometry(4.0, 2.6, 16), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.7 }));
+          towerRoof.position.set(0, 8.5, -13.5);
+          arenaGroup.add(fortWall, towerBody, towerRoof);
+          // Зубцы и бойницы по верхнему краю стены и башни
+          for (let bx = -16; bx <= 16; bx += 2.0) {
+            const merlonF = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.95, 0.45), aWallMat);
+            merlonF.position.set(bx, wallTopY + 0.47, -9.0);
+            const merlonB = merlonF.clone(); merlonB.position.z = -13.0;
+            arenaGroup.add(merlonF, merlonB);
+          }
+          // Две приставленные деревянные штурмовые лестницы (x = -7.5 и x = +7.5)
+          const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
+          [-7.5, 7.5].forEach(lx => {
+            const lad = new THREE.Group();
+            lad.position.set(lx, 0, -6.6);
+            lad.rotation.x = -0.82;
+            const railL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 6.2, 0.2), woodMat); railL.position.set(-0.75, 3.0, 0);
+            const railR = railL.clone(); railR.position.x = 0.75;
+            lad.add(railL, railR);
+            for (let ry = 0.4; ry <= 5.6; ry += 0.48) {
+              const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 8), woodMat);
+              rung.rotation.z = Math.PI / 2; rung.position.set(0, ry, 0);
+              lad.add(rung);
+            }
+            arenaGroup.add(lad);
+          });
         } else if (mapId === 'borodino') {
+
           // Багратионовы флеши и Батарея Раевского (Бородино 1812)
           arenaCovers = [
             [-10, -7, 5.4, 2.5, 3.0, 0xef4444], [10, -7, 5.4, 2.5, 3.0, 0xef4444],
@@ -2319,18 +2357,31 @@
             if (canStep(player.x + playerVxJump, player.z)) player.x += playerVxJump;
             if (canStep(player.x, player.z + playerVzJump)) player.z += playerVzJump;
             player.y += playerVy; playerVy -= 0.018;
-            const onDeck1 = Math.abs(player.x - 120) < 16.5 && Math.abs(player.z - 103) < 2.8;
-            const onDeck2 = Math.abs(player.x - 120) < 2.8 && Math.abs(player.z - 115) < 11.5;
-            if ((onDeck1 || onDeck2) && player.y >= 3.2 && player.y <= 4.35 && playerVy < 0) {
-              player.y = 4.2; playerVy = 0; playerVxJump = 0; playerVzJump = 0; jumpCount = 0;
+            const lxA = player.x - 120, lzA = player.z - 120;
+            const onIzmailWall = window._izmailMode && Math.abs(lxA) < 16.8 && lzA >= -13.1 && lzA <= -8.8;
+            const onLadder = window._izmailMode && (Math.abs(lxA + 7.5) < 1.35 || Math.abs(lxA - 7.5) < 1.35) && lzA >= -9.0 && lzA <= -4.4;
+            if (onLadder) {
+              const prog = Math.max(0, Math.min(1, (-4.4 - lzA) / 4.4));
+              player.y = 0.08 + prog * 4.2; playerVy = 0; jumpCount = 0;
+            } else if (onIzmailWall && player.y >= 3.0 && playerVy <= 0) {
+              player.y = 4.28; playerVy = 0; playerVxJump = 0; playerVzJump = 0; jumpCount = 0;
             } else if (player.y <= 0.08) {
               player.y = 0.08; playerVy = 0; playerVxJump = 0; playerVzJump = 0; jumpCount = 0;
             }
-          } else if (player.y > 0.2) {
-            const onDeck1 = Math.abs(player.x - 120) < 16.5 && Math.abs(player.z - 103) < 2.8;
-            const onDeck2 = Math.abs(player.x - 120) < 2.8 && Math.abs(player.z - 115) < 11.5;
-            if (!onDeck1 && !onDeck2) playerVy = -0.05;
+          } else {
+            const lxA = player.x - 120, lzA = player.z - 120;
+            const onIzmailWall = window._izmailMode && Math.abs(lxA) < 16.8 && lzA >= -13.1 && lzA <= -8.8;
+            const onLadder = window._izmailMode && (Math.abs(lxA + 7.5) < 1.35 || Math.abs(lxA - 7.5) < 1.35) && lzA >= -9.0 && lzA <= -4.4;
+            if (onLadder) {
+              const prog = Math.max(0, Math.min(1, (-4.4 - lzA) / 4.4));
+              player.y = 0.08 + prog * 4.2;
+            } else if (onIzmailWall) {
+              player.y = 4.28;
+            } else if (player.y > 0.2) {
+              playerVy = -0.05;
+            }
           }
+
 
           // Вращение, магнитное притяжение и подбор оружия/брони/аптечек
           arenaPickups.forEach(pk => {
@@ -2465,8 +2516,9 @@
             }
             if (Math.floor(t / 1150) !== Math.floor((t - 16) / 1150) && (idx + Math.floor(t / 1150)) % 2 === 0) {
               playQuakeSfx('cyborg', en.m.position.x, en.m.position.z);
-              spawnArenaBolt(en.m.position.x, en.m.position.z, dx / dist, dz / dist, false);
+              spawnArenaBolt(en.m.position.x, en.m.position.z, dx / dist, dz / dist, false, 'enemy', en.m.position.y);
             }
+
           });
 
 
@@ -2600,7 +2652,7 @@
 
 
 
-      window.spawnArenaBolt = function (sx, sz, dirX, dirZ, fromPlayer, wType) {
+      window.spawnArenaBolt = function (sx, sz, dirX, dirZ, fromPlayer, wType, startY) {
         const wt = fromPlayer ? (wType || curWeapon) : 'enemy';
         playQuakeSfx(wt, sx, sz);
         const bolt = new THREE.Group();
@@ -2623,7 +2675,8 @@
           const halo = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.82 }));
           bolt.add(core, halo);
         }
-        bolt.position.set(sx + dirX * 0.45, (fromPlayer ? player.y : 0) + 1.25, sz + dirZ * 0.45);
+        const baseH = fromPlayer ? player.y : (startY || 0);
+        bolt.position.set(sx + dirX * 0.45, baseH + 1.25, sz + dirZ * 0.45);
         scene.add(bolt);
         const spd = wt === 'cannonball' ? 0.68 : (wt === 'rail' ? 1.25 : (wt === 'rocket' ? 0.56 : 0.74));
         arenaShots.push({ m: bolt, vx: dirX * spd, vz: dirZ * spd, life: 65, fromPlayer, wType: wt });
@@ -2689,47 +2742,105 @@
       window._heroSkinAura = heroSkinAura;
       heroMesh.add(heroSkinAura);
 
-      function applyArenaSkin(skinCfg) {
-        heroSkinAura.clear();
+      function applyArenaSkin(skinCfg, targetGrp) {
+        const grp = targetGrp || heroMesh;
+        if (!targetGrp) heroSkinAura.clear();
         if (!skinCfg) return;
-        attachGlbModel(heroMesh, skinCfg.file, skinCfg.scale, true, false);
-        const auraRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.04, 8, 24), new THREE.MeshBasicMaterial({ color: skinCfg.col }));
-        auraRing.rotation.x = Math.PI / 2; auraRing.position.y = 0.08;
-        heroSkinAura.add(auraRing);
-        if (skinCfg.hat === 'bashkir') {
-          // Лисий малахай (буре) и колчан со стрелами за спиной для «Северных амуров» и батыров
-          const furHat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.28, 14), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.9 }));
-          furHat.position.set(0, 1.88, 0);
+        const isHeroTarget = (grp === heroMesh);
+        attachGlbModel(grp, skinCfg.file || 'Suit.gltf', 1.08, isHeroTarget, true);
+        const uLayer = isHeroTarget ? heroSkinAura : grp;
+        // Яркий суконный мундир / куртка поверх корпуса
+        const coatMat = new THREE.MeshStandardMaterial({ color: skinCfg.coatCol || 0x16a34a, roughness: 0.45 });
+        const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.54, 16), coatMat);
+        coat.scale.set(1.14, 1, 0.8); coat.position.y = 1.18;
+        // Стоячий цветной воротник и обшлага
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.12, 12), new THREE.MeshBasicMaterial({ color: skinCfg.collarCol || 0xef4444 }));
+        collar.position.y = 1.48;
+        // Яркий кушак / пояс
+        const belt = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.036, 8, 20), new THREE.MeshBasicMaterial({ color: skinCfg.beltCol || 0xef4444 }));
+        belt.rotation.x = Math.PI / 2; belt.position.y = 0.94;
+        uLayer.add(coat, collar, belt);
+        // Белые лацканы / отвороты фалд (для Франции 1812)
+        if (skinCfg.lapels) {
+          const lap = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.06), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          lap.position.set(0, 1.2, 0.2);
+          uLayer.add(lap);
+        }
+        // Белые льняные панталоны / шаровары + высокие чёрные сапоги/гетры
+        if (skinCfg.whitePants) {
+          const pMat = new THREE.MeshBasicMaterial({ color: 0xfaf9f5 });
+          const bMat = new THREE.MeshStandardMaterial({ color: 0x09090b });
+          [-0.13, 0.13].forEach(lx => {
+            const pant = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.09, 0.42, 12), pMat);
+            pant.position.set(lx, 0.62, 0);
+            const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.085, 0.38, 12), bMat);
+            boot.position.set(lx, 0.22, 0);
+            uLayer.add(pant, boot);
+          });
+        }
+        // Аутентичные головные уборы эпох
+        if (skinCfg.hat === 'tricorne') {
+          // Треугольная шляпа (Полтава 1709 — русские и шведы)
+          const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.2, 0.14, 14), new THREE.MeshStandardMaterial({ color: 0x09090b }));
+          crown.position.set(0, 1.84, 0);
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.04, 3), new THREE.MeshStandardMaterial({ color: 0x09090b }));
+          brim.position.set(0, 1.81, 0.02);
+          const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.02, 3), new THREE.MeshBasicMaterial({ color: skinCfg.beltCol || 0xfacc15 }));
+          trim.position.set(0, 1.83, 0.02);
+          uLayer.add(crown, brim, trim);
+        } else if (skinCfg.hat === 'grenadier_1790') {
+          // Высокий гренадерский убор с металлическим золотым налобником (Измаил 1790)
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.48, 14), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+          cap.position.set(0, 2.0, 0);
+          const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.32, 14, 1, true, -0.9, 1.8), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+          plate.position.set(0, 1.94, 0.01);
+          uLayer.add(cap, plate);
+        } else if (skinCfg.hat === 'janissary') {
+          // Турецкий высокий белый войлочный колпак (бёрк / кече) со свисающим на спину шлыком
+          const feltMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.2, 0.44, 14), feltMat);
+          tube.position.set(0, 1.98, 0);
+          const goldBand = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 14), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+          goldBand.position.set(0, 1.8, 0);
+          const flap = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.56, 0.08), feltMat);
+          flap.position.set(0, 1.82, -0.22); flap.rotation.x = 0.25;
+          uLayer.add(tube, goldBand, flap);
+        } else if (skinCfg.hat === 'shako_1812') {
+          // Высокий кожаный кивер 1812 г. (слегка сужающийся книзу) с этишкетом, султаном и латунным репейком
+          const shako = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.19, 0.38, 14), new THREE.MeshStandardMaterial({ color: 0x09090b }));
+          shako.position.set(0, 1.95, 0);
+          const repeek = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+          repeek.position.set(0, 2.12, 0.21);
+          const plume = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.28, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          plume.position.set(0, 2.26, 0.18);
+          const cord = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.02, 6, 14, Math.PI), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+          cord.position.set(0, 1.88, 0.16);
+          uLayer.add(shako, repeek, plume, cord);
+        } else if (skinCfg.hat === 'bearskin') {
+          // Высокая медвежья шапка гренадер и сапёров Наполеона (1812)
+          const bear = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.52, 14), new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.95 }));
+          bear.position.set(0, 2.02, 0);
+          const plumeR = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.3, 8), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+          plumeR.position.set(-0.22, 2.15, 0);
+          uLayer.add(bear, plumeR);
+        } else if (skinCfg.hat === 'bashkir') {
+          // Башкирский лисий малахай (буре) и колчан со стрелами («Северный амур»)
+          const furHat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.3, 14), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.9 }));
+          furHat.position.set(0, 1.9, 0);
           const quiver = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.68, 10), new THREE.MeshStandardMaterial({ color: 0x78350f }));
           quiver.position.set(0.16, 1.28, -0.24); quiver.rotation.z = -0.35;
           const feathers = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.18, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
           feathers.position.set(0.28, 1.62, -0.24); feathers.rotation.z = -0.35;
-          heroSkinAura.add(furHat, quiver, feathers);
-        } else if (skinCfg.hat === 'shako') {
-          // Высокий гусарский/драгунский кивер с золотым султаном
-          const shako = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.19, 0.34, 14), new THREE.MeshStandardMaterial({ color: 0x09090b }));
-          shako.position.set(0, 1.92, 0);
-          const plume = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.28, 8), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-          plume.position.set(0, 2.15, 0.06);
-          heroSkinAura.add(shako, plume);
-        } else if (skinCfg.hat === 'bicorne') {
-          // Историческая треуголка / двууголка офицера
-          const hat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.18, 0.24), new THREE.MeshStandardMaterial({ color: 0x18181b }));
-          hat.position.set(0, 1.88, 0);
-          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.04, 0.26), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-          trim.position.set(0, 1.96, 0);
-          heroSkinAura.add(hat, trim);
-        } else if (skinCfg.horns) {
-          const h1 = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 6), new THREE.MeshBasicMaterial({ color: skinCfg.col })); h1.position.set(-0.18, 2.08, 0);
-          const h2 = h1.clone(); h2.position.x = 0.18;
-          heroSkinAura.add(h1, h2);
+          uLayer.add(furHat, quiver, feathers);
         }
       }
+
 
     window.startArenaBattle = function (team, mapId, skinCfg) {
         const upg = getHeroUpgrades();
         const diffHpMap = { easy: 100, normal: 150, hard: 210, nightmare: 280 };
         const enemyMaxHp = diffHpMap[curDifficulty] || 150;
+        window._izmailMode = (mapId === 'izmail');
         buildArenaTheme(mapId || 'crates');
         arenaTeam = team; inArena = true; inHall = false; onRoof = false; arenaHp = 300 + upg.hp * 50; arenaScore = 0;
         arenaAmmo = { plasma: 50, rocket: 15, rail: 15 };
@@ -2737,31 +2848,33 @@
         player.x = 120; player.z = 136; player.y = 0.08;
         if (skinCfg) applyArenaSkin(skinCfg);
         arenaEnemies.forEach(e => scene.remove(e.m)); arenaEnemies = [];
-        const enemyByMap = {
-          poltava:  [['SciFi.gltf', 1.1, 0x2563eb, -14, -14], ['SciFi.gltf', 1.1, 0xfacc15, 0, -16], ['SciFi.gltf', 1.1, 0x2563eb, 14, -14], ['Worker.gltf', 1.1, 0xfacc15, -12, -2], ['SciFi.gltf', 1.1, 0x2563eb, 12, -2], ['Worker.gltf', 1.1, 0xfacc15, 0, -8]],
-          izmail:   [['Worker.gltf', 1.1, 0xdc2626, -14, -14], ['Worker.gltf', 1.1, 0xf97316, 0, -16], ['Suit.gltf', 1.1, 0xdc2626, 14, -14], ['Worker.gltf', 1.1, 0xf97316, -12, -2], ['Suit.gltf', 1.1, 0xdc2626, 12, -2], ['Worker.gltf', 1.1, 0xf97316, 0, -8]],
-          borodino: [['SciFi.gltf', 1.1, 0x1d4ed8, -14, -14], ['Guard.gltf', 1.1, 0xef4444, 0, -16], ['SciFi.gltf', 1.1, 0x1d4ed8, 14, -14], ['Guard.gltf', 1.1, 0xef4444, -12, -2], ['SciFi.gltf', 1.1, 0x1d4ed8, 12, -2], ['Guard.gltf', 1.1, 0xef4444, 0, -8]],
-          ural:     [['George.gltf', 1.12, 0xef4444, -14, -14], ['Mike.gltf', 1.12, 0xa855f7, 0, -16], ['Leela.gltf', 1.12, 0x84cc16, 14, -14], ['George.gltf', 1.12, 0xf97316, -12, -2], ['Mike.gltf', 1.12, 0xec4899, 12, -2], ['George.gltf', 1.12, 0xef4444, 0, -8]]
+        const enemySkinByMap = {
+          poltava:  { file: 'Suit.gltf', coatCol: 0x2563eb, beltCol: 0xfacc15, collarCol: 0xfacc15, hat: 'tricorne' },
+          izmail:   { file: 'Suit.gltf', coatCol: 0xdc2626, beltCol: 0x09090b, collarCol: 0xfacc15, hat: 'janissary' },
+          borodino: { file: 'Suit.gltf', coatCol: 0x1d4ed8, beltCol: 0xffffff, collarCol: 0xef4444, lapels: true, whitePants: true, hat: 'bearskin' },
+          ural:     { file: 'George.gltf', coatCol: 0x7f1d1d, beltCol: 0xef4444, collarCol: 0xef4444 }
         };
-        const roster = team === 'humans'
-          ? (enemyByMap[mapId] || enemyByMap.poltava)
-          : [
-              ['Medieval.gltf', 1.1, 0x15803d, -14, -14], ['Suit.gltf', 1.1, 0xfacc15, 0, -16],
-              ['Guard.gltf', 1.1, 0x22c55e, 14, -14],    ['Medieval.gltf', 1.1, 0x15803d, -12, -2],
-              ['Worker.gltf', 1.1, 0xfacc15, 12, -2],    ['Guard.gltf', 1.1, 0x22c55e, 0, -8]
-            ];
-        roster.forEach(([eFile, eScale, eCol, ox, oz]) => {
-          const em = make3DNpc(eFile, eScale, true);
-
-          em.position.set(120 + ox, 0.08, 120 + oz);
-          const aura = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.05, 8, 24), new THREE.MeshBasicMaterial({ color: eCol }));
-          aura.rotation.x = Math.PI / 2; aura.position.y = 0.1;
+        const ruEnemySkin = mapId === 'izmail'
+          ? { file: 'Suit.gltf', coatCol: 0x16a34a, beltCol: 0xef4444, collarCol: 0xef4444, whitePants: true, hat: 'grenadier_1790' }
+          : (mapId === 'borodino'
+            ? { file: 'Suit.gltf', coatCol: 0x16a34a, beltCol: 0xffffff, collarCol: 0xef4444, whitePants: true, hat: 'shako_1812' }
+            : { file: 'Suit.gltf', coatCol: 0x16a34a, beltCol: 0xef4444, collarCol: 0xef4444, hat: 'tricorne' });
+        const enSkin = team === 'humans' ? (enemySkinByMap[mapId] || enemySkinByMap.poltava) : ruEnemySkin;
+        [[-14, -14], [0, -16], [14, -14], [-12, -2], [12, -2], [0, -8]].forEach(([ox, oz], idx) => {
+          const em = new THREE.Group();
+          applyArenaSkin(enSkin, em);
+          const onWallSpawn = (mapId === 'izmail' && team === 'humans' && idx < 4);
+          const spawnX = onWallSpawn ? (-11 + idx * 7.3) : ox;
+          const spawnZ = onWallSpawn ? -11.0 : oz;
+          const spawnY = onWallSpawn ? 4.28 : 0.08;
+          em.position.set(120 + spawnX, spawnY, 120 + spawnZ);
           const hpBar = makeHpBarSprite();
-          hpBar.position.set(0, 2.35, 0);
-          em.add(aura, hpBar);
+          hpBar.position.set(0, 2.45, 0);
+          em.add(hpBar);
           scene.add(em);
           arenaEnemies.push({ m: em, hp: enemyMaxHp, hpBar, isMoving: true, dodgeTimer: 0, dodgeDir: 1 });
         });
+
         if (window._equipHeroWeapon) window._equipHeroWeapon(curWeapon);
         setArenaControlsLayout(true);
         document.getElementById('act-btn').textContent = 'ОГОНЬ';
@@ -2857,26 +2970,48 @@
     }
     function chooseArenaSkin(team) {
       const m = selectedArenaMap;
-      const ruUnits = [
-        { label: '1. Пехотинец (Гренадер в зелёном мундире)', cfg: { file: 'Medieval.gltf', scale: 1.08, col: 0x15803d, hat: 'shako' } },
-        { label: '2. Офицер (Золотой шитый мундир и треуголка)', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0xfacc15, hat: 'bicorne' } },
-        { label: '3. Канонир (Артиллерист пушечной батареи)', cfg: { file: 'Worker.gltf', scale: 1.08, col: 0xd97757, hat: 'bicorne' } },
-        { label: '4. Гусар (Алый доломан и высокий кивер)', cfg: { file: 'Punk.gltf', scale: 1.08, col: 0xef4444, hat: 'shako' } },
-        { label: '5. Драгун (Кавалерист гвардейского полка)', cfg: { file: 'Guard.gltf', scale: 1.08, col: 0x38bdf8, hat: 'shako' } },
-        { label: '6. «Северный амур» (Башкирский лучник в малахае со стрелами)', cfg: { file: 'Medieval.gltf', scale: 1.1, col: 0xfacc15, hat: 'bashkir' } }
-      ];
-      const enemyUnits = {
-        poltava:  [{ label: '1. Каролинер Карла XII (Сине-жёлтый мундир)', cfg: { file: 'SciFi.gltf', scale: 1.08, col: 0x2563eb, hat: 'bicorne' } }, { label: '2. Шведский канонир', cfg: { file: 'Worker.gltf', scale: 1.08, col: 0xfacc15, hat: 'bicorne' } }],
-        izmail:   [{ label: '1. Янычар крепости Измаил', cfg: { file: 'Worker.gltf', scale: 1.08, col: 0xdc2626, hat: 'bashkir' } }, { label: '2. Турецкий пушкарь бастиона', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0xf97316, hat: 'bashkir' } }],
-        borodino: [{ label: '1. Гвардеец Наполеона (Синий мундир и кивер)', cfg: { file: 'SciFi.gltf', scale: 1.08, col: 0x1d4ed8, hat: 'shako' } }, { label: '2. Французский кирасир / драгун', cfg: { file: 'Guard.gltf', scale: 1.08, col: 0xef4444, hat: 'shako' } }],
-        ural:     [{ label: '1. Див Кахкаха (Тёмный дух уральских гор)', cfg: { file: 'George.gltf', scale: 1.1, col: 0xef4444, horns: true } }]
-      }[m] || ruUnits;
-      const list = team === 'humans' ? ruUnits : enemyUnits;
-      openVnCard('Выбор рода войск и персонажа', 'Выберите, за кого вы вступите в сражение:', [
+      const unitsByBattle = {
+        poltava: team === 'humans'
+          ? [
+              { label: '1. Русский пехотинец (Зелёный мундир, красный пояс, треуголка)', cfg: { file: 'Suit.gltf', coatCol: 0x16a34a, beltCol: 0xef4444, collarCol: 0xef4444, hat: 'tricorne' } },
+              { label: '2. Офицер Петра I (Зелёный кафтан с золотом и треуголка)', cfg: { file: 'Suit.gltf', coatCol: 0x15803d, beltCol: 0xfacc15, collarCol: 0xef4444, hat: 'tricorne' } }
+            ]
+          : [
+              { label: '1. Шведский каролинер (Синий мундир, жёлтый пояс, треуголка)', cfg: { file: 'Suit.gltf', coatCol: 0x2563eb, beltCol: 0xfacc15, collarCol: 0xfacc15, hat: 'tricorne' } }
+            ],
+        izmail: team === 'humans'
+          ? [
+              { label: '1. Русский гренадер (Высокая шапка с налобником, зелёная куртка, белые шаровары)', cfg: { file: 'Suit.gltf', coatCol: 0x16a34a, beltCol: 0xef4444, collarCol: 0xef4444, whitePants: true, hat: 'grenadier_1790' } },
+              { label: '2. Офицер штурмовой колонны Суворова', cfg: { file: 'Suit.gltf', coatCol: 0x15803d, beltCol: 0xfacc15, collarCol: 0xef4444, whitePants: true, hat: 'grenadier_1790' } }
+            ]
+          : [
+              { label: '1. Турецкий янычар (Белый войлочный колпак бёрк со шлыком, красный кафтан, чёрный пояс)', cfg: { file: 'Suit.gltf', coatCol: 0xdc2626, beltCol: 0x09090b, collarCol: 0xfacc15, hat: 'janissary' } }
+            ],
+        borodino: team === 'humans'
+          ? [
+              { label: '1. Русский пехотинец 1812 г. (Высокий кивер с репейком, зелёный мундир, белые панталоны)', cfg: { file: 'Suit.gltf', coatCol: 0x16a34a, beltCol: 0xffffff, collarCol: 0xef4444, whitePants: true, hat: 'shako_1812' } },
+              { label: '2. Гусар лейб-гвардии (Алый доломан и высокий кивер)', cfg: { file: 'Suit.gltf', coatCol: 0xdc2626, beltCol: 0xfacc15, collarCol: 0xfacc15, whitePants: true, hat: 'shako_1812' } },
+              { label: '3. «Северный амур» (Башкирский лучник в лисьем малахае с колчаном стрел)', cfg: { file: 'Suit.gltf', coatCol: 0x1d4ed8, beltCol: 0xfacc15, collarCol: 0xef4444, hat: 'bashkir' } }
+            ]
+          : [
+              { label: '1. Французский гренадер Наполеона (Синий мундир, белые лацканы, медвежья шапка)', cfg: { file: 'Suit.gltf', coatCol: 0x1d4ed8, beltCol: 0xffffff, collarCol: 0xef4444, lapels: true, whitePants: true, hat: 'bearskin' } },
+              { label: '2. Линейный пехотинец Франции (Синий мундир, белые лацканы и панталоны, кивер)', cfg: { file: 'Suit.gltf', coatCol: 0x1d4ed8, beltCol: 0xffffff, collarCol: 0xef4444, lapels: true, whitePants: true, hat: 'shako_1812' } }
+            ],
+        ural: team === 'humans'
+          ? [
+              { label: '1. Урал-батыр (Лисий малахай, зелёный кафтан, лук и стрелы)', cfg: { file: 'Suit.gltf', coatCol: 0x16a34a, beltCol: 0xfacc15, collarCol: 0xfacc15, hat: 'bashkir' } }
+            ]
+          : [
+              { label: '1. Див Кахкаха (Тёмный дух уральских гор)', cfg: { file: 'George.gltf', coatCol: 0x991b1b, beltCol: 0xef4444, collarCol: 0xef4444 } }
+            ]
+      };
+      const list = unitsByBattle[m] || unitsByBattle.poltava;
+      openVnCard('Выбор исторического обмундирования', 'Выберите сторону и форму бойца:', [
         ...list.map(s => ({ label: s.label, fn: () => window.startArenaBattle && window.startArenaBattle(team, selectedArenaMap, s.cfg) })),
         { label: 'Назад к выбору стороны', fn: () => chooseArenaTeam(selectedArenaMap) }
       ]);
     }
+
 
 
 
@@ -2997,6 +3132,9 @@
         let dirX = -Math.sin(yaw), dirZ = -Math.cos(yaw);
         const nearCannon = (window._arenaCannons || []).find(cn => Math.hypot(player.x - cn.wx, player.z - cn.wz) < 2.8);
         if (nearCannon) {
+          const nowMs = performance.now();
+          if (nearCannon.nextReady && nowMs < nearCannon.nextReady) return;
+          nearCannon.nextReady = nowMs + 3500;
           nearCannon.m.rotation.y = Math.atan2(dirX, dirZ) + Math.PI;
           playQuakeSfx('rocket', nearCannon.wx, nearCannon.wz);
           spawnExplosionFx(nearCannon.wx + dirX * 1.4, 0.9, nearCannon.wz + dirZ * 1.4, 0x18181b, 18);
@@ -3004,6 +3142,7 @@
           if (window.spawnArenaBolt) window.spawnArenaBolt(nearCannon.wx + dirX * 1.2, nearCannon.wz + dirZ * 1.2, dirX, dirZ, true, 'cannonball');
           return;
         }
+
         if ((arenaAmmo[curWeapon] || 0) <= 0) {
 
           const alt = ['plasma', 'rocket', 'rail'].find(k => (arenaAmmo[k] || 0) > 0);
