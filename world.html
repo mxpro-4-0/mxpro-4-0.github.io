@@ -1226,6 +1226,58 @@
           const strip = new THREE.Mesh(new THREE.BoxGeometry(cw + 0.08, 0.16, cd + 0.08), new THREE.MeshBasicMaterial({ color: cCol })); strip.position.set(cx, ch + 0.05, cz);
           arenaGroup.add(box, strip);
         });
+        // Большие исторические знамёна эпохи на высоких флагштоках для каждой из сторон
+        const makeEraFlag = (sideType) => {
+          const c = document.createElement('canvas'); c.width = 256; c.height = 160;
+          const g = c.getContext('2d');
+          if (sideType === 'ru_eagle') {
+            // Императорский штандарт России с чёрным двуглавым орлом
+            g.fillStyle = '#facc15'; g.fillRect(0, 0, 256, 160);
+            g.strokeStyle = '#18181b'; g.lineWidth = 8; g.strokeRect(4, 4, 248, 152);
+            g.fillStyle = '#09090b';
+            g.beginPath(); g.ellipse(128, 86, 22, 32, 0, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.moveTo(106, 76); g.lineTo(66, 54); g.lineTo(74, 102); g.closePath(); g.fill();
+            g.beginPath(); g.moveTo(150, 76); g.lineTo(190, 54); g.lineTo(182, 102); g.closePath(); g.fill();
+            g.beginPath(); g.arc(116, 48, 9, 0, Math.PI * 2); g.arc(140, 48, 9, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#dc2626'; g.fillRect(118, 72, 20, 24);
+          } else if (sideType === 'se_1709') {
+            // Знамя Швеции Карла XII (синее с жёлтым крестом)
+            g.fillStyle = '#1d4ed8'; g.fillRect(0, 0, 256, 160);
+            g.fillStyle = '#facc15'; g.fillRect(76, 0, 28, 160); g.fillRect(0, 66, 256, 28);
+          } else if (sideType === 'tr_1790') {
+            // Знамя Османской империи (алое с полумесяцем и звездой)
+            g.fillStyle = '#b91c1c'; g.fillRect(0, 0, 256, 160);
+            g.fillStyle = '#facc15'; g.beginPath(); g.arc(112, 80, 34, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#b91c1c'; g.beginPath(); g.arc(124, 80, 27, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#facc15'; g.beginPath(); g.arc(154, 80, 10, 0, Math.PI * 2); g.fill();
+          } else if (sideType === 'fr_1812') {
+            // Знамя Франции Наполеона (синий-белый-красный с золотым ободом)
+            g.fillStyle = '#1e3a8a'; g.fillRect(0, 0, 85, 160);
+            g.fillStyle = '#faf9f5'; g.fillRect(85, 0, 86, 160);
+            g.fillStyle = '#dc2626'; g.fillRect(171, 0, 85, 160);
+            g.strokeStyle = '#facc15'; g.lineWidth = 6; g.strokeRect(3, 3, 250, 154);
+          } else if (sideType === 'ural_hero') {
+            g.fillStyle = '#15803d'; g.fillRect(0, 0, 256, 160);
+            g.strokeStyle = '#facc15'; g.lineWidth = 8; g.strokeRect(4, 4, 248, 152);
+            g.fillStyle = '#facc15'; g.beginPath(); g.arc(128, 80, 32, 0, Math.PI * 2); g.fill();
+          } else {
+            g.fillStyle = '#450a0a'; g.fillRect(0, 0, 256, 160);
+            g.fillStyle = '#ef4444'; g.beginPath(); g.moveTo(128, 30); g.lineTo(175, 130); g.lineTo(81, 130); g.closePath(); g.fill();
+          }
+          return new THREE.CanvasTexture(c);
+        };
+        const enemyFlagKey = { poltava: 'se_1709', izmail: 'tr_1790', borodino: 'fr_1812', ural: 'ural_div' }[mapId] || 'se_1709';
+        const heroFlagKey = mapId === 'ural' ? 'ural_hero' : 'ru_eagle';
+        [[heroFlagKey, 15.5], [enemyFlagKey, -16.5]].forEach(([fKey, fz]) => {
+          [-13.5, 13.5].forEach(fx => {
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 7.6, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8 }));
+            pole.position.set(fx, 3.8, fz);
+            const banner = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.1), new THREE.MeshBasicMaterial({ map: makeEraFlag(fKey), side: THREE.DoubleSide }));
+            banner.position.set(fx + (fx < 0 ? 1.75 : -1.75), 6.4, fz);
+            arenaGroup.add(pole, banner);
+          });
+        });
+
         // Полковые 3D-пушки на колёсных лафетах (стреляют чёрными ядрами в Полтаве, Измаиле и Бородино)
         if (mapId !== 'ural') {
           [[-6.5, 11.5], [0, 11.5], [6.5, 11.5]].forEach(([kx, kz]) => {
@@ -2642,16 +2694,37 @@
         attachGlbModel(heroMesh, skinCfg.file, skinCfg.scale, true, false);
         const auraRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.04, 8, 24), new THREE.MeshBasicMaterial({ color: skinCfg.col }));
         auraRing.rotation.x = Math.PI / 2; auraRing.position.y = 0.08;
-        const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), new THREE.MeshBasicMaterial({ color: skinCfg.col }));
-        shoulderL.position.set(-0.42, 1.48, 0);
-        const shoulderR = shoulderL.clone(); shoulderR.position.x = 0.42;
-        heroSkinAura.add(auraRing, shoulderL, shoulderR);
-        if (skinCfg.horns) {
+        heroSkinAura.add(auraRing);
+        if (skinCfg.hat === 'bashkir') {
+          // Лисий малахай (буре) и колчан со стрелами за спиной для «Северных амуров» и батыров
+          const furHat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.28, 14), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.9 }));
+          furHat.position.set(0, 1.88, 0);
+          const quiver = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.68, 10), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+          quiver.position.set(0.16, 1.28, -0.24); quiver.rotation.z = -0.35;
+          const feathers = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.18, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          feathers.position.set(0.28, 1.62, -0.24); feathers.rotation.z = -0.35;
+          heroSkinAura.add(furHat, quiver, feathers);
+        } else if (skinCfg.hat === 'shako') {
+          // Высокий гусарский/драгунский кивер с золотым султаном
+          const shako = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.19, 0.34, 14), new THREE.MeshStandardMaterial({ color: 0x09090b }));
+          shako.position.set(0, 1.92, 0);
+          const plume = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.28, 8), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+          plume.position.set(0, 2.15, 0.06);
+          heroSkinAura.add(shako, plume);
+        } else if (skinCfg.hat === 'bicorne') {
+          // Историческая треуголка / двууголка офицера
+          const hat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.18, 0.24), new THREE.MeshStandardMaterial({ color: 0x18181b }));
+          hat.position.set(0, 1.88, 0);
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.04, 0.26), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+          trim.position.set(0, 1.96, 0);
+          heroSkinAura.add(hat, trim);
+        } else if (skinCfg.horns) {
           const h1 = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 6), new THREE.MeshBasicMaterial({ color: skinCfg.col })); h1.position.set(-0.18, 2.08, 0);
           const h2 = h1.clone(); h2.position.x = 0.18;
           heroSkinAura.add(h1, h2);
         }
       }
+
     window.startArenaBattle = function (team, mapId, skinCfg) {
         const upg = getHeroUpgrades();
         const diffHpMap = { easy: 100, normal: 150, hard: 210, nightmare: 280 };
@@ -2780,31 +2853,27 @@
     }
     function chooseArenaSkin(team) {
       const m = selectedArenaMap;
-      const skinsByMap = {
-        poltava: team === 'humans'
-          ? [{ label: '1. Бомбардир Преображенского полка (Зелёный мундир)', cfg: { file: 'Medieval.gltf', scale: 1.08, col: 0x15803d, horns: false } },
-             { label: '2. Офицер Петра I (Золотой шитый кафтан)', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0xfacc15, horns: false } }]
-          : [{ label: '1. Каролинер Карла XII (Сине-жёлтый мундир)', cfg: { file: 'SciFi.gltf', scale: 1.08, col: 0x2563eb, horns: false } },
-             { label: '2. Шведский гренадер', cfg: { file: 'Worker.gltf', scale: 1.08, col: 0xfacc15, horns: false } }],
-        izmail: team === 'humans'
-          ? [{ label: '1. Фанагорийский гренадер Суворова', cfg: { file: 'Medieval.gltf', scale: 1.08, col: 0x166534, horns: false } },
-             { label: '2. Офицер штурмовой колонны', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0xef4444, horns: false } }]
-          : [{ label: '1. Янычар крепости Измаил', cfg: { file: 'Worker.gltf', scale: 1.08, col: 0xdc2626, horns: false } }],
-        borodino: team === 'humans'
-          ? [{ label: '1. Артиллерист Батареи Раевского', cfg: { file: 'Medieval.gltf', scale: 1.08, col: 0x15803d, horns: false } },
-             { label: '2. Гусар лейб-гвардии Кутузова', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0xef4444, horns: false } }]
-          : [{ label: '1. Кирасир Великой армии Наполеона', cfg: { file: 'SciFi.gltf', scale: 1.08, col: 0x1d4ed8, horns: false } }],
-        ural: team === 'humans'
-          ? [{ label: '1. Урал-батыр (Лук Акбузата и меховая шапка-буре)', cfg: { file: 'Medieval.gltf', scale: 1.1, col: 0xfacc15, horns: false } },
-             { label: '2. Шульген (Доспех уральского богатыря)', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0x38bdf8, horns: false } }]
-          : [{ label: '1. Див Кахкаха (Тёмный дух гор)', cfg: { file: 'George.gltf', scale: 1.1, col: 0xef4444, horns: true } }]
-      };
-      const list = skinsByMap[m] || skinsByMap.poltava;
-      openVnCard('Выбор исторического обмундирования', 'Выберите облик вашего бойца перед началом сражения:', [
+      const ruUnits = [
+        { label: '1. Пехотинец (Гренадер в зелёном мундире)', cfg: { file: 'Medieval.gltf', scale: 1.08, col: 0x15803d, hat: 'shako' } },
+        { label: '2. Офицер (Золотой шитый мундир и треуголка)', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0xfacc15, hat: 'bicorne' } },
+        { label: '3. Канонир (Артиллерист пушечной батареи)', cfg: { file: 'Worker.gltf', scale: 1.08, col: 0xd97757, hat: 'bicorne' } },
+        { label: '4. Гусар (Алый доломан и высокий кивер)', cfg: { file: 'Punk.gltf', scale: 1.08, col: 0xef4444, hat: 'shako' } },
+        { label: '5. Драгун (Кавалерист гвардейского полка)', cfg: { file: 'Guard.gltf', scale: 1.08, col: 0x38bdf8, hat: 'shako' } },
+        { label: '6. «Северный амур» (Башкирский лучник в малахае со стрелами)', cfg: { file: 'Medieval.gltf', scale: 1.1, col: 0xfacc15, hat: 'bashkir' } }
+      ];
+      const enemyUnits = {
+        poltava:  [{ label: '1. Каролинер Карла XII (Сине-жёлтый мундир)', cfg: { file: 'SciFi.gltf', scale: 1.08, col: 0x2563eb, hat: 'bicorne' } }, { label: '2. Шведский канонир', cfg: { file: 'Worker.gltf', scale: 1.08, col: 0xfacc15, hat: 'bicorne' } }],
+        izmail:   [{ label: '1. Янычар крепости Измаил', cfg: { file: 'Worker.gltf', scale: 1.08, col: 0xdc2626, hat: 'bashkir' } }, { label: '2. Турецкий пушкарь бастиона', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0xf97316, hat: 'bashkir' } }],
+        borodino: [{ label: '1. Гвардеец Наполеона (Синий мундир и кивер)', cfg: { file: 'SciFi.gltf', scale: 1.08, col: 0x1d4ed8, hat: 'shako' } }, { label: '2. Французский кирасир / драгун', cfg: { file: 'Guard.gltf', scale: 1.08, col: 0xef4444, hat: 'shako' } }],
+        ural:     [{ label: '1. Див Кахкаха (Тёмный дух уральских гор)', cfg: { file: 'George.gltf', scale: 1.1, col: 0xef4444, horns: true } }]
+      }[m] || ruUnits;
+      const list = team === 'humans' ? ruUnits : enemyUnits;
+      openVnCard('Выбор рода войск и персонажа', 'Выберите, за кого вы вступите в сражение:', [
         ...list.map(s => ({ label: s.label, fn: () => window.startArenaBattle && window.startArenaBattle(team, selectedArenaMap, s.cfg) })),
         { label: 'Назад к выбору стороны', fn: () => chooseArenaTeam(selectedArenaMap) }
       ]);
     }
+
 
 
 
@@ -3078,10 +3147,8 @@
         localStorage.setItem('mxs_wot_stats', JSON.stringify(stShot));
         window._gunRecoil = 0.14;
         updHud();
-
-        const yaw = window._camYaw || 0;
-        let dirX = -Math.sin(yaw), dirZ = -Math.cos(yaw);
         // Умный авто-доводчик прицела (Aim Assist) на ближайшего врага в секторе обзора
+
         let bestDot = 0.86;
         arenaEnemies.forEach(en => {
           if (en.hp <= 0) return;
