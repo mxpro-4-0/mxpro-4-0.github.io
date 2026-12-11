@@ -1,5 +1,5 @@
 <!DOCTYPE html>  
-<html lang="ru">          
+<html lang="ru">           
 <head>  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -210,16 +210,6 @@
     }
     function backToBook() { if (animId) cancelAnimationFrame(animId); document.getElementById('ui-world').style.display = 'none'; document.getElementById('ui-book').style.display = 'flex'; }
 
-
-    function drawAnimeChar(cx, x, y, s, coatCol, hairCol, name, t, phase) {
-      const bob = Math.sin(t * 0.005 + phase) * s * 0.06;
-      cx.fillStyle = 'rgba(20,15,35,0.28)'; cx.beginPath(); cx.ellipse(x, y, s * 0.42, s * 0.14, 0, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = coatCol; cx.beginPath(); cx.roundRect(x - s * 0.28, y - s * 1.15 + bob, s * 0.56, s * 1.1, s * 0.14); cx.fill();
-      cx.strokeStyle = '#1E1B4B'; cx.lineWidth = 2; cx.stroke();
-      cx.fillStyle = '#FDE6D8'; cx.beginPath(); cx.arc(x, y - s * 1.42 + bob, s * 0.27, 0, Math.PI * 2); cx.fill(); cx.stroke();
-      cx.fillStyle = hairCol; cx.beginPath(); cx.arc(x, y - s * 1.48 + bob, s * 0.29, Math.PI * 0.9, Math.PI * 2.1); cx.fill();
-      if (name) { cx.fillStyle = '#FFF'; cx.font = 'bold ' + Math.max(11, Math.min(15, s * 0.34)) + 'px system-ui'; cx.textAlign = 'center'; cx.fillText(name, x, y - s * 1.88 + bob); }
-    }
     let myStatus = 'chat', myBubble = { txt: '', until: 0 };
     function setMyStatus(st) {
       myStatus = st;
@@ -1042,29 +1032,30 @@
         });
       });
       // Табло рейтинга и значков в Зале Чемпионов
-      const hallBanner = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 1.8), new THREE.MeshBasicMaterial({ map: makeSignTex('ЗАЛ ЧЕМПИОНОВ MX-ОАЗИСА', 'ОСМОТРИ 10 СКИНОВ И ВЫБЕРИ ПОРТАЛ СЛОЖНОСТИ', '#090d16', '#FACC15'), side: THREE.DoubleSide }));
+      const hallBanner = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 1.8), new THREE.MeshBasicMaterial({ map: makeSignTex('ЗАЛ РАТНОЙ СЛАВЫ РОССИИ', 'ШАГНИ В ПОРТАЛ СРАЖЕНИЯ ДЛЯ ТЕЛЕПОРТАЦИИ', '#090d16', '#FACC15'), side: THREE.DoubleSide }));
       hallBanner.position.set(0, 6.2, -19.5);
       hallGroup.add(hallBanner);
       const hallSpinners = [];
       window._hallDiffPortals = [];
-      // 4 портала уровня сложности Quake 1 в торце Зала Чемпионов
+      // 4 прямых портала на исторические реконструкции (Полтава, Измаил, Бородино, Урал-Батыр)
       [
-        { id: 'easy',      title: 'I. НОВОБРАНЕЦ', sub: 'Лёгкий • 100 HP враги', x: -9.6, col: 0x22c55e, hex: '#22C55E' },
-        { id: 'normal',    title: 'II. БОЕЦ ОАЗИСА', sub: 'Средний • 150 HP враги', x: -3.2, col: 0x38bdf8, hex: '#38BDF8' },
-        { id: 'hard',      title: 'III. ВЕТЕРАН', sub: 'Тяжёлый • 210 HP + быстрые', x: 3.2, col: 0xf97316, hex: '#F97316' },
-        { id: 'nightmare', title: 'IV. ПОЛКОВОДЕЦ РФ', sub: 'Высшая сложность • 280 HP', x: 9.6, col: 0xef4444, hex: '#EF4444' }
+        { mapId: 'poltava',  title: 'I. ПОЛТАВА (1709)',   sub: 'Пётр I против шведов Карла XII', x: -9.6, col: 0xfacc15, hex: '#FACC15' },
+        { mapId: 'izmail',   title: 'II. ИЗМАИЛ (1790)',   sub: 'Суворов против турецкой крепости', x: -3.2, col: 0xf97316, hex: '#F97316' },
+        { mapId: 'borodino', title: 'III. БОРОДИНО (1812)', sub: 'Кутузов против армии Наполеона', x: 3.2, col: 0xef4444, hex: '#EF4444' },
+        { mapId: 'ural',     title: 'IV. УРАЛ-БАТЫР',      sub: 'Батыры Урала против тёмных дивов', x: 9.6, col: 0x38bdf8, hex: '#38BDF8' }
       ].forEach(dp => {
         const pg = new THREE.Group(); pg.position.set(dp.x, 0, -18.2);
         const arch = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.16, 12, 32, Math.PI), new THREE.MeshBasicMaterial({ color: dp.col }));
         arch.position.y = 2.2;
-        const gate = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.8), new THREE.MeshBasicMaterial({ color: dp.col, transparent: true, opacity: 0.36, side: THREE.DoubleSide }));
+        const gate = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.8), new THREE.MeshBasicMaterial({ color: dp.col, transparent: true, opacity: 0.42, side: THREE.DoubleSide }));
         gate.position.y = 2.1;
         const lbl = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.9), new THREE.MeshBasicMaterial({ map: makeSignTex(dp.title, dp.sub, '#060913', dp.hex), side: THREE.DoubleSide }));
         lbl.position.y = 4.95;
         pg.add(arch, gate, lbl);
         hallGroup.add(pg);
-        window._hallDiffPortals.push({ id: dp.id, title: dp.title, x: -120 + dp.x, z: 120 - 18.2 });
+        window._hallDiffPortals.push({ mapId: dp.mapId, title: dp.title, x: -120 + dp.x, z: 120 - 18.2 });
       });
+
       // Портал возврата на Центральную площадь у входа в Зал Чемпионов (z = +18)
       const backGate = new THREE.Group(); backGate.position.set(0, 0, 18.5);
       const bgArch = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.15, 12, 32, Math.PI), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); bgArch.position.y = 2.2;
@@ -2540,10 +2531,11 @@
           // 3. Выход из Зала Ратной Славы обратно на площадь
           } else if (inHall && Math.hypot(player.x + 120, player.z - 138.5) < 3.0) {
             window._liftCd = 80; inHall = false; player.x = -7.5; player.z = -10.5; player.y = 0; updHud();
-          // 4. Один из 4 порталов сложности в глубине Зала -> мгновенное открытие выбора исторической битвы
+          // 4. Шаг в любой из 4 порталов Зала Ратной Славы -> мгновенный выбор стороны и рода войск этой битвы
           } else if (inHall) {
-            const nearP = (window._hallDiffPortals || []).find(dp => Math.hypot(player.x - dp.x, player.z - dp.z) < 3.0);
-            if (nearP) { window._liftCd = 110; curDifficulty = nearP.id; openArenaLobby(); }
+            const nearP = (window._hallDiffPortals || []).find(dp => Math.hypot(player.x - dp.x, player.z - dp.z) < 3.4);
+            if (nearP) { window._liftCd = 110; curDifficulty = 'normal'; chooseArenaTeam(nearP.mapId); }
+
           // 5. Дверь Уфимского Планетария (x=0, z=-54.2) -> мгновенный вход в Звёздный Зал
           } else if (!window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x, player.z + 54.0) < 3.4) {
             window._liftCd = 80; window._inPlanetarium = true; player.x = 0; player.z = -206; player.y = 0.08; updHud();
@@ -3022,144 +3014,8 @@
       updHud();
     }
 
-    function openAstrologerModal() {
-      const m = document.getElementById('vn-modal');
-      document.getElementById('vn-t').textContent = 'Лавка «Нео-уфимский астролог»';
-      document.getElementById('vn-b').innerHTML = `
-        <div style="font-size:12px;color:#5E5D59;margin-bottom:10px;">Введите точные данные рождения. Алгоритм рассчитает натальную карту, баланс стихий и сформирует готовый файл с графиками для вашего смартфона.</div>
-        <div style="margin-bottom:8px;">
-          <div style="font-size:11px;font-weight:700;color:#4A4945;margin-bottom:3px;">Место рождения (город, страна)</div>
-          <input id="ast-city" value="Уфа, Россия" placeholder="Уфа, Россия" style="width:100%;padding:9px 10px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
-          <div>
-            <div style="font-size:11px;font-weight:700;color:#4A4945;margin-bottom:3px;">Год</div>
-            <input id="ast-year" type="number" value="1992" style="width:100%;padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
-          </div>
-          <div>
-            <div style="font-size:11px;font-weight:700;color:#4A4945;margin-bottom:3px;">Месяц (1-12)</div>
-            <input id="ast-month" type="number" min="1" max="12" value="6" style="width:100%;padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
-          </div>
-          <div>
-            <div style="font-size:11px;font-weight:700;color:#4A4945;margin-bottom:3px;">День (1-31)</div>
-            <input id="ast-day" type="number" min="1" max="31" value="15" style="width:100%;padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
-          <div>
-            <div style="font-size:11px;font-weight:700;color:#4A4945;margin-bottom:3px;">Часы рождения (0-23)</div>
-            <input id="ast-hour" type="number" min="0" max="23" value="14" style="width:100%;padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
-          </div>
-          <div>
-            <div style="font-size:11px;font-weight:700;color:#4A4945;margin-bottom:3px;">Минуты рождения (0-59)</div>
-            <input id="ast-min" type="number" min="0" max="59" value="30" style="width:100%;padding:9px 8px;border:1px solid #E5E2D9;border-radius:10px;font-size:13px;" />
-          </div>
-        </div>
-      `;
-
-      const box = document.getElementById('vn-opts'); box.innerHTML = '';
-      const bGen = document.createElement('button'); bGen.className = 'vn-opt';
-      bGen.style.cssText = 'background:#D97757;color:#FFF;text-align:center;border-color:#D97757;';
-      bGen.textContent = 'Сформировать и скачать файл с графиками (-150 Искр)';
-      bGen.onclick = () => {
-        const city = (document.getElementById('ast-city').value || 'Уфа').trim();
-        const yr = parseInt(document.getElementById('ast-year').value || '1992', 10);
-        const mo = Math.max(1, Math.min(12, parseInt(document.getElementById('ast-month').value || '6', 10)));
-        const dy = Math.max(1, Math.min(31, parseInt(document.getElementById('ast-day').value || '15', 10)));
-        const hr = Math.max(0, Math.min(23, parseInt(document.getElementById('ast-hour').value || '12', 10)));
-        const mn = Math.max(0, Math.min(59, parseInt(document.getElementById('ast-min').value || '0', 10)));
-        if (getBlueSparks() < 150) { alert('Недостаточно Синих Искр (нужно 150). Соберите кристалл на площади или победите на арене!'); return; }
-        addBlueSparks(-150);
-        downloadAstroReport(city, yr, mo, dy, hr, mn);
-        m.style.display = 'none';
-      };
-      const bClose = document.createElement('button'); bClose.className = 'vn-opt'; bClose.style.textAlign = 'center'; bClose.textContent = 'Закрыть';
-      bClose.onclick = () => { m.style.display = 'none'; };
-      box.append(bGen, bClose);
-      m.style.display = 'flex';
-    }
-    function downloadAstroReport(city, yr, mo, dy, hr, mn) {
-      const signs = ['Овен', 'Телец', 'Близнецы', 'Рак', 'Лев', 'Дева', 'Весы', 'Скорпион', 'Стрелец', 'Козерог', 'Водолей', 'Рыбы'];
-      const elemMap = new Array(0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3);
-
-
-      const norm = d => ((d % 360) + 360) % 360;
-      const rad = d => d * Math.PI / 180;
-      // Точная Юлианская дата от эпохи J2000.0 (детерминированный астрономический расчёт эфемерид)
-      const aM = Math.floor((14 - mo) / 12), yM = yr + 4800 - aM, mM = mo + 12 * aM - 3;
-      const jdn = dy + Math.floor((153 * mM + 2) / 5) + 365 * yM + Math.floor(yM / 4) - Math.floor(yM / 100) + Math.floor(yM / 400) - 32045;
-      const d2000 = (jdn - 2451545.0) + ((hr - 5 + mn / 60) / 24);
-      const sunM = norm(357.529 + 0.98560028 * d2000);
-      const sunLon = norm(280.459 + 0.98564736 * d2000 + 1.915 * Math.sin(rad(sunM)) + 0.020 * Math.sin(rad(2 * sunM)));
-      const moonM = norm(134.963 + 13.06499295 * d2000);
-      const moonLon = norm(218.316 + 13.176396 * d2000 + 6.289 * Math.sin(rad(moonM)));
-      const mercLon = norm(sunLon + 22.5 * Math.sin(rad(norm(174.795 + 4.09233445 * d2000))));
-      const venLon = norm(sunLon + 44.0 * Math.sin(rad(norm(50.416 + 1.60213034 * d2000))));
-      const marsLon = norm(355.433 + 0.52402068 * d2000 + 10.691 * Math.sin(rad(norm(19.373 + 0.52402068 * d2000))));
-      const jupLon = norm(34.351 + 0.08309121 * d2000 + 5.555 * Math.sin(rad(norm(20.020 + 0.08308529 * d2000))));
-      const satLon = norm(50.077 + 0.03345965 * d2000 + 6.406 * Math.sin(rad(norm(317.020 + 0.03344414 * d2000))));
-      let cityShift = 0; for (let i = 0; i < city.length; i++) cityShift += city.charCodeAt(i);
-      const lst = norm(280.46061837 + 360.98564736629 * d2000 + 56.0 + (cityShift % 25));
-      const ascLon = norm(Math.atan2(Math.cos(rad(lst)), -Math.sin(rad(lst)) * Math.cos(rad(23.439)) - Math.tan(rad(54.7)) * Math.sin(rad(23.439))) * 180 / Math.PI);
-      const planets = [
-        { name: 'Солнце', lon: sunLon, col: '#facc15', r: 112 },
-        { name: 'Луна', lon: moonLon, col: '#e2e8f0', r: 98 },
-        { name: 'Меркурий', lon: mercLon, col: '#38bdf8', r: 84 },
-        { name: 'Венера', lon: venLon, col: '#f472b6', r: 72 },
-        { name: 'Марс', lon: marsLon, col: '#ef4444', r: 60 },
-        { name: 'Юпитер', lon: jupLon, col: '#fb923c', r: 48 },
-        { name: 'Сатурн', lon: satLon, col: '#a855f7', r: 36 }
-      ];
-      const fmtPos = lon => `${signs[Math.floor(lon / 30)]} ${Math.floor(lon % 30)}°${String(Math.floor((lon % 1) * 60)).padStart(2, '0')}'`;
-      const sunSign = signs[Math.floor(sunLon / 30)], moonSign = signs[Math.floor(moonLon / 30)], ascSign = signs[Math.floor(ascLon / 30)];
-      const elCounts = new Array(0, 0, 0, 0);
-
-
-      planets.forEach((p, idx) => { elCounts[elemMap[Math.floor(p.lon / 30)]] += (idx < 2 ? 3 : 2); });
-      elCounts[elemMap[Math.floor(ascLon / 30)]] += 2;
-      const elTotal = elCounts.reduce((a, b) => a + b, 0);
-      const [fire, earth, air, water] = elCounts.map(v => Math.round((v / elTotal) * 100));
-      const pol = (deg, r) => [160 + r * Math.cos(rad(deg - 90)), 160 + r * Math.sin(rad(deg - 90))];
-      const [sx, sy] = pol(sunLon, 112), [mx, my] = pol(moonLon, 98), [jx, jy] = pol(jupLon, 48);
-      const diffSM = Math.abs(((sunLon - moonLon + 540) % 360) - 180);
-      const aspectText = diffSM < 12 ? 'Оппозиция Солнце–Луна (высокая внутренняя динамика и воля)' : (Math.abs(diffSM - 60) < 12 ? 'Тригон Солнце–Луна (редкая гармония разума и интуиции)' : (Math.abs(diffSM - 90) < 12 ? 'Квадратура Солнце–Луна (мощный импульс к действию)' : 'Секстиль и творческий синтез светил'));
-      const rowsHtml = planets.map(p => `<tr><td style="padding:7px;border-bottom:1px solid #1e293b;color:${p.col};font-weight:700;">${p.name}</td><td style="padding:7px;border-bottom:1px solid #1e293b;">${fmtPos(p.lon)}</td><td style="padding:7px;border-bottom:1px solid #1e293b;color:#94a3b8;">${['Огонь','Земля','Воздух','Вода'][elemMap[Math.floor(p.lon/30)]]}</td></tr>`).join('');
-      const svgPlanets = planets.map(p => { const [px, py] = pol(p.lon, p.r); return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="${p.col}"/><text x="${px.toFixed(1)}" y="${(py-8).toFixed(1)}" fill="${p.col}" font-size="9.5" text-anchor="middle">${p.name}</text>`; }).join('');
-      const htmlDoc = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Натальная карта • ${city}</title>
-      <style>body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f8fafc;padding:20px;max-width:680px;margin:0 auto;line-height:1.5}
-      .card{background:#111827;border:1px solid #1e293b;border-radius:16px;padding:18px;margin-bottom:16px}
-      h1{color:#facc15;font-size:21px;margin:0 0 6px}h2{color:#38bdf8;font-size:16px;margin:0 0 10px}
-      .tag{display:inline-block;background:#1e293b;color:#fef08a;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin:2px}
-      .bar{height:11px;border-radius:6px;background:#1e293b;overflow:hidden;margin:5px 0 11px}.fill{height:100%}</style></head><body>
-      <div class="card"><h1>Нео-уфимский астролог • Эфемеридный паспорт (J2000)</h1>
-      <div style="color:#94a3b8;font-size:13px;">Место: <b>${city}</b> • Дата: <b>${String(dy).padStart(2,'0')}.${String(mo).padStart(2,'0')}.${yr}</b> • Время: <b>${String(hr).padStart(2,'0')}:${String(mn).padStart(2,'0')}</b></div>
-      <div style="margin-top:10px;"><span class="tag">Солнце: ${sunSign}</span><span class="tag">Луна: ${moonSign}</span><span class="tag">Асцендент: ${fmtPos(ascLon)}</span></div></div>
-      <div class="card" style="text-align:center;"><h2>1. Натальный круг планет и аспекты</h2>
-      <svg width="320" height="320" viewBox="0 0 320 320" style="max-width:100%;">
-        <circle cx="160" cy="160" r="142" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-        <circle cx="160" cy="160" r="122" fill="none" stroke="#334155" stroke-width="1.2"/>
-        <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#facc15" stroke-width="1.4" stroke-dasharray="4 3"/>
-        <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${jx.toFixed(1)}" y2="${jy.toFixed(1)}" stroke="#38bdf8" stroke-width="1.4"/>
-        ${svgPlanets}
-      </svg>
-      <div style="font-size:12px;color:#fef08a;margin-top:6px;">Ключевой аспект: ${aspectText}</div></div>
-      <div class="card"><h2>2. Таблица координат планет</h2>
-      <table style="width:100%;border-collapse:collapse;font-size:13px;">${rowsHtml}</table></div>
-      <div class="card"><h2>3. График баланса стихий</h2>
-      <div>Огонь (Энергия и воля): <b>${fire}%</b></div><div class="bar"><div class="fill" style="width:${fire}%;background:#f97316;"></div></div>
-      <div>Земля (Материя и финансы): <b>${earth}%</b></div><div class="bar"><div class="fill" style="width:${earth}%;background:#22c55e;"></div></div>
-      <div>Воздух (Интеллект и связи): <b>${air}%</b></div><div class="bar"><div class="fill" style="width:${air}%;background:#38bdf8;"></div></div>
-      <div>Вода (Интуиция и творчество): <b>${water}%</b></div><div class="bar"><div class="fill" style="width:${water}%;background:#a855f7;"></div></div></div>
-      <div class="card"><h2>4. Детерминированный прогноз и стратегия</h2>
-      <p>Солнце в знаке <b>${sunSign}</b> и Асцендент в знаке <b>${ascSign}</b> формируют ваш базовый вектор реализации. Луна в знаке <b>${moonSign}</b> определяет эмоциональный ритм и зону восстановления сил.</p>
-      <p><b>Рекомендация периода:</b> опирайтесь на ведущую стихию вашей карты (${['Огонь — решительные запуски','Земля — системное накопление ресурсов','Воздух — переговоры и новые технологии','Вода — творческий синтез и стратегия'][elCounts.indexOf(Math.max(...elCounts))]}). Расчёт выполнен по астрономическим формулам J2000.0.</p>
-      <div style="font-size:11px;color:#64748b;margin-top:12px;">Сформировано в экосистеме MX-Оазис 3D (Нео-Уфа)</div></div></body></html>`;
-      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-      a.download = `astro-map-${dy}-${mo}-${yr}.html`; a.click();
-    }
-
     function openFaqMenu() {
+
       openVnCard('Стойка Информации • FAQ MX-Оазиса', 'Выберите вопрос о правилах и возможностях мира:', [
         { label: 'В чём разница Синих и Оранжевых Искр?', fn: () => openVnCard('Двухконтурные Искры', 'Синие Искры — бесплатные бонусы за игры и квесты. Оранжевые Искры приобретаются по СБП и выводятся на карту по закону РФ (422-ФЗ) при наличии лицензии.', [{ label: 'Назад к FAQ', fn: openFaqMenu }]) },
         { label: 'Как работает антифрод-защита экосистемы?', fn: () => { const chk = BellAntifraudEngine.verifyTx('FAQ_AUDIT', 0, 'check'); openVnCard('Антифрод-ядро MXPro (ФИПС № 2026609768)', `Индекс стабильности транзакций: ${chk.s} (порог нормы ≤ 2.0). Детерминированный контур безопасности автоматически блокирует накрутку и аномальные операции.`, [{ label: 'Назад к FAQ', fn: openFaqMenu }]); } },
