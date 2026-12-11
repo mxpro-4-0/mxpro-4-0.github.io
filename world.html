@@ -4,20 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
-  <meta name="description" content="MX-Оазис 3D — браузерный открытый 3D-мегаполис Нео-Уфа, мультиплеер, динамические Quake-арены и интерактивные новеллы MX-Step без скачивания на смартфон и ПК." />
-  <meta name="keywords" content="MX-Оазис, MX-Step, MXPro, 3D игра в браузере, открытый мир онлайн, шутер без скачивания, Нео-Уфа, WebGL игра" />
-  <meta property="og:title" content="MX-Оазис 3D — Открытый 3D-мегаполис и Арены без установки" />
-  <meta property="og:description" content="Исследуй Нео-Уфу, общайся с игроками в реальном времени и сражайся на 4 тактических аренах прямо в браузере." />
+  <meta name="description" content="MX-Оазис 3D — отечественный браузерный 3D-мегаполис Нео-Уфа, интерактивный Планетарий Солнечной системы и исторические реконструкции ратной славы России без установки." />
+  <meta name="keywords" content="MX-Оазис, MX-Step, MXPro, Нео-Уфа 3D, Уфимский планетарий, Полтавская битва, Урал-Батыр, отечественный WebGL движок" />
+  <meta property="og:title" content="MX-Оазис 3D — Суверенный 3D-мегаполис Нео-Уфа, Планетарий и Исторические арены" />
+  <meta property="og:description" content="Исследуй Нео-Уфу и памятник Салавату Юлаеву, путешествуй по планетам Солнечной системы и участвуй в реконструкциях великих битв России." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://github.io" />
-  <link rel="canonical" href="https://github.io" />
+  <meta property="og:url" content="https://mx-oasis.ru" />
+  <link rel="canonical" href="https://mx-oasis.ru" />
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"VideoGame","name":"MX-Оазис 3D","url":"https://github.io","genre":["Action","Open World","Browser 3D"],"gamePlatform":["Web Browser","Mobile Web","PC"],"operatingSystem":"Any","applicationCategory":"Game"}
+    {"@context":"https://schema.org","@type":"VideoGame","name":"MX-Оазис 3D","url":"https://mx-oasis.ru","genre":["Educational","Historical","Open World","Browser 3D"],"gamePlatform":["Web Browser","Mobile Web","PC","Astra Linux"],"operatingSystem":"Any","applicationCategory":"Game"}
   </script>
-  <title>MX-Оазис 3D — Неоновый мегаполис, открытый мир и боевые арены</title>
+  <title>MX-Оазис 3D — Нео-Уфа, Уфимский Планетарий и Исторические реконструкции</title>
+  <script src="./three.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com;"></script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <style>
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
     html, body { font-family:system-ui,-apple-system,sans-serif; background:#FAF9F5; color:#141413; overflow:hidden; height:100vh; overscroll-behavior:none; touch-action:none; }
@@ -62,8 +61,9 @@
 </head>
 <body>
   <div id="ui-book">
-    <div class="brand">MXPro 5.0 • Anime 3D World Engine</div>
-    <h1>Сценарный промпт 3D-мира</h1>
+    <div class="brand">MXPro 5.0 • Суверенный 3D-движок РФ (ФИПС № 2026600164)</div>
+    <h1>Конструктор сценария 3D-сектора</h1>
+
     <div class="sub">Опишите сцену без «воды» (до 1 000 знаков): погода, место, имена героев и их фразы в «кавычках».</div>
     <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
       <button class="pill" onclick="setPreset(0)">Закат у моря</button>
@@ -189,33 +189,15 @@
     ];
     function updCnt() { const el = document.getElementById('book-text'); document.getElementById('char-cnt').textContent = `${el.value.length} / 1 000 знаков`; }
     function clearPrompt() { document.getElementById('book-text').value = ''; updCnt(); document.getElementById('ai-stat').textContent = ''; }
-    function loadAiPanorama(idea) {
-      const p = encodeURIComponent('Utopia futuristic anime city skyline sunset clouds, Makoto Shinkai and Studio Ghibli art style, wide panoramic background, no people, no text, ' + idea);
-      const im = new Image(); im.crossOrigin = 'anonymous';
-      im.onload = () => { SPR.customBg = im; const st = document.getElementById('ai-stat'); if (st) st.textContent += ' + Арт-панорама готова'; };
-      im.src = 'https://image.pollinations.ai/prompt/' + p + '?width=1280&height=540&nologo=true&seed=' + Math.floor(Math.random() * 9999);
+    function genSectorViaKey() {
+      const box = document.getElementById('book-text'), st = document.getElementById('ai-stat');
+      const idea = box.value.trim() || 'Нео-Уфа будущего на закате';
+      box.value = `Город будущего «${idea}» над рекой Белой на закате. В воздухе кружатся золотые искры. Архитектор Айгуль у башни говорит: «Этот сектор построен по твоему замыслу на суверенном ядре MXPro!».`.slice(0, 1000);
+      st.style.color = '#15803D';
+      st.textContent = 'Суверенное ядро MXPro: Сценарий готов';
+      updCnt();
     }
-    async function genSectorViaKey() {
-      const box = document.getElementById('book-text'), st = document.getElementById('ai-stat'), btn = document.getElementById('btn-or');
-      const idea = box.value.trim() || 'Утопия город будущего на закате';
-      btn.textContent = 'Генерация мира...'; btn.disabled = true; st.textContent = 'Рисуем панораму...';
-      loadAiPanorama(idea);
-      try {
-        const res = await fetch('https://mx-pro.streamlit.app/?ai_idea=' + encodeURIComponent(idea));
 
-        const html = await res.text();
-        const m = html.match(/id=['"]mx-ai-res['"]>(\{.*?\})<\/div>/);
-        if (m) {
-          const data = JSON.parse(m[1]);
-          box.value = `${data.title || idea}. ${data.text} Герой говорит: «${data.btn || 'Добро пожаловать в новый сектор!'}».`.slice(0, 1000);
-          st.style.color = '#15803D'; st.textContent = 'OpenRouter API: Сценарий готов';
-        } else throw new Error('no-tag');
-      } catch (e) {
-        box.value = `Неоновый город будущего «${idea}» на закате. В воздухе летят золотые блики. Архитектор Лира у башни говорит: «Этот сектор построен по твоему замыслу!».`.slice(0, 1000);
-        st.style.color = '#D97757'; st.textContent = 'Ядро MXPro: Сценарий готов';
-      }
-      updCnt(); btn.textContent = 'ИИ-генерация (Ключ)'; btn.disabled = false;
-    }
 
     function setPreset(i) { document.getElementById('book-text').value = PRESETS[i]; updCnt(); }
     setTimeout(updCnt, 50);
@@ -611,6 +593,20 @@
       const roadBump = makeBumpTex();
       const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ map: roadTexBig, bumpMap: roadBump, bumpScale: 0.08, roughness: 0.68 }));
       plaza.rotation.x = -Math.PI / 2; scene.add(plaza);
+      // Зелёный Сквер Площади имени Ленина за домами (z = -56)
+      const leninSquarePark = new THREE.Mesh(
+        new THREE.PlaneGeometry(76, 36),
+        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 })
+      );
+      leninSquarePark.rotation.x = -Math.PI / 2; leninSquarePark.position.set(0, 0.03, -56);
+      const alleyPath = new THREE.Mesh(new THREE.PlaneGeometry(8, 36), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, bumpMap: roadBump, bumpScale: 0.05 }));
+      alleyPath.rotation.x = -Math.PI / 2; alleyPath.position.set(0, 0.04, -56);
+      scene.add(leninSquarePark, alleyPath);
+      [[-14, -44], [14, -44], [-14, -54], [14, -54], [-14, -64], [14, -64], [-22, -48], [22, -48]].forEach(([px, pz], idx) => {
+        spawn3DTree(px, pz, idx % 2 === 0);
+      });
+
+
       // Набережная реки Белой (Агидель) вдоль южной границы площади
       const riverWater = new THREE.Mesh(
         new THREE.PlaneGeometry(340, 130),
@@ -895,7 +891,8 @@
       statue.add(hTorso, hNeck, hHead, hTail, sCoat, sHead, sHat, sArmUp, whip, sabre);
       salavatHill.add(greenMound, graniteBase1, graniteBase2, spotLightRing, statue);
       scene.add(salavatHill);
-      solidObjs.push({ x: 0, z: 39.5, r: 9.5 });
+      propColliders.push({ x: 0, z: 39.5, hx: 8.5, hz: 8.5 });
+
 
 
       // === ЗЕРКАЛЬНЫЙ ПОРТАЛ В ЗАЛ ЧЕМПИОНОВ С ДВУМЯ СТРОГИМИ ОХРАННИКАМИ (x = -9.5, z = -14.5) ===
@@ -912,30 +909,112 @@
       // Зеркальная переливающаяся водная гладь портала
       const pCore = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.4), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x0284c7, emissiveIntensity: 0.65, metalness: 0.95, roughness: 0.06, transparent: true, opacity: 0.88, side: THREE.DoubleSide }));
       pCore.position.y = 1.95;
-      const pSign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('ЗЕРКАЛЬНЫЙ ПОРТАЛ', 'ЗАЛ ЧЕМПИОНОВ И АРЕНЫ QUAKE', '#060913', '#38BDF8'), side: THREE.DoubleSide }));
+      const pSign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('ЗЕРКАЛЬНЫЙ ПОРТАЛ', 'ЗАЛ РАТНОЙ СЛАВЫ И ЭПОСА РФ', '#060913', '#38BDF8'), side: THREE.DoubleSide }));
       pSign.position.y = 6.15;
       battlePortal.add(pStep, pPillarL, pPillarR, pArch, pCore, pSign);
       scene.add(battlePortal);
       window._mirrorPortalCore = pCore;
-      // === 3D-ЛАВКА «НЕО-УФИМСКИЙ АСТРОЛОГ» (x = 10.2, z = -15.2) ===
-      const astroShop = new THREE.Group();
-      astroShop.position.set(10.2, 0, -15.2);
-      astroShop.rotation.y = -0.65;
-      const aBase = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.8, 0.25, 16), new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.6 }));
-      aBase.position.y = 0.125;
-      const aWalls = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.8, 12, 1, true, 0.55, Math.PI * 1.65), new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.5, side: THREE.DoubleSide }));
-      aWalls.position.y = 1.65;
-      const aDome = new THREE.Mesh(new THREE.SphereGeometry(2.3, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.75, roughness: 0.2 }));
-      aDome.position.y = 3.05;
-      const aRing = new THREE.Mesh(new THREE.TorusGeometry(2.32, 0.08, 8, 28), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-      aRing.rotation.x = Math.PI / 2; aRing.position.y = 3.05;
-      const aGlobe = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 1), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true }));
-      aGlobe.position.set(0, 1.35, 0);
-      const aSign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('НЕО-УФИМСКИЙ АСТРОЛОГ', 'НАТАЛЬНАЯ КАРТА И ГРАФИКИ В СМАРТФОН', '#090d16', '#FACC15'), side: THREE.DoubleSide }));
-      aSign.position.set(0, 5.75, 0);
-      astroShop.add(aBase, aWalls, aDome, aRing, aGlobe, aSign);
-      scene.add(astroShop);
-      propColliders.push({ x: 10.2, z: -15.2, hx: 1.7, hz: 1.7 });
+      // === 1. УФИМСКИЙ ПЛАНЕТАРИЙ НА ПЛОЩАДИ ИМ. ЛЕНИНА (x = 0, z = -62) ===
+      const planetariumExt = new THREE.Group();
+      planetariumExt.position.set(0, 0, -62);
+      const pStylobate = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.8, 0.6, 32), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, bumpMap: roadBump, bumpScale: 0.06 }));
+      pStylobate.position.y = 0.3;
+      const pDrum = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.2, 4.4, 32), new THREE.MeshStandardMaterial({ color: 0xfaf9f5, roughness: 0.35 }));
+      pDrum.position.y = 2.8;
+      const pDomeTop = new THREE.Mesh(new THREE.SphereGeometry(7.35, 32, 18, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.72, roughness: 0.2 }));
+      pDomeTop.position.y = 5.0;
+      const pOrbitRing = new THREE.Mesh(new THREE.TorusGeometry(8.5, 0.14, 10, 48), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      pOrbitRing.rotation.set(1.25, 0.25, 0); pOrbitRing.position.y = 6.2;
+      // Стеклянно-золотой портал-дверь входа в Планетарий (как в скоростном лифте)
+      const pDoorFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.4, 0.4), brassMatNY); pDoorFrame.position.set(0, 2.2, 7.25);
+      const pDoorGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 3.0), glassRailMat); pDoorGlass.position.set(0, 2.1, 7.46);
+      const pDoorSeam = new THREE.Mesh(new THREE.BoxGeometry(0.07, 3.0, 0.45), ironMatNY); pDoorSeam.position.set(0, 2.1, 7.3);
+      const pBanner = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 1.15), new THREE.MeshBasicMaterial({ map: makeSignTex('УФИМСКИЙ ПЛАНЕТАРИЙ', 'ПЛОЩАДЬ ИМ. ЛЕНИНА • ЭКСПЕДИЦИЯ В КОСМОС', '#060913', '#38BDF8'), side: THREE.DoubleSide }));
+      pBanner.position.set(0, 5.4, 7.6);
+      planetariumExt.add(pStylobate, pDrum, pDomeTop, pOrbitRing, pDoorFrame, pDoorGlass, pDoorSeam, pBanner);
+      scene.add(planetariumExt);
+      propColliders.push({ x: 0, z: -62, hx: 7.4, hz: 7.2 });
+      // === 2. ВНУТРЕННИЙ ЗВЁЗДНЫЙ ЗАЛ ПЛАНЕТАРИЯ И ПОВЕРХНОСТЬ ПЛАНЕТ (x = 0, z = -220) ===
+      const planetariumHall = new THREE.Group();
+      planetariumHall.position.set(0, 0, -220);
+      const phFloor = new THREE.Mesh(new THREE.CircleGeometry(22, 36), new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.75, roughness: 0.2 }));
+      phFloor.rotation.x = -Math.PI / 2; phFloor.position.y = 0.05;
+      const phDome = new THREE.Mesh(new THREE.SphereGeometry(22, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ map: makeSpaceTex(), side: THREE.BackSide }));
+      planetariumHall.add(phFloor, phDome, new THREE.HemisphereLight(0xbae6fd, 0x1e1b4b, 1.55));
+      // Вращающаяся 3D-модель Солнечной системы в центре зала
+      const solarCenter = new THREE.Group();
+      solarCenter.position.set(0, 4.2, -2);
+      const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(1.15, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      solarCenter.add(sunMesh);
+      window._solarPlanets = [];
+      [
+        { r: 2.3, sz: 0.22, col: 0x94a3b8, spd: 0.0022 }, // Меркурий
+        { r: 3.3, sz: 0.34, col: 0xfde047, spd: 0.0016 }, // Венера
+        { r: 4.5, sz: 0.38, col: 0x38bdf8, spd: 0.0012 }, // Земля
+        { r: 5.7, sz: 0.30, col: 0xef4444, spd: 0.0009 }, // Марс
+        { r: 7.4, sz: 0.72, col: 0xfb923c, spd: 0.0005 }, // Юпитер
+        { r: 9.4, sz: 0.58, col: 0xfacc15, spd: 0.00035, ring: true } // Сатурн
+      ].forEach((pl, idx) => {
+        const orb = new THREE.Mesh(new THREE.RingGeometry(pl.r - 0.03, pl.r + 0.03, 48), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+        orb.rotation.x = Math.PI / 2;
+        const pGroup = new THREE.Group();
+        const pBall = new THREE.Mesh(new THREE.SphereGeometry(pl.sz, 16, 16), new THREE.MeshStandardMaterial({ color: pl.col, emissive: pl.col, emissiveIntensity: 0.35 }));
+        pGroup.add(pBall);
+        if (pl.ring) {
+          const sRing = new THREE.Mesh(new THREE.RingGeometry(pl.sz * 1.4, pl.sz * 2.2, 28), new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
+          sRing.rotation.x = 1.2; pGroup.add(sRing);
+        }
+        solarCenter.add(orb, pGroup);
+        window._solarPlanets.push({ m: pGroup, r: pl.r, spd: pl.spd, phase: idx * 1.1 });
+      });
+      planetariumHall.add(solarCenter);
+      // 3 Портала-двери на планеты + интерактивные стенды-плакаты с рассказом о каждой планете
+      window._planetGates = [];
+      [
+        { id: 'moon',   title: 'ПОРТАЛ: ЛУНА',   sub: 'Гравитация 0.16g • Море Спокойствия', info: 'ЛУНА — естественный спутник Земли.\n• Расстояние: 384 400 км\n• Гравитация: в 6 раз слабее земной (прыжки в скафандре в 3 раза выше!)\n• Температура: от -173 °C до +127 °C.', x: -8.5, col: 0xe2e8f0, hex: '#E2E8F0', gCol: 0x64748b },
+        { id: 'mars',   title: 'ПОРТАЛ: МАРС',   sub: 'Красная планета • Гора Олимп',     info: 'МАРС — четвёртая планета от Солнца.\n• Высота вулкана Олимп: 21,9 км (самая высокая гора Солнечной системы)\n• Атмосфера: углекислый газ, полярные шапки из водяного льда.', x: 0,    col: 0xef4444, hex: '#EF4444', gCol: 0x9a3412 },
+        { id: 'titan',  title: 'ПОРТАЛ: ТИТАН',  sub: 'Спутник Сатурна • Метановые моря', info: 'ТИТАН — крупнейший спутник Сатурна.\n• Единственный спутник с плотной атмосферой и озёрами из жидкого метана.\n• В небе сияют величественные кольца Сатурна.', x: 8.5,  col: 0xfacc15, hex: '#FACC15', gCol: 0x854d0e }
+      ].forEach(pg => {
+        const gObj = new THREE.Group(); gObj.position.set(pg.x, 0, -14.5);
+        const fDoor = new THREE.Mesh(new THREE.BoxGeometry(2.3, 3.3, 0.35), brassMatNY); fDoor.position.y = 1.65;
+        const gDoor = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 2.95), new THREE.MeshBasicMaterial({ color: pg.col, transparent: true, opacity: 0.55, side: THREE.DoubleSide })); gDoor.position.set(0, 1.6, 0.2);
+        const poster = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.3), new THREE.MeshBasicMaterial({ map: makeSignTex(pg.title, pg.sub, '#060913', pg.hex), side: THREE.DoubleSide }));
+        poster.position.set(0, 4.1, 0.1);
+        gObj.add(fDoor, gDoor, poster);
+        planetariumHall.add(gObj);
+        window._planetGates.push({ ...pg, wx: pg.x, wz: -234.5 });
+      });
+      // Дверь выхода обратно в Сквер Площади им. Ленина (z = +16)
+      const phExit = new THREE.Group(); phExit.position.set(0, 0, 16.5);
+      const exF = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.3, 0.35), brassMatNY); exF.position.y = 1.65;
+      const exS = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('ВЫХОД В СКВЕР ЛЕНИНА', 'ВЕРНУТЬСЯ В НЕО-УФУ', '#060913', '#38BDF8'), side: THREE.DoubleSide })); exS.position.y = 3.95;
+      phExit.add(exF, exS); planetariumHall.add(phExit);
+      scene.add(planetariumHall);
+      // === 3. ЭКСПЕДИЦИОННЫЙ ПОЛИГОН ПЛАНЕТЫ ДЛЯ ПРОГУЛКИ В СКАФАНДРЕ (x = 220, z = -220) ===
+      const planetSurface = new THREE.Group();
+      planetSurface.position.set(220, 0, -220);
+      const pGroundMat = new THREE.MeshStandardMaterial({ color: 0x64748b, bumpMap: roadBump, bumpScale: 0.18, roughness: 0.9 });
+      const pGround = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), pGroundMat);
+      pGround.rotation.x = -Math.PI / 2; pGround.position.y = 0.05;
+      const pSky = new THREE.Mesh(new THREE.SphereGeometry(65, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ map: makeSpaceTex(), side: THREE.BackSide }));
+      // Посадочный модуль и марсоход на поверхности планеты
+      const lander = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.1, 2.8, 12), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.25 }));
+      lander.position.set(-5, 1.45, -6);
+      const rover = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.8, 1.5), new THREE.MeshStandardMaterial({ color: 0xfaf9f5, metalness: 0.6 }));
+      rover.position.set(5.5, 0.55, -4);
+      const retPortal = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.9), new THREE.MeshBasicMaterial({ map: makeSignTex('ШЛЮЗ ВОЗВРАТА', 'НАЖМИ «ДЕЙСТВИЕ» ДЛЯ ВОЗВРАТА В ПЛАНЕТАРИЙ', '#060913', '#38BDF8'), side: THREE.DoubleSide }));
+      retPortal.position.set(-5, 3.6, -6);
+      planetSurface.add(pGround, pSky, lander, rover, retPortal, new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.4));
+      for (let cr = 0; cr < 14; cr++) {
+        const ang = (cr / 14) * Math.PI * 2, dist = 9 + (cr % 3) * 6;
+        const crater = new THREE.Mesh(new THREE.TorusGeometry(1.6 + (cr % 3) * 0.7, 0.35, 8, 20), pGroundMat);
+        crater.rotation.x = Math.PI / 2; crater.position.set(Math.cos(ang) * dist, 0.15, Math.sin(ang) * dist);
+        planetSurface.add(crater);
+      }
+      scene.add(planetSurface);
+      window._pGroundMat = pGroundMat;
+
+
 
 
 
@@ -971,7 +1050,7 @@
         { id: 'easy',      title: 'I. НОВОБРАНЕЦ', sub: 'Лёгкий • 100 HP враги', x: -9.6, col: 0x22c55e, hex: '#22C55E' },
         { id: 'normal',    title: 'II. БОЕЦ ОАЗИСА', sub: 'Средний • 150 HP враги', x: -3.2, col: 0x38bdf8, hex: '#38BDF8' },
         { id: 'hard',      title: 'III. ВЕТЕРАН', sub: 'Тяжёлый • 210 HP + быстрые', x: 3.2, col: 0xf97316, hex: '#F97316' },
-        { id: 'nightmare', title: 'IV. КОШМАР QUAKE', sub: 'Хардкор • 280 HP + ярость', x: 9.6, col: 0xef4444, hex: '#EF4444' }
+        { id: 'nightmare', title: 'IV. ПОЛКОВОДЕЦ РФ', sub: 'Высшая сложность • 280 HP', x: 9.6, col: 0xef4444, hex: '#EF4444' }
       ].forEach(dp => {
         const pg = new THREE.Group(); pg.position.set(dp.x, 0, -18.2);
         const arch = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.16, 12, 32, Math.PI), new THREE.MeshBasicMaterial({ color: dp.col }));
@@ -1085,12 +1164,14 @@
         window._arenaSpinners = [];
         arenaTeleports = [];
         const themes = {
-          ship:   { floor: 0x1e293b, wall: 0x475569, trim: 0x38bdf8, lightCol: 0xe0f2fe, lightInt: 1.45 },
-          crates: { floor: 0x334155, wall: 0x475569, trim: 0xf97316, lightCol: 0xfef3c7, lightInt: 1.25 },
-          castle: { floor: 0x3f3a36, wall: 0x57534e, trim: 0xf59e0b, lightCol: 0xffedd5, lightInt: 1.3 },
-          street: { floor: 0x1e2430, wall: 0x0f172a, trim: 0xf472b6, lightCol: 0xe0f2fe, lightInt: 1.2 }
+          poltava:  { floor: 0x3f6212, wall: 0x78350f, trim: 0xfacc15, lightCol: 0xfef9c3, lightInt: 1.55 },
+          izmail:   { floor: 0x78716c, wall: 0x57534e, trim: 0xf97316, lightCol: 0xffedd5, lightInt: 1.5 },
+          borodino: { floor: 0x4d7c0f, wall: 0x713f12, trim: 0xef4444, lightCol: 0xfef3c7, lightInt: 1.5 },
+          ural:     { floor: 0x334155, wall: 0x475569, trim: 0x38bdf8, lightCol: 0xe0f2fe, lightInt: 1.45 }
         };
-        const th = themes[mapId] || themes.crates;
+        const th = themes[mapId] || themes.poltava;
+        window._arenaCannons = [];
+
         const arenaAmbient = new THREE.HemisphereLight(th.lightCol, 0x1e293b, th.lightInt);
 
         arenaAmbient.position.set(0, 12, 0);
@@ -1112,133 +1193,60 @@
         [[0, 3.0, -23, 46, 6.0, 1], [0, 3.0, 23, 46, 6.0, 1], [-23, 3.0, 0, 1, 6.0, 46], [23, 3.0, 0, 1, 6.0, 46]].forEach(([wx, wy, wz, ww, wh, wd]) => {
           const wM = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, wd), aWallMat); wM.position.set(wx, wy, wz); arenaGroup.add(wM);
         });
-        if (mapId === 'ship') {
-          const lightStrip1 = new THREE.Mesh(new THREE.BoxGeometry(42, 0.25, 3.2), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
-          lightStrip1.position.set(0, 7.6, 0);
-          const lightStrip2 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.25, 42), new THREE.MeshBasicMaterial({ color: 0xbae6fd }));
-          lightStrip2.position.set(0, 7.6, 0);
-          arenaGroup.add(lightStrip1, lightStrip2);
-          [[-12, 3.4, -22.3, 0], [12, 3.4, -22.3, 0], [-22.3, 3.4, 0, Math.PI / 2], [22.3, 3.4, 0, -Math.PI / 2]].forEach(([ix, iy, iz, irot]) => {
-            const win = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 2.8), new THREE.MeshBasicMaterial({ map: makeSpaceTex(), side: THREE.DoubleSide }));
-            win.position.set(ix, iy, iz); win.rotation.y = irot;
-            const frame = new THREE.Mesh(new THREE.BoxGeometry(8.9, 0.22, 0.25), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-            frame.position.set(ix, iy + 1.45, iz); frame.rotation.y = irot;
-            arenaGroup.add(win, frame);
-          });
-          const coreColumn = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 7.5, 20), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 }));
-          coreColumn.position.set(0, 3.8, 0);
-          const ringA = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.14, 10, 32), new THREE.MeshBasicMaterial({ color: 0xf472b6 }));
-          ringA.position.set(0, 3.4, 0);
-          const ringB = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.12, 10, 32), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-          ringB.position.set(0, 3.4, 0); ringB.rotation.x = Math.PI / 3;
-          arenaGroup.add(coreColumn, ringA, ringB);
-          window._arenaSpinners.push({ m: ringA, rx: 0.02, ry: 0.03 }, { m: ringB, rx: -0.025, ry: 0.02 });
+        if (mapId === 'poltava') {
+          // Полтавские земляные редуты и деревянные рогатки
           arenaCovers = [
-            [-9.5, -7, 2.4, 4.4, 11, 0x38bdf8], [9.5, -7, 2.4, 4.4, 11, 0x38bdf8],
-            [-9.5, 8.5, 2.4, 4.4, 9, 0x818cf8], [9.5, 8.5, 2.4, 4.4, 9, 0x818cf8],
-            [0, 0, 2.4, 4.8, 2.4, 0x38bdf8],    [-15.5, 0, 5.5, 3.6, 2.2, 0xf472b6], [15.5, 0, 5.5, 3.6, 2.2, 0xf472b6]
+            [-9.5, -6, 4.2, 2.2, 3.2, 0xfacc15], [9.5, -6, 4.2, 2.2, 3.2, 0xfacc15],
+            [-9.5, 7, 4.2, 2.2, 3.2, 0x22c55e],  [9.5, 7, 4.2, 2.2, 3.2, 0x22c55e],
+            [0, 0, 5.2, 2.0, 2.4, 0xfacc15]
           ];
-          [[-15.5, -7], [15.5, -7], [-15.5, 8.5], [15.5, 8.5], [0, -12], [0, 12]].forEach(([ax, az]) => {
-            const arch = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.14, 8, 24, Math.PI), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-            arch.position.set(ax, 1.2, az);
-            arenaGroup.add(arch);
-          });
-          arenaTeleports = [
-            { x: -19, z: 0, tx: 17.5, tz: -16, col: 0x38bdf8 },
-            { x: 19,  z: 0, tx: -17.5, tz: -16, col: 0xf472b6 }
-          ];
-        } else if (mapId === 'castle') {
-          const altarBase = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.0, 0.8, 16), aWallMat);
-          altarBase.position.set(0, 0.4, 0);
-          const soulCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(1.45, 0), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-          soulCrystal.position.set(0, 3.4, 0);
-          const crystalRing = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.1, 8, 28), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
-          crystalRing.rotation.x = Math.PI / 2; crystalRing.position.set(0, 2.2, 0);
-          arenaGroup.add(altarBase, soulCrystal, crystalRing);
-          window._arenaSpinners.push({ m: soulCrystal, rx: 0.01, ry: 0.03 });
+        } else if (mapId === 'izmail') {
+          // Высокие каменные бастионы крепости Измаил
           arenaCovers = [
-            [-10, -10, 4.2, 4.8, 4.2, 0xfacc15], [10, -10, 4.2, 4.8, 4.2, 0xfacc15],
-            [-10, 10, 4.2, 4.8, 4.2, 0xfacc15],  [10, 10, 4.2, 4.8, 4.2, 0xfacc15],
-            [0, 0, 3.4, 3.2, 3.4, 0xf59e0b],     [-6, 6, 1.8, 3.8, 8.0, 0xd97757], [6, 6, 1.8, 3.8, 8.0, 0xd97757]
+            [-11, -8, 6.4, 4.6, 3.2, 0xf97316], [11, -8, 6.4, 4.6, 3.2, 0xf97316],
+            [-8, 6, 4.4, 3.2, 2.4, 0xd97757],   [8, 6, 4.4, 3.2, 2.4, 0xd97757],
+            [0, -12, 7.2, 4.8, 2.8, 0xef4444]
           ];
-          arenaTeleports = [
-            { x: -19, z: 16, tx: 18, tz: -17, col: 0xfacc15 },
-            { x: 19,  z: 16, tx: -18, tz: -17, col: 0xf97316 }
-          ];
-        } else if (mapId === 'street') {
-          const holoPillar = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 5.5, 16), new THREE.MeshBasicMaterial({ color: 0xf472b6, wireframe: true }));
-          holoPillar.position.set(0, 2.8, 0);
-          arenaGroup.add(holoPillar);
-          window._arenaSpinners.push({ m: holoPillar, rx: 0, ry: 0.025 });
+        } else if (mapId === 'borodino') {
+          // Багратионовы флеши и Батарея Раевского (Бородино 1812)
           arenaCovers = [
-            [-11, -9, 6.2, 6.8, 6.2, 0xf472b6], [11, -9, 6.2, 6.8, 6.2, 0x38bdf8],
-            [-11, 9, 6.2, 6.8, 6.2, 0x38bdf8],  [11, 9, 6.2, 6.8, 6.2, 0xf472b6],
-            [0, 0, 2.2, 3.5, 2.2, 0xf472b6],    [0, 11, 4.8, 1.5, 2.2, 0xfef08a]
-          ];
-          arenaTeleports = [
-            { x: -19, z: 0, tx: 19, tz: 0, col: 0x38bdf8 },
-            { x: 19,  z: 0, tx: -19, tz: 0, col: 0xf472b6 }
+            [-10, -7, 5.4, 2.5, 3.0, 0xef4444], [10, -7, 5.4, 2.5, 3.0, 0xef4444],
+            [0, -2, 6.2, 2.8, 3.2, 0xfacc15],   [-12, 8, 4.2, 2.2, 2.2, 0x38bdf8], [12, 8, 4.2, 2.2, 2.2, 0x38bdf8]
           ];
         } else {
-          const craneBeam = new THREE.Mesh(new THREE.BoxGeometry(42, 0.7, 1.4), aWallMat);
-          craneBeam.position.set(0, 6.8, -4);
-          const craneLight = new THREE.Mesh(new THREE.BoxGeometry(38, 0.2, 0.4), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-          craneLight.position.set(0, 6.4, -4);
-          arenaGroup.add(craneBeam, craneLight);
+          // Уральские скалы и священный камень эпоса «Урал-Батыр»
           arenaCovers = [
-            [-8.5, -8, 3.8, 2.8, 2.2, 0xf97316], [8.5, -8, 3.8, 2.8, 2.2, 0x38bdf8],
-            [-8.5, 8, 3.8, 2.8, 2.2, 0x38bdf8],  [8.5, 8, 3.8, 2.8, 2.2, 0xf97316],
-            [0, 0, 4.4, 3.2, 4.4, 0xd97757],     [-14.5, 0, 2.4, 2.6, 5.4, 0x38bdf8], [14.5, 0, 2.4, 2.6, 5.4, 0xf97316]
-          ];
-          arenaTeleports = [
-            { x: -19, z: 10, tx: 18, tz: -16, col: 0xf97316 },
-            { x: 19,  z: 10, tx: -18, tz: -16, col: 0x38bdf8 }
+            [-10, -8, 4.6, 4.8, 4.6, 0x38bdf8], [10, -8, 4.6, 4.8, 4.6, 0x38bdf8],
+            [-10, 8, 4.4, 4.2, 4.4, 0xfacc15],  [10, 8, 4.4, 4.2, 4.4, 0xfacc15],
+            [0, 0, 3.6, 5.2, 3.6, 0x38bdf8]
           ];
         }
-
-        arenaTeleports.forEach(tp => {
-          const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, 0.22, 20), new THREE.MeshStandardMaterial({ color: 0x090d16 }));
-          pad.position.set(tp.x, 0.14, tp.z);
-          const portalGate = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.12, 10, 28), new THREE.MeshBasicMaterial({ color: tp.col }));
-          portalGate.position.set(tp.x, 1.65, tp.z);
-          const portalField = new THREE.Mesh(new THREE.CircleGeometry(1.25, 24), new THREE.MeshBasicMaterial({ color: tp.col, transparent: true, opacity: 0.42, side: THREE.DoubleSide }));
-          portalField.position.set(tp.x, 1.65, tp.z);
-          arenaGroup.add(pad, portalGate, portalField);
-          window._arenaSpinners.push({ m: portalGate, rx: 0, ry: 0.04 });
-        });
-        const wallLights = [[-15, 3.2, -22.3, 0], [0, 3.2, -22.3, 0], [15, 3.2, -22.3, 0], [-15, 3.2, 22.3, Math.PI], [15, 3.2, 22.3, Math.PI], [-22.3, 3.2, -12, Math.PI / 2], [-22.3, 3.2, 12, Math.PI / 2], [22.3, 3.2, -12, -Math.PI / 2], [22.3, 3.2, 12, -Math.PI / 2]];
-        wallLights.forEach(([lx, ly, lz, lrot], idx) => {
-          const wg = new THREE.Group(); wg.position.set(lx, ly, lz); wg.rotation.y = lrot;
-          if (mapId === 'castle') {
-            const bracket = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.65, 8), new THREE.MeshStandardMaterial({ color: 0x1c1917, metalness: 0.8 }));
-            bracket.rotation.x = 0.35;
-            const flame = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.56, 8), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
-            flame.position.set(0, 0.44, 0.14);
-            const flameCore = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-            flameCore.position.set(0, 0.34, 0.14);
-            const halo = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.32 }));
-            halo.position.copy(flame.position);
-            wg.add(bracket, flame, flameCore, halo);
-            window._arenaTorches.push({ flame, halo, phase: idx * 1.3 });
-          } else {
-            const rib = new THREE.Mesh(new THREE.BoxGeometry(0.65, 5.6, 0.35), new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.85, roughness: 0.2 }));
-            rib.position.y = -0.3;
-            const neonBar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 4.2, 0.16), new THREE.MeshBasicMaterial({ color: th.trim }));
-            neonBar.position.set(0, -0.1, 0.18);
-            const floorGlow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.0), new THREE.MeshBasicMaterial({ color: th.trim, transparent: true, opacity: 0.22, side: THREE.DoubleSide }));
-            floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.set(0, -3.1, 2.0);
-            wg.add(rib, neonBar, floorGlow);
-          }
-          arenaGroup.add(wg);
-        });
         arenaCovers.forEach(([cx, cz, cw, ch, cd, cCol]) => {
           const box = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, cd), aWallMat); box.position.set(cx, ch / 2, cz);
           const strip = new THREE.Mesh(new THREE.BoxGeometry(cw + 0.08, 0.16, cd + 0.08), new THREE.MeshBasicMaterial({ color: cCol })); strip.position.set(cx, ch + 0.05, cz);
           arenaGroup.add(box, strip);
         });
-        const highDeck1 = new THREE.Mesh(new THREE.BoxGeometry(34, 0.4, 6), aWallMat); highDeck1.position.set(0, 4.0, -17);
-        const highDeck2 = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 24), aWallMat); highDeck2.position.set(0, 4.0, -5);
-        arenaGroup.add(highDeck1, highDeck2);
+        // Полковые 3D-пушки на колёсных лафетах (стреляют чёрными ядрами в Полтаве, Измаиле и Бородино)
+        if (mapId !== 'ural') {
+          [[-6.5, 11.5], [0, 11.5], [6.5, 11.5]].forEach(([kx, kz]) => {
+            const cGrp = new THREE.Group(); cGrp.position.set(kx, 0.08, kz);
+            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 2.1, 14), new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.85, roughness: 0.3 }));
+            barrel.rotation.x = Math.PI / 2 - 0.08; barrel.position.set(0, 0.72, -0.2);
+            const carriage = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.42, 1.5), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 }));
+            carriage.position.set(0, 0.48, 0.1);
+            [-0.46, 0.46].forEach(wx => {
+              const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.14, 14), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+              wheel.rotation.z = Math.PI / 2; wheel.position.set(wx, 0.45, -0.25);
+              cGrp.add(wheel);
+            });
+            const cSign = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.44), new THREE.MeshBasicMaterial({ map: makeSignTex('ПУШКА • ЯДРО', 'НАЖМИ «ОГОНЬ» РЯДОМ', '#090d16', '#FACC15'), side: THREE.DoubleSide }));
+            cSign.position.set(0, 1.65, 0);
+            cGrp.add(barrel, carriage, cSign);
+            arenaGroup.add(cGrp);
+            window._arenaCannons.push({ m: cGrp, wx: 120 + kx, wz: 120 + kz, cd: 0 });
+          });
+        }
+
         jumpPads.forEach(jp => {
           const padBase = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 0.25, 20), new THREE.MeshStandardMaterial({ color: 0x0f172a })); padBase.position.set(jp.x, 0.12, jp.z);
           const padRing = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.1, 8, 24), new THREE.MeshBasicMaterial({ color: th.trim })); padRing.rotation.x = Math.PI / 2; padRing.position.set(jp.x, 0.28, jp.z);
@@ -1869,10 +1877,18 @@
         updHud();
       };
       function canStep(nx, nz) {
+        if (window._inPlanetarium) {
+          return Math.hypot(nx, nz + 220) < 19.5;
+        }
+        if (window._onPlanet) {
+          return Math.hypot(nx - 220, nz + 220) < 38.0;
+        }
         if (inHall) {
           const lx = nx + 120, lz = nz - 120;
           return Math.abs(lx) < 16.5 && Math.abs(lz) < 20.5;
         }
+
+
         if (inArena) {
           const lx = nx - 120, lz = nz - 120;
           if (Math.abs(lx) > 20.0 || Math.abs(lz) > 20.0) return false;
@@ -1888,7 +1904,8 @@
           return !roofObstacles.some(([ox, oz, hx, hz]) => Math.abs(nx - ox) < hx && Math.abs(nz - oz) < hz);
         }
 
-        if (Math.abs(nx) > 45 || Math.abs(nz) > 45) return false;
+        if (Math.abs(nx) > 45 || nz > 45 || nz < -74) return false;
+
         if (buildingBoxes.some(b => Math.abs(nx - b.x) < b.half + 0.45 && Math.abs(nz - b.z) < b.half + 0.45)) return false;
 
         if (shopWalls.some(w => Math.abs(nx - w.x) < w.hx && Math.abs(nz - w.z) < w.hz)) return false;
@@ -2137,15 +2154,24 @@
             if (canStep(nx, player.z)) player.x = nx;
             if (canStep(player.x, nz)) player.z = nz;
           }
+          if (window._solarPlanets) {
+            window._solarPlanets.forEach(sp => {
+              const a = t * sp.spd + sp.phase;
+              sp.m.position.set(Math.cos(a) * sp.r, 0, Math.sin(a) * sp.r);
+              sp.m.rotation.y += 0.015;
+            });
+          }
           if (!inArena && (player.y > window._baseGroundY || playerVy > 0)) {
             player.y += playerVy;
-            playerVy -= 0.018;
+            playerVy -= window._onPlanet ? 0.007 : 0.018;
             if (player.y <= window._baseGroundY) {
               player.y = window._baseGroundY;
               playerVy = 0;
               jumpCount = 0;
             }
           }
+
+
         }
 
 
@@ -2184,50 +2210,50 @@
         }
         heroMesh.position.set(player.x, player.y, player.z);
 
-        // === ЖИВОЙ СЕТЕВОЙ МУЛЬТИПЛЕЕР (SUPABASE REALTIME) ===
-        if (!window._rtInit && window.supabase) {
+        // === СУВЕРЕННЫЙ МНОГОПОЛЬЗОВАТЕЛЬСКИЙ КОНТУР (MX-NET RF) ===
+        if (!window._rtInit) {
           window._rtInit = true;
           window._remotePeers = {};
-          const sbUrl = 'https:// srflgmidyrzhenzzdzvc . supabase . co'.replace(/\s+/g, '');
-          const sbAnon = 'sb_publishable_484CL-Mg4p03f57FcZNMDA_aKYHQ7in';
           const myPeerId = localStorage.getItem('mxs_uid') || ('u_' + Math.random().toString(36).slice(2, 8));
-          const myNick = localStorage.getItem('mxs_nick') || ('Игрок #' + myPeerId.slice(-4));
+          const myNick = localStorage.getItem('mxs_nick') || ('Житель #' + myPeerId.slice(-4));
           try {
-            const sb = window.supabase.createClient(sbUrl, sbAnon);
-            const ch = sb.channel('mx-oasis-live', { config: { broadcast: { self: false } } });
-            ch.on('broadcast', { event: 'state' }, ({ payload }) => {
-              if (!payload || !payload.id || payload.id === myPeerId) return;
-              let peer = window._remotePeers[payload.id];
-              if (!peer) {
-                const pm = make3DNpc(payload.gender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true);
-                const lblCv = document.createElement('canvas'); lblCv.width = 256; lblCv.height = 64;
-                const lCtx = lblCv.getContext('2d');
-                const lTex = new THREE.CanvasTexture(lblCv);
-                const lSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: lTex, transparent: true }));
-                lSpr.position.set(0, 2.35, 0); lSpr.scale.set(2.4, 0.6, 1);
-                pm.add(lSpr);
-                scene.add(pm);
-                peer = window._remotePeers[payload.id] = { m: pm, tx: payload.x, ty: payload.y || 0, tz: payload.z, trot: payload.rot || 0, lCtx, lTex, lastText: '', seen: performance.now() };
-              }
-              peer.tx = payload.x; peer.ty = payload.y || 0; peer.tz = payload.z; peer.trot = payload.rot || 0; peer.seen = performance.now();
-              const topLine = payload.chat ? `${payload.nick}: ${payload.chat}` : payload.nick;
-              if (peer.lastText !== topLine) {
-                peer.lastText = topLine;
-                peer.lCtx.clearRect(0, 0, 256, 64);
-                peer.lCtx.fillStyle = 'rgba(15,23,42,0.85)'; peer.lCtx.fillRect(8, 12, 240, 40);
-                peer.lCtx.strokeStyle = payload.chat ? '#D97757' : '#38BDF8'; peer.lCtx.lineWidth = 3; peer.lCtx.strokeRect(8, 12, 240, 40);
-                peer.lCtx.fillStyle = '#FAF9F5'; peer.lCtx.font = 'bold 18px system-ui'; peer.lCtx.textAlign = 'center';
-                peer.lCtx.fillText(topLine.slice(0, 24), 128, 38);
-                peer.lTex.needsUpdate = true;
-              }
-            });
-            ch.subscribe();
-            setInterval(() => {
-              const activeChat = performance.now() < myBubble.until ? myBubble.txt : '';
-              ch.send({ type: 'broadcast', event: 'state', payload: { id: myPeerId, nick: myNick, gender: playerGender, x: +player.x.toFixed(2), y: +player.y.toFixed(2), z: +player.z.toFixed(2), rot: +heroMesh.rotation.y.toFixed(2), chat: activeChat } });
-            }, 120);
+            const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('mx_oasis_rf_net') : null;
+            if (bc) {
+              bc.onmessage = (ev) => {
+                const payload = ev.data;
+                if (!payload || !payload.id || payload.id === myPeerId) return;
+                let peer = window._remotePeers[payload.id];
+                if (!peer) {
+                  const pm = make3DNpc(payload.gender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true);
+                  const lblCv = document.createElement('canvas'); lblCv.width = 256; lblCv.height = 64;
+                  const lCtx = lblCv.getContext('2d');
+                  const lTex = new THREE.CanvasTexture(lblCv);
+                  const lSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: lTex, transparent: true }));
+                  lSpr.position.set(0, 2.35, 0); lSpr.scale.set(2.4, 0.6, 1);
+                  pm.add(lSpr);
+                  scene.add(pm);
+                  peer = window._remotePeers[payload.id] = { m: pm, tx: payload.x, ty: payload.y || 0, tz: payload.z, trot: payload.rot || 0, lCtx, lTex, lastText: '', seen: performance.now() };
+                }
+                peer.tx = payload.x; peer.ty = payload.y || 0; peer.tz = payload.z; peer.trot = payload.rot || 0; peer.seen = performance.now();
+                const topLine = payload.chat ? `${payload.nick}: ${payload.chat}` : payload.nick;
+                if (peer.lastText !== topLine) {
+                  peer.lastText = topLine;
+                  peer.lCtx.clearRect(0, 0, 256, 64);
+                  peer.lCtx.fillStyle = 'rgba(15,23,42,0.85)'; peer.lCtx.fillRect(8, 12, 240, 40);
+                  peer.lCtx.strokeStyle = payload.chat ? '#D97757' : '#38BDF8'; peer.lCtx.lineWidth = 3; peer.lCtx.strokeRect(8, 12, 240, 40);
+                  peer.lCtx.fillStyle = '#FAF9F5'; peer.lCtx.font = 'bold 18px system-ui'; peer.lCtx.textAlign = 'center';
+                  peer.lCtx.fillText(topLine.slice(0, 24), 128, 38);
+                  peer.lTex.needsUpdate = true;
+                }
+              };
+              setInterval(() => {
+                const activeChat = performance.now() < myBubble.until ? myBubble.txt : '';
+                bc.postMessage({ id: myPeerId, nick: myNick, gender: playerGender, x: +player.x.toFixed(2), y: +player.y.toFixed(2), z: +player.z.toFixed(2), rot: +heroMesh.rotation.y.toFixed(2), chat: activeChat });
+              }, 140);
+            }
           } catch (e) {}
         }
+
         if (window._remotePeers) {
           const nowMs = performance.now(); 
           Object.keys(window._remotePeers).forEach(pid => {
@@ -2342,11 +2368,12 @@
               }
               sh.life = 0;
             } else if (sh.fromPlayer) {
-              const hitRadius = sh.wType === 'rocket' ? 2.4 : 1.25;
+              const hitRadius = (sh.wType === 'rocket' || sh.wType === 'cannonball') ? 2.8 : 1.25;
               const hit = arenaEnemies.find(en => en.hp > 0 && Math.hypot(en.m.position.x - sh.m.position.x, en.m.position.z - sh.m.position.z) < hitRadius);
               if (hit) {
                 const upg = getHeroUpgrades();
-                const baseDmg = sh.wType === 'rail' ? 150 : (sh.wType === 'rocket' ? 85 : 40);
+                const baseDmg = sh.wType === 'cannonball' ? 220 : (sh.wType === 'rail' ? 150 : (sh.wType === 'rocket' ? 85 : 40));
+
                 const dmg = baseDmg + upg.dmg * 15;
                 hit.hp -= dmg;
                 const hm = document.getElementById('hitmarker');
@@ -2526,7 +2553,12 @@
         const wt = fromPlayer ? (wType || curWeapon) : 'enemy';
         playQuakeSfx(wt, sx, sz);
         const bolt = new THREE.Group();
-        if (wt === 'rocket') {
+        if (wt === 'cannonball') {
+          const ironBall = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), new THREE.MeshStandardMaterial({ color: 0x09090b, metalness: 0.9, roughness: 0.25 }));
+          const smokeRing = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 }));
+          bolt.add(ironBall, smokeRing);
+        } else if (wt === 'rocket') {
+
           const core = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
           const glow = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.85 }));
           bolt.add(core, glow);
@@ -2542,7 +2574,7 @@
         }
         bolt.position.set(sx + dirX * 0.45, (fromPlayer ? player.y : 0) + 1.25, sz + dirZ * 0.45);
         scene.add(bolt);
-        const spd = wt === 'rail' ? 1.25 : (wt === 'rocket' ? 0.56 : 0.74);
+        const spd = wt === 'cannonball' ? 0.68 : (wt === 'rail' ? 1.25 : (wt === 'rocket' ? 0.56 : 0.74));
         arenaShots.push({ m: bolt, vx: dirX * spd, vz: dirZ * spd, life: 65, fromPlayer, wType: wt });
       };
 
@@ -2723,58 +2755,57 @@
     function openArenaLobby() {
       const wins = getArenaWins();
       const u = getHeroUpgrades();
-      const statusLine = wins >= 5
-        ? '🏆 У вас уже есть почётный значок «Защитник Нео-Уфы»!'
-        : `Побед: ${wins} из 5 (после 5 побед выдаётся значок «Защитник Нео-Уфы»).`;
-      openVnCard('Портал Арены • Выбор локации', `Стартовое HP: ${300 + u.hp * 50} • Бонус урона: +${u.dmg * 15}\n${statusLine}`, [
-        { label: 'БЫСТРЫЙ БОЙ (Случайная арена • Защитники)', fn: () => {
-          const maps = ['ship', 'crates', 'castle', 'street'];
-          const rndMap = maps[Math.floor(Math.random() * maps.length)];
-          window.startArenaBattle && window.startArenaBattle('humans', rndMap, { file: 'SciFi.gltf', scale: 1.08, col: 0x38bdf8, horns: false });
-        }},
-        { label: 'Терминал прокачки героя (Броня / Урон / Скорость)', fn: openUpgradeTerminal },
-        { label: 'Космический корабль (Тоннели и отсеки)', fn: () => chooseArenaTeam('ship') },
-
-        { label: '📦 Открытая база (Ящики и контейнеры)', fn: () => chooseArenaTeam('crates') },
-        { label: '🏰 Лабиринты разрушенного средневекового замка', fn: () => chooseArenaTeam('castle') },
-        { label: '🌃 Городские улицы Нео-Уфы', fn: () => chooseArenaTeam('street') },
+      openVnCard('Зал Ратной Славы и Эпоса • Выбор реконструкции', `Побед в реконструкциях: ${wins} • Прочность: ${300 + u.hp * 50} HP\nПодходите к полковым пушкам на поле боя и нажимайте «ОГОНЬ», чтобы стрелять чёрными ядрами!`, [
+        { label: '⚔️ 1. Полтавская битва (1709 г. • Пётр I против Карла XII)', fn: () => chooseArenaTeam('poltava') },
+        { label: '🏰 2. Штурм крепости Измаил (1790 г. • Армия Суворова)', fn: () => chooseArenaTeam('izmail') },
+        { label: '🔥 3. Бородинское сражение (1812 г. • Армия Кутузова)', fn: () => chooseArenaTeam('borodino') },
+        { label: '🏹 4. Башкирский эпос «Урал-Батыр» (Герои против дивов)', fn: () => chooseArenaTeam('ural') },
+        { label: 'Терминал снаряжения и выучки героя', fn: openUpgradeTerminal },
         { label: 'Вернуться на площадь' }
       ]);
     }
-
     function chooseArenaTeam(mapId) {
       selectedArenaMap = mapId;
-      openVnCard('Выбор стороны сражения', 'За кого вы вступите в бой?', [
-        { label: '🛡 Защитники Нео-Уфы (Люди • 5 скинов)', fn: () => chooseArenaSkin('humans') },
-        { label: '👾 Кибер-Монстры (Аномалия • 5 скинов)', fn: () => chooseArenaSkin('monsters') },
-        { label: 'Назад к выбору локации', fn: openArenaLobby }
+      const sideLabels = {
+        poltava:  ['🇷🇺 Русская армия Петра I (Зелёные кафтаны и пушки)', '🇸🇪 Шведская армия Карла XII (Сине-жёлтые мундиры)'],
+        izmail:   ['🇷🇺 Штурмовые колонны А. В. Суворова', '🇹🇷 Гарнизон турецкой крепости Измаил'],
+        borodino: ['🇷🇺 Русская армия М. И. Кутузова (Батарея Раевского)', '🇫🇷 Великая армия Наполеона (Кивера и гвардия)'],
+        ural:     ['🏹 Батыры Урала (Урал-батыр и Шульген с луками)', '🐉 Тёмные силы и дивы Кахкахи']
+      }[mapId] || ['Российская сторона', 'Противник'];
+      openVnCard('Выбор стороны исторического сражения', 'За какую сторону вы вступите в реконструкцию?', [
+        { label: sideLabels[0], fn: () => chooseArenaSkin('humans') },
+        { label: sideLabels[1], fn: () => chooseArenaSkin('monsters') },
+        { label: 'Назад к выбору сражения', fn: openArenaLobby }
       ]);
     }
     function chooseArenaSkin(team) {
-      const humanSkins = [
-        { label: '1. Командор Нео-Уфы (Лазурная броня)', cfg: { file: 'SciFi.gltf', scale: 1.08, col: 0x38bdf8, horns: false } },
-        { label: '2. Агент Спецназа (Строгий чёрно-золотой)', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0xfacc15, horns: false } },
-        { label: '3. Кибер-Валькирия (Неоновый розовый)', cfg: { file: 'Punk.gltf', scale: 1.08, col: 0xf472b6, horns: false } },
-        { label: '4. Паладин Цитадели (Изумрудный щит)', cfg: { file: 'Medieval.gltf', scale: 1.1, col: 0x22c55e, horns: false } },
-        { label: '5. Штурмовик Сектора (Оранжевый реактор)', cfg: { file: 'Worker.gltf', scale: 1.08, col: 0xf97316, horns: false } }
-      ];
-      const monsterSkins = [
-        { label: '1. Кибер-Демон George (Алые рога и плазма)', cfg: { file: 'George.gltf', scale: 1.08, col: 0xef4444, horns: true } },
-        { label: '2. Тёмный Андроид Mike (Фиолетовый разлом)', cfg: { file: 'Mike.gltf', scale: 1.08, col: 0xa855f7, horns: true } },
-        { label: '3. Хищница Бездны Leela (Кислотный неон)', cfg: { file: 'Leela.gltf', scale: 1.08, col: 0x84cc16, horns: true } },
-        { label: '4. Проклятый Рыцарь (Огненный клинок)', cfg: { file: 'Medieval.gltf', scale: 1.12, col: 0xf97316, horns: true } },
-        { label: '5. Мутант-Охотник (Бирюзовая аномалия)', cfg: { file: 'SciFi.gltf', scale: 1.1, col: 0x2dd4bf, horns: true } }
-      ];
-      const list = team === 'humans' ? humanSkins : monsterSkins;
-      openVnCard(
-        team === 'humans' ? 'Выбор скина: Защитники Нео-Уфы' : 'Выбор скина: Кибер-Монстры',
-        'Выберите боевой облик вашего персонажа перед выходом на арену:',
-        [
-          ...list.map(s => ({ label: s.label, fn: () => window.startArenaBattle && window.startArenaBattle(team, selectedArenaMap, s.cfg) })),
-          { label: 'Назад к выбору фракции', fn: () => chooseArenaTeam(selectedArenaMap) }
-        ]
-      );
+      const m = selectedArenaMap;
+      const skinsByMap = {
+        poltava: team === 'humans'
+          ? [{ label: '1. Бомбардир Преображенского полка (Зелёный мундир)', cfg: { file: 'Medieval.gltf', scale: 1.08, col: 0x15803d, horns: false } },
+             { label: '2. Офицер Петра I (Золотой шитый кафтан)', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0xfacc15, horns: false } }]
+          : [{ label: '1. Каролинер Карла XII (Сине-жёлтый мундир)', cfg: { file: 'SciFi.gltf', scale: 1.08, col: 0x2563eb, horns: false } },
+             { label: '2. Шведский гренадер', cfg: { file: 'Worker.gltf', scale: 1.08, col: 0xfacc15, horns: false } }],
+        izmail: team === 'humans'
+          ? [{ label: '1. Фанагорийский гренадер Суворова', cfg: { file: 'Medieval.gltf', scale: 1.08, col: 0x166534, horns: false } },
+             { label: '2. Офицер штурмовой колонны', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0xef4444, horns: false } }]
+          : [{ label: '1. Янычар крепости Измаил', cfg: { file: 'Worker.gltf', scale: 1.08, col: 0xdc2626, horns: false } }],
+        borodino: team === 'humans'
+          ? [{ label: '1. Артиллерист Батареи Раевского', cfg: { file: 'Medieval.gltf', scale: 1.08, col: 0x15803d, horns: false } },
+             { label: '2. Гусар лейб-гвардии Кутузова', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0xef4444, horns: false } }]
+          : [{ label: '1. Кирасир Великой армии Наполеона', cfg: { file: 'SciFi.gltf', scale: 1.08, col: 0x1d4ed8, horns: false } }],
+        ural: team === 'humans'
+          ? [{ label: '1. Урал-батыр (Лук Акбузата и меховая шапка-буре)', cfg: { file: 'Medieval.gltf', scale: 1.1, col: 0xfacc15, horns: false } },
+             { label: '2. Шульген (Доспех уральского богатыря)', cfg: { file: 'Suit.gltf', scale: 1.08, col: 0x38bdf8, horns: false } }]
+          : [{ label: '1. Див Кахкаха (Тёмный дух гор)', cfg: { file: 'George.gltf', scale: 1.1, col: 0xef4444, horns: true } }]
+      };
+      const list = skinsByMap[m] || skinsByMap.poltava;
+      openVnCard('Выбор исторического обмундирования', 'Выберите облик вашего бойца перед началом сражения:', [
+        ...list.map(s => ({ label: s.label, fn: () => window.startArenaBattle && window.startArenaBattle(team, selectedArenaMap, s.cfg) })),
+        { label: 'Назад к выбору стороны', fn: () => chooseArenaTeam(selectedArenaMap) }
+      ]);
     }
+
 
 
 
@@ -3025,7 +3056,19 @@
 
     function triggerAction() {
       if (inArena) {
+        const yaw = window._camYaw || 0;
+        let dirX = -Math.sin(yaw), dirZ = -Math.cos(yaw);
+        const nearCannon = (window._arenaCannons || []).find(cn => Math.hypot(player.x - cn.wx, player.z - cn.wz) < 2.8);
+        if (nearCannon) {
+          nearCannon.m.rotation.y = Math.atan2(dirX, dirZ) + Math.PI;
+          playQuakeSfx('rocket', nearCannon.wx, nearCannon.wz);
+          spawnExplosionFx(nearCannon.wx + dirX * 1.4, 0.9, nearCannon.wz + dirZ * 1.4, 0x18181b, 18);
+          camShake = 0.32;
+          if (window.spawnArenaBolt) window.spawnArenaBolt(nearCannon.wx + dirX * 1.2, nearCannon.wz + dirZ * 1.2, dirX, dirZ, true, 'cannonball');
+          return;
+        }
         if ((arenaAmmo[curWeapon] || 0) <= 0) {
+
           const alt = ['plasma', 'rocket', 'rail'].find(k => (arenaAmmo[k] || 0) > 0);
           if (alt) selectArenaWeapon(alt);
           else return;
@@ -3126,10 +3169,49 @@
 
         return;
       }
-      if (Math.hypot(player.x - 9.5, player.z + 14.5) < 4.2) {
-        openAstrologerModal();
+      if (Math.hypot(player.x, player.z + 53.5) < 4.2) {
+        openVnCard('Уфимский Планетарий (Площадь им. Ленина)', 'Добро пожаловать в Звёздный Зал! Внутри вас ждёт вращающаяся Солнечная система, Млечный Путь, интерактивные стенды и порталы для высадки на Луну, Марс и Титан в скафандре космонавта.', [
+          { label: '🚀 Войти в Звёздный Зал Планетария', fn: () => { window._inPlanetarium = true; window._onPlanet = false; player.x = 0; player.z = -206; player.y = 0.08; updHud(); } },
+          { label: 'Остаться в сквере' }
+        ]);
         return;
       }
+      if (window._inPlanetarium) {
+        const nearGate = (window._planetGates || []).find(g => Math.hypot(player.x - g.wx, player.z - g.wz) < 3.5);
+        if (nearGate) {
+          openVnCard(nearGate.title, nearGate.info, [
+            { label: `👨‍🚀 Надеть скафандр и выйти на поверхность (${nearGate.title.replace('ПОРТАЛ: ', '')})`, fn: () => {
+              window._inPlanetarium = false; window._onPlanet = nearGate.id;
+              if (window._pGroundMat) window._pGroundMat.color.setHex(nearGate.gCol);
+              // Надеваем на героя белый скафандр космонавта с золотым гермошлемом
+              const visor = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.1 }));
+              visor.position.set(0, 1.68, 0.03);
+              const pack = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 0.22), new THREE.MeshStandardMaterial({ color: 0xfaf9f5 }));
+              pack.position.set(0, 1.22, -0.22);
+              heroSkinAura.clear(); heroSkinAura.add(visor, pack);
+              player.x = 220; player.z = -212; player.y = 0.08;
+              updHud();
+              openVnCard(`Высадка завершена: ${nearGate.title.replace('ПОРТАЛ: ', '')}`, 'Вы в герметичном скафандре космонавта! Испытайте пониженную космическую гравитацию кнопкой «ПРЫЖОК», осмотрите посадочный модуль и марсоход.', [{ label: 'Начать исследование' }]);
+            }},
+            { label: 'Осмотреть другие стенды' }
+          ]);
+          return;
+        }
+        openVnCard('Звёздный Зал Уфимского Планетария', 'Подойдите к любому из 3 порталов-дверей (Луна, Марс или Титан) в глубине зала, чтобы прочитать научный стенд и отправиться в экспедицию в скафандре!', [
+          { label: 'Выйти в Сквер Площади им. Ленина', fn: () => { window._inPlanetarium = false; player.x = 0; player.z = -52; player.y = 0; updHud(); } },
+          { label: 'Продолжить осмотр' }
+        ]);
+        return;
+      }
+      if (window._onPlanet) {
+        openVnCard(`Космическая экспедиция (${String(window._onPlanet).toUpperCase()})`, 'Скафандр герметичен. Вы можете прыгать в условиях низкой гравитации или вернуться через посадочный шлюз в Уфимский Планетарий.', [
+          { label: '🛸 Вернуться в Уфимский Планетарий', fn: () => { window._onPlanet = false; window._inPlanetarium = true; heroSkinAura.clear(); player.x = 0; player.z = -208; player.y = 0.08; updHud(); } },
+          { label: 'Продолжить исследование планеты' }
+        ]);
+        return;
+      }
+
+
       if (player.x < -7.5 && Math.abs(player.z) < 6) {
         openVnCard('Ресторан «Башкирский батыр»', 'Айда, заходи, учпочмак, чак чак и кумыс. Всё для тебя путник! За панорамным стеклом горят тёплые огни и играет курай.', [
           { label: 'Заказать учпочмак, чак-чак и кумыс (-120 Синих Искр)', fn: () => { addBlueSparks(-120); openVnCard('Ресторан «Башкирский батыр»', 'Вкуснейший горячий учпочмак, медовый чак-чак и свежий кумыс восстановили силы путника!', [{ label: 'Выйти на площадь' }]); } },
@@ -3185,7 +3267,8 @@
         { name: 'Площадь Создателей (Голограмма Всадника)', fn: () => { exitArena(); toggleRoof(false); player.x = 0; player.z = 6.5; } },
 
         { name: 'ул. Кибернетики • Шоурум Клуба (Билеты)', fn: () => { toggleRoof(false); player.x = 8.5; player.z = -11; openVnCard('Шоурум Клуба «Аксис»', 'Здесь авторы открывают свои ночные клубы и концертные залы: задайте цену билета (от 50 до 2 000 Искр), включите генеративную музыку и получайте 85% с продаж!', [{ label: 'Создать свой клуб', fn: backToBook }, { label: 'Осмотреть улицу' }]); } },
-        { name: 'Лавка «Нео-уфимский астролог» (Натальная карта)', fn: () => { exitArena(); toggleRoof(false); player.x = 7.5; player.z = -12.5; openAstrologerModal(); } },
+        { name: '🔭 Сквер Площади им. Ленина и Уфимский Планетарий', fn: () => { exitArena(); toggleRoof(false); window._onAirship = false; window._onPlanet = false; window._inPlanetarium = false; heroSkinAura.clear(); player.x = 0; player.z = -51; player.y = 0; updHud(); } },
+
         { name: 'пр. Октября • Ресторан «Башкирский батыр»', fn: () => { exitArena(); toggleRoof(false); player.x = -8.5; player.z = 0; } },
         { name: 'ул. Реализма • Шоурум MX-Step и Новелл', fn: () => { exitArena(); toggleRoof(false); player.x = 8.5; player.z = 0; } },
 
