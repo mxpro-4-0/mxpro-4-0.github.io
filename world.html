@@ -140,7 +140,7 @@
       <button id="chat-send" onclick="sendBubbleChat()">Сказать</button>
     </div>
     <button id="act-btn" ontouchstart="event.preventDefault();triggerAction()" onclick="if(!('ontouchstart' in window))triggerAction()">ДЕЙСТВИЕ</button>
-    <button id="jump-btn" ontouchstart="event.preventDefault();doArenaJump()" onclick="if(!('ontouchstart' in window))doArenaJump()" style="display:none;position:fixed;bottom:48px;left:120px;height:52px;padding:0 18px;border-radius:14px;border:2px solid #38BDF8;background:rgba(15,23,42,0.88);color:#FAF9F5;font-size:13px;font-weight:800;z-index:11;cursor:pointer;box-shadow:0 4px 14px rgba(56,189,248,0.35);">ПРЫЖОК ×2</button>
+    <button id="jump-btn" ontouchstart="event.preventDefault();doArenaJump()" onclick="if(!('ontouchstart' in window))doArenaJump()" style="display:block;position:fixed;bottom:48px;left:120px;height:46px;padding:0 15px;border-radius:14px;border:2px solid #38BDF8;background:rgba(15,23,42,0.88);color:#FAF9F5;font-size:12px;font-weight:800;z-index:11;cursor:pointer;box-shadow:0 4px 14px rgba(56,189,248,0.35);">ПРЫЖОК</button>
 
     <div id="weapon-wheel" style="display:none;position:fixed;bottom:24px;right:24px;width:158px;height:158px;z-index:12;pointer-events:none;">
       <button id="wp-btn-plasma" onclick="selectArenaWeapon('plasma')" style="pointer-events:auto;position:absolute;bottom:6px;left:0;width:38px;height:38px;border-radius:9px;border:2px solid #38BDF8;background:rgba(15,23,42,0.9);color:#38BDF8;font-size:14px;font-weight:900;cursor:pointer;">1</button>
@@ -303,6 +303,21 @@
       const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(3, 3);
       return tx;
     }
+    function makeBumpTex() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 32) {
+        for (let x = 0; x < 256; x += 32) {
+          g.fillStyle = ((x + y) % 64 === 0) ? '#9a9a9a' : '#8c8c8c';
+          g.fillRect(x + 2, y + 2, 28, 28);
+          g.strokeStyle = '#3a3a3a'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, 30, 30);
+        }
+      }
+      const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(14, 14);
+      return tx;
+    }
+
 
 
     function makeSignTex(line1, line2, bgCol, borderCol) {
@@ -593,8 +608,34 @@
       scene.add(skyTerrace);
 
       const roadTexBig = makeRoadTex(); roadTexBig.repeat.set(10, 10);
-      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshLambertMaterial({ map: roadTexBig }));
+      const roadBump = makeBumpTex();
+      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ map: roadTexBig, bumpMap: roadBump, bumpScale: 0.08, roughness: 0.68 }));
       plaza.rotation.x = -Math.PI / 2; scene.add(plaza);
+      // Набережная реки Белой (Агидель) вдоль южной границы площади
+      const riverWater = new THREE.Mesh(
+        new THREE.PlaneGeometry(340, 130),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.35, metalness: 0.85, roughness: 0.12 })
+      );
+      riverWater.rotation.x = -Math.PI / 2; riverWater.position.set(0, -0.35, 112);
+      const embankmentWall = new THREE.Mesh(new THREE.BoxGeometry(240, 1.35, 1.2), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, bumpMap: roadBump, bumpScale: 0.06 }));
+      embankmentWall.position.set(0, 0.55, 46.5);
+      scene.add(riverWater, embankmentWall);
+      // Парящие 3D-дирижабли «Агидель» и «Урал» со смотровой гондолой
+      const airshipObj = new THREE.Group();
+      const hull = new THREE.Mesh(new THREE.SphereGeometry(4.2, 24, 16), new THREE.MeshStandardMaterial({ color: 0xfaf9f5, metalness: 0.35, roughness: 0.3 }));
+      hull.scale.set(2.8, 0.95, 0.95); hull.position.y = 4.2;
+      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(4.02, 4.02, 1.4, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x16a34a, side: THREE.DoubleSide }));
+      stripe.rotation.z = Math.PI / 2; stripe.position.y = 4.2;
+      const gondola = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.4, 3.6), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      const gondRail = new THREE.Mesh(new THREE.BoxGeometry(7.0, 1.0, 3.8), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true }));
+      gondRail.position.y = 0.6;
+      const shipBanner = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 1.4), new THREE.MeshBasicMaterial({ map: makeSignTex('ДИРИЖАБЛЬ «АГИДЕЛЬ»', 'СМОТРОВАЯ ГОНДОЛА НАД УФОЙ', '#060913', '#22C55E'), side: THREE.DoubleSide }));
+      shipBanner.position.set(0, 4.2, 4.1);
+      airshipObj.add(hull, stripe, gondola, gondRail, shipBanner);
+      airshipObj.position.set(0, 34, 18);
+      scene.add(airshipObj);
+      window._airship = airshipObj;
+
 
       const treeColliders = [];
       const treeInstances = [];
@@ -637,15 +678,16 @@
 
       // === ВИНТАЖНЫЙ НЬЮ-ЙОРК 1960-Х (3–7 ЭТАЖЕЙ ВОКРУГ ПЛОЩАДИ, КАРНИЗЫ, БАЛЮСТРАДЫ, ПОЖАРНЫЕ КОЛОНКИ) ===
       const towers = [
-        [-22, -16, 'БАР «НЕОН»', 'NY • 1964', '#D97757', 13.5, 9.2, 'cyber', 'cafe', 'Бродвей, д. 2', 'brownstone'],
-        [-22, 0,   'РЕСТОРАН «БАШКИРСКИЙ БАТЫР»', 'УФА • 1962', '#38BDF8', 27.6, 10.2, 'wood', 'cafe', 'пр. Октября, д. 4', 'terrace_ny'],
-        [-22, 16,  'БУТИК ОДЕЖДЫ', 'NY • 1965', '#FACC15', 12.0, 9.0, 'glass', 'shop', 'Мэдисон, д. 6', 'brownstone'],
-        [22, -16,  'КЛУБ «АКСИС»', 'NY • 1968', '#F472B6', 16.5, 9.6, 'cyber', 'cafe', 'Бродвей, д. 1', 'watertower'],
-        [22, 0,    'MX-STEP • ШОУРУМ', 'NY • 1960', '#D97757', 19.5, 10.0, 'glass', 'office', 'пл. Создателей, д. 1', 'billboard_house'],
-        [22, 16,   'РЕСТОРАН «ОАЗИС»', 'NY • 1963', '#F59E0B', 14.0, 9.2, 'wood', 'cafe', '5-я Авеню, д. 7', 'brownstone'],
-        [-10, -26, 'ПОРТАЛ МИРОВ', 'NY • 1961', '#38BDF8', 18.0, 9.4, 'glass', 'office', 'пл. Создателей, д. 3', 'watertower'],
-        [10, -26,  'ПАЛАТА ЛИЦЕНЗИЙ', 'NY • 1966', '#FACC15', 15.5, 9.2, 'wood', 'office', 'Мэдисон, д. 5', 'brownstone']
+        [-22, -16, 'ЧАЙХАНА «АГИДЕЛЬ»', 'ӨФӨ • УФА', '#D97757', 13.5, 9.2, 'cyber', 'cafe', 'ул. Заки Валиди, д. 2', 'brownstone'],
+        [-22, 0,   'РЕСТОРАН «БАШКИРСКИЙ БАТЫР»', 'ӨФӨ • УФА', '#38BDF8', 27.6, 10.2, 'wood', 'cafe', 'пр. Салавата Юлаева, д. 4', 'terrace_ny'],
+        [-22, 16,  'ГОСТИНЫЙ ДВОР • БУТИК', 'ӨФӨ • УФА', '#FACC15', 12.0, 9.0, 'glass', 'shop', 'Верхнеторговая пл., д. 6', 'brownstone'],
+        [22, -16,  'КОНЦЕРТ-ХОЛЛ «УРАЛ»', 'ӨФӨ • УФА', '#F472B6', 16.5, 9.6, 'cyber', 'cafe', 'ул. Ленина, д. 1', 'watertower'],
+        [22, 0,    'ЦЕНТР ИННОВАЦИЙ «НЕО-УФА»', 'РФ • БАШКОРТОСТАН', '#D97757', 19.5, 10.0, 'glass', 'office', 'пл. Согласия, д. 1', 'billboard_house'],
+        [22, 16,   'РЕСТОРАН «ИРЕМЕЛЬ»', 'ӨФӨ • УФА', '#F59E0B', 14.0, 9.2, 'wood', 'cafe', 'ул. Пушкина, д. 7', 'brownstone'],
+        [-10, -26, 'ПОРТАЛ ЭПОХ РОССИИ', 'ИСТОРИЯ РФ', '#38BDF8', 18.0, 9.4, 'glass', 'office', 'пл. Согласия, д. 3', 'watertower'],
+        [10, -26,  'ПАЛАТА МАСТЕРОВ РФ', 'РЕМЁСЛА • 422-ФЗ', '#FACC15', 15.5, 9.2, 'wood', 'office', 'ул. Мустая Карима, д. 5', 'brownstone']
       ];
+
       const buildingBoxes = [];
       const propColliders = [];
       const stoneMatNY = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.65 });
@@ -766,9 +808,10 @@
         scene.add(pole, sign);
       });
       [
-        [-6.2, -5.8, 'ПЛОЩАДЬ СОЗДАТЕЛЕЙ', '← ул. Кибернетики • ул. Летняя →'],
-        [6.2, 5.8, 'УЛИЦА РЕАЛИЗМА', '← Площадь Создателей • Шоурум →']
+        [-6.2, -5.8, 'ПЛОЩАДЬ САЛАВАТА ЮЛАЕВА', '← ул. Заки Валиди • ул. Ленина →'],
+        [6.2, 5.8, 'ПРОСПЕКТ ОКТЯБРЯ • ӨФӨ', '← Набережная Агидели • Планетарий →']
       ].forEach(([ux, uz, t1, t2]) => {
+
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.3), curbMat); pole.position.set(ux, 1.65, uz);
         const board = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.72, 0.12), new THREE.MeshBasicMaterial({ map: makeSignTex(t1, t2, '#0F172A', '#38BDF8') }));
         board.position.set(ux, 3.1, uz); scene.add(pole, board);
@@ -789,20 +832,71 @@
       bScreen.position.set(16.56, 10.6, 0); bScreen.rotation.y = -Math.PI / 2;
       scene.add(bFrame, bLampBar, bScreen);
 
-      // Голографический всадник Нео-Уфы на постаменте в центре Площади Создателей (x=0, z=0)
+      // 1. Центральный светящийся фонтан «Курай» на площади (x=0, z=0)
       const holoGroup = new THREE.Group();
-      const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.5, 0.85, 24), new THREE.MeshStandardMaterial({ color: 0x1E293B })); ped.position.y = 0.42;
-      const pedRing = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.07, 8, 32), new THREE.MeshBasicMaterial({ color: 0x38BDF8 })); pedRing.rotation.x = Math.PI / 2; pedRing.position.y = 0.86;
+      const fPool = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.9, 0.55, 28), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, bumpMap: roadBump, bumpScale: 0.05 })); fPool.position.y = 0.28;
+      const fWater = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.55, 0.58, 28), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.82 })); fWater.position.y = 0.3;
+      const fBowl = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 0.65, 0.45, 20), new THREE.MeshStandardMaterial({ color: 0xe7e5e4 })); fBowl.position.y = 1.45;
       const rider = new THREE.Group();
-      const holoCyan = new THREE.MeshBasicMaterial({ color: 0x38BDF8, wireframe: true, transparent: true, opacity: 0.72 });
-      const holoGold = new THREE.MeshBasicMaterial({ color: 0xD97757, transparent: true, opacity: 0.82 });
-      const horseBody = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.9, 2.2), holoCyan); horseBody.position.set(0, 1.9, 0); horseBody.rotation.x = -0.18;
-      const horseNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, 1.1, 10), holoCyan); horseNeck.position.set(0, 2.65, 0.95); horseNeck.rotation.x = 0.45;
-      const heroTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.22, 0.95, 12), holoGold); heroTorso.position.set(0, 2.85, -0.1);
-      const heroHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), holoGold); heroHead.position.set(0, 3.55, -0.05);
-      const spear = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.8, 8), holoGold); spear.position.set(0.38, 3.2, 0.35); spear.rotation.x = 0.35;
-      rider.add(horseBody, horseNeck, heroTorso, heroHead, spear);
-      holoGroup.add(ped, pedRing, rider); scene.add(holoGroup);
+      for (let j = 0; j < 7; j++) {
+        const ang = (j / 7) * Math.PI * 2;
+        const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.09, 2.3, 8), new THREE.MeshBasicMaterial({ color: j % 2 === 0 ? 0x7dd3fc : 0xfef08a, transparent: true, opacity: 0.85 }));
+        jet.position.set(Math.cos(ang) * 0.75, 1.55, Math.sin(ang) * 0.75);
+        jet.rotation.z = -Math.cos(ang) * 0.22; jet.rotation.x = Math.sin(ang) * 0.22;
+        rider.add(jet);
+      }
+      holoGroup.add(fPool, fWater, fBowl, rider); scene.add(holoGroup);
+
+      // 2. Монументальный памятник Салавату Юлаеву на высоком зелёном холме над рекой Белой (как в Уфе)
+      const salavatHill = new THREE.Group();
+      salavatHill.position.set(0, 0, 39.5);
+      salavatHill.rotation.y = Math.PI;
+      const greenMound = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 13.5, 4.2, 24), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 }));
+      greenMound.position.y = 2.1;
+      const graniteBase1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.2, 8.8), new THREE.MeshStandardMaterial({ color: 0x991b1b, bumpMap: roadBump, bumpScale: 0.06, roughness: 0.4 }));
+      graniteBase1.position.y = 5.1;
+      const graniteBase2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.8, 7.2), new THREE.MeshStandardMaterial({ color: 0xb91c1c, bumpMap: roadBump, bumpScale: 0.06, roughness: 0.35 }));
+      graniteBase2.position.y = 8.0;
+      const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x292524, metalness: 0.82, roughness: 0.28 });
+      const statue = new THREE.Group();
+      statue.position.set(0, 10.0, 0);
+      // Вставший на дыбы боевой конь (наклон корпуса 38 градусов)
+      const hTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.78, 2.9, 14), bronzeMat);
+      hTorso.position.set(0, 2.15, 0.2); hTorso.rotation.x = -0.68;
+      const hNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.58, 1.65, 12), bronzeMat);
+      hNeck.position.set(0, 3.55, 1.25); hNeck.rotation.x = -0.25;
+      const hHead = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.15, 10), bronzeMat);
+      hHead.position.set(0, 4.15, 1.75); hHead.rotation.x = 1.85;
+      const hTail = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.3, 10), bronzeMat);
+      hTail.position.set(0, 1.05, -1.25); hTail.rotation.x = 0.35;
+      [[-0.45, 1.1, -0.75, 0.25], [0.45, 1.1, -0.75, 0.25]].forEach(([lx, ly, lz, rx]) => {
+        const backLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 2.2, 10), bronzeMat);
+        backLeg.position.set(lx, ly, lz); backLeg.rotation.x = rx; statue.add(backLeg);
+      });
+      [[-0.42, 2.65, 1.35, -1.25], [0.42, 2.45, 1.45, -0.95]].forEach(([lx, ly, lz, rx]) => {
+        const frontLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.11, 1.75, 10), bronzeMat);
+        frontLeg.position.set(lx, ly, lz); frontLeg.rotation.x = rx; statue.add(frontLeg);
+      });
+      // Всадник Салават Юлаев в башкирской шапке (буре) с занесённой правой рукой с камчой
+      const sCoat = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.56, 1.75, 12), bronzeMat);
+      sCoat.position.set(0, 3.45, 0.05);
+      const sHead = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), bronzeMat);
+      sHead.position.set(0, 4.55, 0.1);
+      const sHat = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.35, 0.36, 12), bronzeMat);
+      sHat.position.set(0, 4.85, 0.1);
+      const sArmUp = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.45, 10), bronzeMat);
+      sArmUp.position.set(0.62, 4.65, 0.25); sArmUp.rotation.z = -0.55; sArmUp.rotation.x = -0.35;
+      const whip = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.6, 8), bronzeMat);
+      whip.position.set(1.15, 5.25, 0.55); whip.rotation.z = -0.85;
+      const sabre = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 1.55), bronzeMat);
+      sabre.position.set(-0.55, 2.85, -0.2); sabre.rotation.x = 0.45;
+      const spotLightRing = new THREE.Mesh(new THREE.RingGeometry(4.5, 5.2, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide }));
+      spotLightRing.rotation.x = -Math.PI / 2; spotLightRing.position.y = 9.95;
+      statue.add(hTorso, hNeck, hHead, hTail, sCoat, sHead, sHat, sArmUp, whip, sabre);
+      salavatHill.add(greenMound, graniteBase1, graniteBase2, spotLightRing, statue);
+      scene.add(salavatHill);
+      solidObjs.push({ x: 0, z: 39.5, r: 9.5 });
+
 
       // === ЗЕРКАЛЬНЫЙ ПОРТАЛ В ЗАЛ ЧЕМПИОНОВ С ДВУМЯ СТРОГИМИ ОХРАННИКАМИ (x = -9.5, z = -14.5) ===
       const battlePortal = new THREE.Group();
@@ -1649,11 +1743,13 @@
           hub.rotation.z = Math.PI / 2; hub.position.set(wx, 0.36, wz);
           car.add(wh, hub);
         });
-        const cxCar = 8.4 + idx * 3.6;
-        car.position.set(cxCar, 0, 19.5); car.rotation.y = Math.PI;
+        const startAng = idx * Math.PI;
+        const cxCar = Math.cos(startAng) * 11.2, czCar = Math.sin(startAng) * 20.5;
+        car.position.set(cxCar, 0, czCar);
         scene.add(car);
-        return { m: car, x: cxCar, z: 19.5 };
+        return { m: car, x: cxCar, z: czCar, ang: startAng, spd: 0.011 + idx * 0.002 };
       });
+
 
       const walkers = [];
 
@@ -1782,8 +1878,12 @@
           if (Math.abs(lx) > 20.0 || Math.abs(lz) > 20.0) return false;
           return !arenaCovers.some(([cx, cz, cw, ch, cd]) => Math.abs(lx - cx) < cw / 2 + 0.95 && Math.abs(lz - cz) < cd / 2 + 0.95);
         }
+        if (window._onAirship && window._airship) {
+          return Math.abs(nx - window._airship.position.x) < 3.1 && Math.abs(nz - window._airship.position.z) < 1.6;
+        }
         if (onRoof) {
           if (Math.abs(nx + 22) >= 4.3 || Math.abs(nz) >= 4.3) return false;
+
           const roofObstacles = [[-25.2, -2.7, 1.15, 1.3], [-18.8, -2.7, 1.15, 1.3], [-25.2, 3.7, 1.15, 1.3], [-18.8, 3.7, 1.15, 1.3], [-22, -3.8, 0.75, 0.75]];
           return !roofObstacles.some(([ox, oz, hx, hz]) => Math.abs(nx - ox) < hx && Math.abs(nz - oz) < hz);
         }
@@ -1798,7 +1898,7 @@
 
 
 
-        if (traffic.some(tr => Math.abs(tr.x - nx) < 1.35 && Math.abs(tr.z - nz) < 2.3)) return false;
+        if (traffic.some(tr => tr !== window._drivingCar && Math.abs(tr.x - nx) < 1.35 && Math.abs(tr.z - nz) < 2.3)) return false;
         if (loungeGroup.some(lg => Math.hypot(lg.m.position.x - nx, lg.m.position.z - nz) < 0.75)) return false;
         if (npcs.some(n => !n.isCop && Math.hypot(n.x - nx, n.z - nz) < 0.85)) return false;
         return !walkers.some(w => Math.hypot(w.m.position.x - nx, w.m.position.z - nz) < 0.78);
@@ -1874,13 +1974,14 @@
 
       let jumpCount = 0;
       window.doArenaJump = function () {
-        if (!inArena || jumpCount >= 2) return;
+        if (window._drivingCar || jumpCount >= 2) return;
         jumpCount++;
         playerVy = jumpCount === 1 ? 0.34 : 0.38;
-        if (player.y <= 0.1) player.y = 0.12;
+        if (player.y <= (window._baseGroundY || 0) + 0.1) player.y = (window._baseGroundY || 0) + 0.12;
         playQuakeSfx('jump');
         hapticPulse(jumpCount === 2 ? [18, 25, 25] : 18);
       };
+
       window.doArenaDodge = function (dir) {
         if (!inArena || dodgeCd > 0) return;
         dodgeCd = 28;
@@ -1978,7 +2079,17 @@
 
 
         shard.rotation.y = t * 0.003; shard.position.y = 1.0 + Math.sin(t * 0.004) * 0.14;
-        rider.rotation.y = t * 0.0008; rider.position.y = Math.sin(t * 0.003) * 0.12;
+        rider.rotation.y = t * 0.002; rider.scale.y = 0.92 + Math.sin(t * 0.012) * 0.14;
+        if (window._airship) {
+          const prevAx = window._airship.position.x;
+          window._airship.position.x = Math.sin(t * 0.00025) * 28;
+          window._airship.position.y = 34 + Math.sin(t * 0.0015) * 0.8;
+          if (window._onAirship) {
+            player.x += (window._airship.position.x - prevAx);
+            player.y = window._airship.position.y + 0.25;
+          }
+        }
+
         tsMat.map = novelArts[Math.floor(t / 4500) % novelArts.length];
         const isDesktop = !('ontouchstart' in window);
         if (isDesktop && !inArena && Math.abs(move.x) > 0.08) {
@@ -1992,12 +2103,51 @@
         const stepDx = (rgtX * strafeAmt - fwdX * move.z) * moveSpd;
         const stepDz = (rgtZ * strafeAmt - fwdZ * move.z) * moveSpd;
 
-        for (let sub = 0; sub < 2; sub++) {
-          const nx = player.x + stepDx * 0.5;
-          const nz = player.z + stepDz * 0.5;
-          if (canStep(nx, player.z)) player.x = nx;
-          if (canStep(player.x, nz)) player.z = nz;
+        window._baseGroundY = window._onAirship && window._airship ? (window._airship.position.y + 0.25) : (onRoof ? 28 : 0);
+        // Движение автомобилей по кольцу проспектов с объездом игрока
+        traffic.forEach(tr => {
+          if (window._drivingCar === tr) return;
+          const nextAng = tr.ang + tr.spd;
+          const tx = Math.cos(nextAng) * 11.2, tz = Math.sin(nextAng) * 20.5;
+          const distPl = Math.hypot(tx - player.x, tz - player.z);
+          if (distPl > 3.6) {
+            tr.m.rotation.y = Math.atan2(tx - tr.x, tz - tr.z);
+            tr.x = tx; tr.z = tz; tr.ang = nextAng;
+            tr.m.position.set(tr.x, 0, tr.z);
+          }
+        });
+        if (window._drivingCar) {
+          const car = window._drivingCar;
+          const driveSpd = -move.z * 0.34;
+          if (Math.abs(driveSpd) > 0.01) {
+            car.m.rotation.y -= move.x * 0.045 * Math.sign(driveSpd);
+          }
+          const nxC = car.x + Math.sin(car.m.rotation.y) * driveSpd;
+          const nzC = car.z + Math.cos(car.m.rotation.y) * driveSpd;
+          if (canStep(nxC, nzC)) {
+            car.x = nxC; car.z = nzC;
+            car.m.position.set(car.x, 0, car.z);
+          }
+          player.x = car.x; player.z = car.z; player.y = 0.45;
+          camYaw = car.m.rotation.y + Math.PI;
+        } else {
+          for (let sub = 0; sub < 2; sub++) {
+            const nx = player.x + stepDx * 0.5;
+            const nz = player.z + stepDz * 0.5;
+            if (canStep(nx, player.z)) player.x = nx;
+            if (canStep(player.x, nz)) player.z = nz;
+          }
+          if (!inArena && (player.y > window._baseGroundY || playerVy > 0)) {
+            player.y += playerVy;
+            playerVy -= 0.018;
+            if (player.y <= window._baseGroundY) {
+              player.y = window._baseGroundY;
+              playerVy = 0;
+              jumpCount = 0;
+            }
+          }
         }
+
 
         if (window._arenaTorches && inArena) {
           window._arenaTorches.forEach(tc => {
@@ -2408,7 +2558,7 @@
         const crossEl = document.getElementById('crosshair');
         const exitBtnEl = document.getElementById('exit-arena-btn');
         if (dodgeEl) dodgeEl.style.display = active ? 'flex' : 'none';
-        if (jumpEl) jumpEl.style.display = active ? 'block' : 'none';
+        if (jumpEl) jumpEl.style.display = 'block';
         if (wheelEl) wheelEl.style.display = active ? 'block' : 'none';
         if (radarEl) radarEl.style.display = active ? 'block' : 'none';
         if (crossEl) crossEl.style.display = active ? 'block' : 'none';
@@ -2904,6 +3054,23 @@
       }
 
 
+      if (window._drivingCar) {
+        const c = window._drivingCar;
+        window._drivingCar = null;
+        player.x = c.x + Math.cos(c.m.rotation.y) * 2.1;
+        player.z = c.z - Math.sin(c.m.rotation.y) * 2.1;
+        player.y = 0;
+        document.getElementById('act-btn').textContent = 'ДЕЙСТВИЕ';
+        updHud();
+        return;
+      }
+      const nearCar = (!onRoof && !inHall && !window._onAirship) ? traffic.find(tr => Math.hypot(tr.x - player.x, tr.z - player.z) < 3.4) : null;
+      if (nearCar) {
+        window._drivingCar = nearCar;
+        document.getElementById('act-btn').textContent = 'ВЫЙТИ';
+        updHud();
+        return;
+      }
       if (Math.hypot(player.x + 9.5, player.z + 14.5) < 3.6) {
         openVnCard('Зеркальный портал • Охрана периметра', 'Два строгих стража с алебардами приветствуют вас: «За этой зеркальной гладью находится Зал Чемпионов и 4 портала сложности Quake. Войти?»', [
           { label: '✨ Войти в Зал Чемпионов (Музей скинов и порталы)', fn: () => window.enterChampionsHall && window.enterChampionsHall() },
@@ -3022,8 +3189,10 @@
         { name: 'пр. Октября • Ресторан «Башкирский батыр»', fn: () => { exitArena(); toggleRoof(false); player.x = -8.5; player.z = 0; } },
         { name: 'ул. Реализма • Шоурум MX-Step и Новелл', fn: () => { exitArena(); toggleRoof(false); player.x = 8.5; player.z = 0; } },
 
-        { name: 'Крыша небоскрёба (Высота 60м • Фото)', fn: () => toggleRoof(true) }
+        { name: 'Крыша небоскрёба (Высота 60м • Фото)', fn: () => { window._onAirship = false; toggleRoof(true); } },
+        { name: '🎈 Смотровая гондола дирижабля «Агидель» (Полёт над Уфой)', fn: () => { exitArena(); onRoof = false; inHall = false; window._onAirship = true; player.x = window._airship.position.x; player.z = window._airship.position.z; player.y = window._airship.position.y + 0.25; updHud(); } }
       ];
+
       openVnCard('Порталы Нео-Уфы • Улицы и Шоурумы', 'Мгновенное перемещение по улицам мегаполиса:', pts.map(p => ({ label: p.name, fn: p.fn })).concat([{ label: 'Закрыть' }]));
     }
 
