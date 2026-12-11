@@ -1,4 +1,4 @@
-<!DOCTYPE html>  
+<!DOCTYPE html>   
 <html lang="ru">              
 <head>  
   <meta charset="UTF-8" />
@@ -1804,10 +1804,17 @@
 
       window.addEventListener('resize', window._syncViewportSize);
       window.addEventListener('orientationchange', () => setTimeout(window._syncViewportSize, 120));
+      ren.domElement.oncontextmenu = e => e.preventDefault();
       ren.domElement.onmousedown = e => {
+        if (inArena && e.button === 0) {
+          triggerAction();
+          try { if (ren.domElement.requestPointerLock && document.pointerLockElement !== ren.domElement) ren.domElement.requestPointerLock(); } catch (err) {}
+          return;
+        }
         dragCam = true; lx = e.clientX; ly = e.clientY;
         try { if (ren.domElement.requestPointerLock && document.pointerLockElement !== ren.domElement) ren.domElement.requestPointerLock(); } catch (err) {}
       };
+
       ren.domElement.addEventListener('touchstart', e => {
         if (e.cancelable) e.preventDefault();
         dragCam = true;
@@ -1909,7 +1916,7 @@
         try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
       }
       const fxParticles = [];
-      function spawnExplosionFx(wx, wy, wz, colHex, count) {
+      window.spawnExplosionFx = function (wx, wy, wz, colHex, count) {
         const n = count || 14;
         const pGeo = new THREE.SphereGeometry(0.11, 6, 6);
         const pMat = new THREE.MeshBasicMaterial({ color: colHex });
