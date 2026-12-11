@@ -1,5 +1,5 @@
 <!DOCTYPE html>  
-<html lang="ru">       
+<html lang="ru">        
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1785,7 +1785,8 @@
 
 
       const loungeGroup = [];
-      const traffic = [0xdc2626, 0x0284c7].map((col, idx) => {
+      window._traffic = [0xdc2626, 0x0284c7].map((col, idx) => {
+
         const car = new THREE.Group();
         const paintMat = new THREE.MeshStandardMaterial({ color: col, metalness: 0.78, roughness: 0.22 });
         const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 });
@@ -1969,7 +1970,7 @@
 
 
 
-        if (traffic.some(tr => tr !== window._drivingCar && Math.abs(tr.x - nx) < 1.35 && Math.abs(tr.z - nz) < 2.3)) return false;
+        if ((window._traffic || []).some(tr => tr !== window._drivingCar && Math.abs(tr.x - nx) < 1.35 && Math.abs(tr.z - nz) < 2.3)) return false;
         if (loungeGroup.some(lg => Math.hypot(lg.m.position.x - nx, lg.m.position.z - nz) < 0.75)) return false;
         if (npcs.some(n => !n.isCop && Math.hypot(n.x - nx, n.z - nz) < 0.85)) return false;
         return !walkers.some(w => Math.hypot(w.m.position.x - nx, w.m.position.z - nz) < 0.78);
@@ -2176,7 +2177,8 @@
 
         window._baseGroundY = window._onAirship && window._airship ? (window._airship.position.y + 0.25) : (onRoof ? 28 : 0);
         // Движение автомобилей по кольцу проспектов с объездом игрока
-        traffic.forEach(tr => {
+        (window._traffic || []).forEach(tr => {
+
           if (window._drivingCar === tr) return;
           const nextAng = tr.ang + tr.spd;
           const tx = Math.cos(nextAng) * 11.2, tz = Math.sin(nextAng) * 20.5;
@@ -3178,7 +3180,7 @@
         updHud();
         return;
       }
-      const nearCar = (!onRoof && !inHall && !window._onAirship) ? traffic.find(tr => Math.hypot(tr.x - player.x, tr.z - player.z) < 3.4) : null;
+      const nearCar = (!onRoof && !inHall && !window._onAirship) ? (window._traffic || []).find(tr => Math.hypot(tr.x - player.x, tr.z - player.z) < 3.4) : null;
       if (nearCar) {
         window._drivingCar = nearCar;
         document.getElementById('act-btn').textContent = 'ВЫЙТИ';
