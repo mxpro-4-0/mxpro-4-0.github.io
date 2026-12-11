@@ -1,5 +1,5 @@
 <!DOCTYPE html>  
-<html lang="ru">  
+<html lang="ru">   
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -589,11 +589,14 @@
       skyTerrace.add(pot, tTrunk, tCrown);
       scene.add(skyTerrace);
 
+      const treeColliders = [];
+      const treeInstances = [];
       const roadTexBig = makeRoadTex(); roadTexBig.repeat.set(10, 10);
       const roadBump = makeBumpTex();
       const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ map: roadTexBig, bumpMap: roadBump, bumpScale: 0.08, roughness: 0.68 }));
       plaza.rotation.x = -Math.PI / 2; scene.add(plaza);
       // Зелёный Сквер Площади имени Ленина за домами (z = -56)
+
       const leninSquarePark = new THREE.Mesh(
         new THREE.PlaneGeometry(76, 36),
         new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 })
@@ -631,11 +634,8 @@
       airshipObj.position.set(0, 34, 18);
       scene.add(airshipObj);
       window._airship = airshipObj;
-
-
-      const treeColliders = [];
-      const treeInstances = [];
       function spawn3DTree(tx, tz, isSakura) {
+
         treeColliders.push({ x: tx, z: tz, r: 0.72 });
         treeInstances.push({ x: tx, z: tz, isSakura: !!isSakura });
       }
