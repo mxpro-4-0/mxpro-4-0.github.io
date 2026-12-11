@@ -1,6 +1,6 @@
 <!DOCTYPE html>  
 <html lang="ru">        
-<head>
+<head> 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -2169,8 +2169,10 @@
         }
         const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw), rgtX = Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
         if (window._fragBoost > 0) window._fragBoost--;
-        const boostMult = window._fragBoost > 0 ? 1.24 : 1.0;
+        const sprintMult = (!inArena && window._isSprinting) ? 2.1 : 1.0;
+        const boostMult = (window._fragBoost > 0 ? 1.24 : 1.0) * sprintMult;
         const moveSpd = (inArena ? (0.185 + getHeroUpgrades().spd * 0.018) : (0.125 + getHeroUpgrades().spd * 0.01)) * boostMult;
+
         const strafeAmt = (isDesktop && !inArena) ? 0 : move.x;
         const stepDx = (rgtX * strafeAmt - fwdX * move.z) * moveSpd;
         const stepDz = (rgtZ * strafeAmt - fwdZ * move.z) * moveSpd;
@@ -3369,12 +3371,20 @@
       if (k === '1' && inArena) selectArenaWeapon('plasma');
       if (k === '2' && inArena) selectArenaWeapon('rocket');
       if (k === '3' && inArena) selectArenaWeapon('rail');
+      if (e.key === 'Shift') window._isSprinting = true;
       if ((k === 'q' || k === 'й') && window.doArenaDodge) window.doArenaDodge(-1);
-      if ((k === 'e' || k === 'у') && window.doArenaDodge) window.doArenaDodge(1);
-      if ((k === 'shift' || k === 'c' || k === 'с') && inArena && window.doArenaJump) window.doArenaJump();
+      if ((k === 'e' || k === 'у') && inArena && window.doArenaDodge) window.doArenaDodge(1);
+      if ((k === 'f' || k === 'а' || k === 'e' || k === 'у') && !inArena) triggerAction();
+      if ((k === 'c' || k === 'с') && window.doArenaJump) window.doArenaJump();
       if (k === ' ' && inArena) triggerAction();
     };
-    onkeyup = () => { move = { x: 0, z: 0 }; };
+    onkeyup = e => {
+      if (e.key === 'Shift') window._isSprinting = false;
+      const k = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'w', 's', 'ц', 'ы'].includes(k)) move.z = 0;
+      if (['arrowleft', 'arrowright', 'a', 'd', 'ф', 'в'].includes(k)) move.x = 0;
+    };
+
 
     window.toggleDayNight = function () {
       isNight = !isNight;
