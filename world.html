@@ -1,5 +1,5 @@
 <!DOCTYPE html>  
-<html lang="ru">     
+<html lang="ru">      
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -3331,7 +3331,7 @@
     onmouseup = stopJoy;
     function openPortals() {
       const pts = [
-        { name: '⚔️ Портал: Арена «Люди против Монстров» (Значок Защитника)', fn: () => openArenaLobby() },
+        { name: '⚔️ Зал Ратной Славы и Исторические реконструкции', fn: () => openArenaLobby() },
         { name: 'Площадь Создателей (Голограмма Всадника)', fn: () => { exitArena(); toggleRoof(false); player.x = 0; player.z = 6.5; } },
 
         { name: 'ул. Кибернетики • Шоурум Клуба (Билеты)', fn: () => { toggleRoof(false); player.x = 8.5; player.z = -11; openVnCard('Шоурум Клуба «Аксис»', 'Здесь авторы открывают свои ночные клубы и концертные залы: задайте цену билета (от 50 до 2 000 Искр), включите генеративную музыку и получайте 85% с продаж!', [{ label: 'Создать свой клуб', fn: backToBook }, { label: 'Осмотреть улицу' }]); } },
