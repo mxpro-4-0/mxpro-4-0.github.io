@@ -1,6 +1,6 @@
 <!DOCTYPE html>  
 <html lang="ru">        
-<head> 
+<head>  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -3361,8 +3361,9 @@
       el.style.display = next ? 'block' : 'none';
       if (next) move = { x: 0, z: 0 };
     };
-    onkeydown = e => {
+    window.addEventListener('keydown', e => {
       if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); toggleBossMode(); return; }
+      window._isSprinting = !!e.shiftKey;
       const k = e.key.toLowerCase();
       if (k === 'arrowup' || k === 'w' || k === 'ц') move.z = -1;
       if (k === 'arrowdown' || k === 's' || k === 'ы') move.z = 1;
@@ -3371,19 +3372,20 @@
       if (k === '1' && inArena) selectArenaWeapon('plasma');
       if (k === '2' && inArena) selectArenaWeapon('rocket');
       if (k === '3' && inArena) selectArenaWeapon('rail');
-      if (e.key === 'Shift') window._isSprinting = true;
       if ((k === 'q' || k === 'й') && window.doArenaDodge) window.doArenaDodge(-1);
       if ((k === 'e' || k === 'у') && inArena && window.doArenaDodge) window.doArenaDodge(1);
       if ((k === 'f' || k === 'а' || k === 'e' || k === 'у') && !inArena) triggerAction();
       if ((k === 'c' || k === 'с') && window.doArenaJump) window.doArenaJump();
       if (k === ' ' && inArena) triggerAction();
-    };
-    onkeyup = e => {
-      if (e.key === 'Shift') window._isSprinting = false;
+    }, true);
+    window.addEventListener('keyup', e => {
+      window._isSprinting = !!e.shiftKey;
       const k = e.key.toLowerCase();
       if (['arrowup', 'arrowdown', 'w', 's', 'ц', 'ы'].includes(k)) move.z = 0;
       if (['arrowleft', 'arrowright', 'a', 'd', 'ф', 'в'].includes(k)) move.x = 0;
-    };
+    }, true);
+    window.addEventListener('blur', () => { window._isSprinting = false; move = { x: 0, z: 0 }; });
+
 
 
     window.toggleDayNight = function () {
