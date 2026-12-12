@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                 
+<html lang="ru">                                  
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -35,7 +35,7 @@
     #npc-speech { position:fixed; top:56px; left:12px; right:12px; z-index:10; max-width:440px; margin:0 auto; background:rgba(250,249,245,0.95); color:#141413; border-left:4px solid #D97757; border-radius:12px; padding:10px 14px; font-size:13px; line-height:1.4; box-shadow:0 8px 24px rgba(0,0,0,0.25); display:none; }
     #joy-zone { position:fixed; bottom:calc(18px + env(safe-area-inset-bottom)); right:calc(18px + env(safe-area-inset-right)); left:auto; width:104px; height:104px; border-radius:50%; background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.45); z-index:10; touch-action:none; }
     #joy-stick { position:absolute; top:32px; left:32px; width:40px; height:40px; border-radius:50%; background:#D97757; box-shadow:0 2px 8px rgba(0,0,0,0.3); }
-    #act-btn { position:fixed; bottom:calc(24px + env(safe-area-inset-bottom)); left:calc(18px + env(safe-area-inset-left)); right:auto; width:78px; height:78px; border-radius:50%; border:2px solid #FFF; background:#D97757; color:#FFF; font-size:12px; font-weight:800; z-index:10; cursor:pointer; box-shadow:0 4px 16px rgba(217,119,87,0.5); }
+    #act-btn { display:none; position:fixed; bottom:calc(24px + env(safe-area-inset-bottom)); left:calc(18px + env(safe-area-inset-left)); right:auto; width:74px; height:74px; border-radius:50%; border:2px solid #FFF; background:#EF4444; color:#FFF; font-size:12px; font-weight:800; z-index:10; cursor:pointer; box-shadow:0 4px 16px rgba(239,68,68,0.5); }
 
     #vn-modal { position:fixed; inset:0; z-index:30; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; padding:16px; }
     .vn-card { width:100%; max-width:420px; max-height:86vh; overflow-y:auto; background:#FAF9F5; color:#141413; border-radius:18px; padding:18px; border-top:4px solid #D97757; box-shadow:0 16px 40px rgba(0,0,0,0.45); }
@@ -963,10 +963,13 @@
         const minTop = new THREE.Mesh(new THREE.ConeGeometry(0.72, 2.4, 16), brassMatNY); minTop.position.set(mx, 16.7, mz);
         mosqueGrp.add(minShaft, minBalc, minTop);
       });
-      const mDoor = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.4, 0.4), brassMatNY); mDoor.position.set(0, 1.7, 5.8);
+      const mDoorL = new THREE.Mesh(new THREE.BoxGeometry(1.3, 3.4, 0.35), brassMatNY); mDoorL.position.set(-0.66, 1.7, 5.8);
+      const mDoorR = mDoorL.clone(); mDoorR.position.x = 0.66;
       const mSign = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 1.25), new THREE.MeshBasicMaterial({ map: makeSignTex('МЕЧЕТЬ «АР-РАХИМ»', 'УФА • ИСТОРИЯ ИСЛАМА В РОССИИ'), side: THREE.DoubleSide }));
       mSign.position.set(0, 4.4, 6.05);
-      mosqueGrp.add(mBase, mDrum, mDome, mSpire, mDoor, mSign);
+      mosqueGrp.add(mBase, mDrum, mDome, mSpire, mDoorL, mDoorR, mSign);
+      window._mosqueDoors = [mDoorL, mDoorR];
+
       scene.add(mosqueGrp);
       propColliders.push({ x: -29, z: 36, hx: 6.2, hz: 6.2 });
       // === ВНУТРЕННИЙ 3D-ЗАЛ МЕЧЕТИ «АР-РАХИМ» (x = -220, z = 0) С КОВРАМИ И ЧИТАЕМЫМИ СТЕНДАМИ ===
@@ -1048,10 +1051,13 @@
       const bellTower = new THREE.Mesh(new THREE.BoxGeometry(3.2, 11.5, 3.2), stoneMatNY); bellTower.position.set(0, 5.75, 5.2);
       const bellRoof = new THREE.Mesh(new THREE.ConeGeometry(2.3, 4.2, 4), turquoiseMat); bellRoof.rotation.y = Math.PI / 4; bellRoof.position.set(0, 13.5, 5.2);
       const bellSpire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 2.0, 8), brassMatNY); bellSpire.position.set(0, 16.2, 5.2);
-      const cDoor = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, 0.4), brassMatNY); cDoor.position.set(0, 1.6, 6.85);
+      const cDoorL = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.2, 0.35), brassMatNY); cDoorL.position.set(-0.62, 1.6, 6.85);
+      const cDoorR = cDoorL.clone(); cDoorR.position.x = 0.62;
       const cSign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.25), new THREE.MeshBasicMaterial({ map: makeSignTex('СОБОР БОГОРОДИЦЫ', 'УФА • ИСТОРИЯ ХРИСТИАНСТВА НА РУСИ'), side: THREE.DoubleSide }));
       cSign.position.set(0, 4.4, 7.05);
-      churchGrp.add(cBase, cDrum, cDome, cGoldTop, bellTower, bellRoof, bellSpire, cDoor, cSign);
+      churchGrp.add(cBase, cDrum, cDome, cGoldTop, bellTower, bellRoof, bellSpire, cDoorL, cDoorR, cSign);
+      window._churchDoors = [cDoorL, cDoorR];
+
       scene.add(churchGrp);
       propColliders.push({ x: 29, z: 36, hx: 5.8, hz: 6.4 });
       // === ВНУТРЕННИЙ 3D-ЗАЛ СОБОРА РОЖДЕСТВА БОГОРОДИЦЫ (x = 220, z = 0) СО СВЕЧАМИ И СТЕНДАМИ ===
@@ -3019,18 +3025,36 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             window._liftCd = 80; window._onPlanet = false; window._inPlanetarium = true;
             if (window._heroSkinAura) window._heroSkinAura.clear();
             player.x = 0; player.z = -208; player.y = 0.08; updHud();
-          // 8. Вход в Соборную мечеть «Ар-Рахим» (x = -29, z = 36) and выход обратно на площадь
-          } else if (!window._inMosque && !window._inChurch && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x + 29, player.z - 36) < 6.8) {
+          // 8. Вход в Соборную мечеть «Ар-Рахим» (x = -29, z = 36) и выход обратно на площадь
+          } else if (!window._inMosque && !window._inChurch && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x + 29, player.z - 36) < 8.4) {
             window._liftCd = 80; window._inMosque = true; player.x = -220; player.z = 8.5; player.y = 0.08; updHud();
-          } else if (window._inMosque && Math.hypot(player.x + 220, player.z - 11.0) < 2.8) {
-            window._liftCd = 80; window._inMosque = false; player.x = -21; player.z = 29; player.y = 0; updHud();
-          // 9. Вход в Собор Рождества Богородицы (x = 29, z = 36) and выход обратно на площадь
-          } else if (!window._inChurch && !window._inMosque && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x - 29, player.z - 36) < 6.8) {
+          } else if (window._inMosque && Math.hypot(player.x + 220, player.z - 11.0) < 3.2) {
+            window._liftCd = 80; window._inMosque = false; player.x = -20; player.z = 27; player.y = 0; updHud();
+          // 9. Вход в Собор Рождества Богородицы (x = 29, z = 36) и выход обратно на площадь
+          } else if (!window._inChurch && !window._inMosque && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x - 29, player.z - 36) < 8.4) {
             window._liftCd = 80; window._inChurch = true; player.x = 220; player.z = 8.5; player.y = 0.08; updHud();
-          } else if (window._inChurch && Math.hypot(player.x - 220, player.z - 11.0) < 2.8) {
-            window._liftCd = 80; window._inChurch = false; player.x = 21; player.z = 29; player.y = 0; updHud();
+          } else if (window._inChurch && Math.hypot(player.x - 220, player.z - 11.0) < 3.2) {
+            window._liftCd = 80; window._inChurch = false; player.x = 20; player.z = 27; player.y = 0; updHud();
+          // 10. Автоматическая посадка на дирижабль «Агидель» с восточного края террасы 50-го этажа и сход обратно
+          } else if (onRoof && player.x > -18.4 && Math.abs(player.z) < 2.4 && window._airship) {
+            window._liftCd = 90; onRoof = false; window._onAirship = true;
+            player.x = window._airship.position.x; player.z = window._airship.position.z; player.y = window._airship.position.y + 0.25; updHud();
+          } else if (window._onAirship && window._airship && (player.x - window._airship.position.x) < -2.4) {
+            window._liftCd = 90; window._onAirship = false; toggleRoof(true); player.x = -20.5; player.z = 0;
           }
         }
+        // Плавное автоматическое распахивание створок дверей при приближении персонажа
+        if (window._mosqueDoors) {
+          const openM = Math.hypot(player.x + 29, player.z - 36) < 11.5;
+          window._mosqueDoors[0].position.x += ((openM ? -1.65 : -0.66) - window._mosqueDoors[0].position.x) * 0.14;
+          window._mosqueDoors[1].position.x += ((openM ? 1.65 : 0.66) - window._mosqueDoors[1].position.x) * 0.14;
+        }
+        if (window._churchDoors) {
+          const openC = Math.hypot(player.x - 29, player.z - 36) < 11.5;
+          window._churchDoors[0].position.x += ((openC ? -1.55 : -0.62) - window._churchDoors[0].position.x) * 0.14;
+          window._churchDoors[1].position.x += ((openC ? 1.55 : 0.62) - window._churchDoors[1].position.x) * 0.14;
+        }
+
         if (window._inChurch && window._churchFlames) {
           window._churchFlames.forEach(fl => { fl.m.scale.setScalar(0.85 + Math.sin(t * 0.025 + fl.phase) * 0.25); });
         }
@@ -3090,61 +3114,68 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         if (t - lastMc > 100) {
           lastMc = t;
           const actBtnEl = document.getElementById('act-btn');
-          if (actBtnEl) {
-            if (inArena) {
-              const nearCn = (window._arenaCannons || []).find(cn => Math.hypot(player.x - cn.wx, player.z - cn.wz) < 2.8);
-              if (nearCn) {
-                const leftSec = nearCn.nextReady ? Math.max(0, (nearCn.nextReady - performance.now()) / 1000) : 0;
-                actBtnEl.textContent = leftSec > 0 ? `ЗАРЯД ${leftSec.toFixed(1)}с` : 'ЯДРО ГОТОВО';
-              } else {
-                actBtnEl.textContent = 'ОГОНЬ';
-              }
-            } else if (window._drivingCar) {
-              actBtnEl.textContent = 'ВЫЙТИ';
-            } else if (window._onTrain) {
-              actBtnEl.textContent = 'СТАНЦИИ';
-            } else if (window._trainObj && Math.hypot(player.x - 42.5, player.z - window._trainObj.z) < 6.8) {
-              actBtnEl.textContent = 'В ПОЕЗД';
-
-            } else if (window._onAirship) {
-              actBtnEl.textContent = 'СОЙТИ';
-            } else if (onRoof) {
-
-              actBtnEl.textContent = 'ДИРИЖАБЛЬ';
-            } else if ((window._traffic || []).some(tr => Math.hypot(tr.x - player.x, tr.z - player.z) < 3.4)) {
-              actBtnEl.textContent = 'В АВТО';
-            } else if (!shardTaken && Math.hypot(player.x + 7.5, player.z - 6.5) < 4) {
-              actBtnEl.textContent = 'ОСКОЛОК';
-            } else if (Math.hypot(player.x - 3.6, player.z + 5.8) < 3.2) {
-              actBtnEl.textContent = 'СУНДУК';
-            } else if (Math.hypot(player.x - 8.5, player.z + 14.5) < 5.4) {
-              actBtnEl.textContent = 'КАРТА РБ';
-            } else if (Math.hypot(player.x, player.z + 8.0) < 4.2) {
-              actBtnEl.textContent = 'FAQ';
+          if (actBtnEl && inArena) {
+            const nearCn = (window._arenaCannons || []).find(cn => Math.hypot(player.x - cn.wx, player.z - cn.wz) < 2.8);
+            if (nearCn) {
+              const leftSec = nearCn.nextReady ? Math.max(0, (nearCn.nextReady - performance.now()) / 1000) : 0;
+              actBtnEl.textContent = leftSec > 0 ? `ЗАРЯД ${leftSec.toFixed(1)}с` : 'ЯДРО ГОТОВО';
             } else {
-              actBtnEl.textContent = 'ДЕЙСТВИЕ';
+              actBtnEl.textContent = 'ОГОНЬ';
             }
-
           }
+          // Автоматические триггеры при приближении персонажа (без лишних кнопок)
+          if (!inArena && !window._autoTrigCd) {
+            const modalOpen = document.getElementById('vn-modal').style.display === 'flex';
+            if (!modalOpen) {
+              if (!shardTaken && Math.hypot(player.x + 7.5, player.z - 6.5) < 2.4) {
+                window._autoTrigCd = 60; triggerAction();
+              } else if (!lootboxOpened && Math.hypot(player.x - 3.6, player.z + 5.8) < 2.2) {
+                window._autoTrigCd = 60; triggerAction();
+              } else if (!window._onTrain && window._trainObj && Math.hypot(player.x - 42.5, player.z - window._trainObj.z) < 4.5 && Math.abs(player.x - 44.5) < 3.2) {
+                window._autoTrigCd = 90; triggerAction();
+              } else if (!inHall && !onRoof && !window._inMosque && !window._inChurch && !window._inPlanetarium && !window._onPlanet) {
+                let nearZone = '';
+                if (Math.hypot(player.x - 8.5, player.z + 14.5) < 4.4) nearZone = 'map_rb';
+                else if (Math.hypot(player.x, player.z + 7.6) < 2.3) nearZone = 'faq';
+                if (nearZone && window._lastAutoZone !== nearZone) {
+                  window._lastAutoZone = nearZone; window._autoTrigCd = 50; triggerAction();
+                } else if (!nearZone) {
+                  window._lastAutoZone = '';
+                }
+              } else if (window._inMosque) {
+                const nearB = (window._mosqueBoards || []).find(b => Math.hypot((player.x + 220) - b.x, player.z - b.z) < 3.3);
+                const zKey = nearB ? nearB.title : '';
+                if (zKey && window._lastAutoZone !== zKey) {
+                  window._lastAutoZone = zKey; window._autoTrigCd = 50; openVnCard(nearB.title, nearB.full, [{ label: 'Продолжить осмотр зала' }]);
+                } else if (!zKey) window._lastAutoZone = '';
+              } else if (window._inChurch) {
+                const nearC = (window._churchBoards || []).find(b => Math.hypot((player.x - 220) - b.x, player.z - b.z) < 3.3);
+                const zKey = nearC ? nearC.title : '';
+                if (zKey && window._lastAutoZone !== zKey) {
+                  window._lastAutoZone = zKey; window._autoTrigCd = 50; openVnCard(nearC.title, nearC.full, [{ label: 'Продолжить осмотр храма' }]);
+                } else if (!zKey) window._lastAutoZone = '';
+              }
+            }
+          }
+          if (window._autoTrigCd > 0) window._autoTrigCd--;
           const nearTemple = (window._inMosque || window._inChurch) ? (window._templeNpcs || []).find(tn => Math.hypot(tn.x - player.x, tn.z - player.z) < 5.5) : null;
           if (nearTemple && nearTemple.mesh) nearTemple.mesh.rotation.y = Math.atan2(player.x - nearTemple.x, player.z - nearTemple.z);
           const nearIdx = (!onRoof && !inArena && !inHall && !window._inMosque && !window._inChurch) ? npcs.findIndex(n => Math.hypot(n.x - player.x, n.z - player.z) < 4.2) : -1;
           const nearW = (!onRoof && !inArena && !inHall && !window._inMosque && !window._inChurch) ? walkers.find(w => Math.hypot(w.m.position.x - player.x, w.m.position.z - player.z) < 2.6) : null;
           const box = document.getElementById('npc-speech');
           if (nearTemple) {
-            box.innerHTML = `<b>${nearTemple.name}</b> <span style="color:#D97757;font-size:11px;">• Нажми «ДЕЙСТВИЕ»</span><br>«${nearTemple.line}»`;
+            box.innerHTML = `<b>${nearTemple.name}</b><br>«${nearTemple.line}»`;
             box.style.display = 'block';
           } else if (nearIdx >= 0) {
-
             const near = npcs[nearIdx], line = near.lines[Math.floor((t / 9000) % near.lines.length)];
-            box.innerHTML = `<b>${near.name}</b> <span style="color:#D97757;font-size:11px;">• Нажми «ДЕЙСТВИЕ» для разговора</span><br>${line}`;
+            box.innerHTML = `<b>${near.name}</b> <span style="color:#D97757;font-size:11px;">• Площадь</span><br>${line}`;
             box.style.display = 'block';
           } else if (nearW) {
-
             box.innerHTML = `<b>${nearW.label}</b> <span style="color:#38BDF8;font-size:11px;">• Житель</span><br>${nearW.act}.`;
             box.style.display = 'block';
           } else { box.style.display = 'none'; copSpoken = false; }
         }
+
 
         hallGroup.visible = inHall;
         arenaGroup.visible = inArena;
@@ -3216,7 +3247,9 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         }
         jzEl.style.left = 'auto'; jzEl.style.right = '24px';
         actEl.style.right = 'auto'; actEl.style.left = '24px';
+        actEl.style.display = active ? 'block' : 'none';
         if (active) {
+
           if (chatEl) chatEl.style.display = 'none';
           try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
           try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
@@ -3711,32 +3744,33 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         return;
       }
 
-      if (window._onTrain || (window._trainObj && Math.hypot(player.x - 37.2, player.z - window._trainObj.z) < 6.5)) {
+      if (window._onTrain || (window._trainObj && Math.hypot(player.x - 42.5, player.z - window._trainObj.z) < 6.8)) {
         if (!window._onTrain) {
           window._onTrain = true;
-          player.x = 37.2; player.z = window._trainObj.z; player.y = 0.65;
+          player.x = 42.5; player.z = window._trainObj.z; player.y = 0.65;
           updHud();
         }
+
         openVnCard('Экспресс «Башкортостан» • Маршрут по святыням и природе РБ', 'Вы в вагоне поезда! Выберите станцию, чтобы выйти на перрон, осмотреть памятник природы или пройти квест хранителя:', [
-          { label: '🏔 Станция 1: Гора Торатау и Шиханы (Древний коралловый риф)', fn: () => {
+          { label: ' Станция 1: Гора Торатау и Шиханы (Древний коралловый риф)', fn: () => {
             openVnCard('Станция «Гора Торатау и Шиханы»', 'Перед вами одинокая гора-останец Торатау (высота 402 м) — памятник пермского моря возрастом более 285 миллионов лет.\n\nЗагадка проводника: Из останков каких организмов образовались Башкирские Шиханы?', [
               { label: 'Из древних кораллов и моллюсков тёплого моря', fn: () => { addBlueSparks(100); openVnCard('Верно! (+100 Синих Искр)', 'Вы поднялись на вершину Торатау! Отсюда открывается панорама Стерлитамакских шихан и долины реки Белой.', [{ label: 'Вернуться в поезд', fn: triggerAction }]); } },
               { label: 'Из вулканической лавы', fn: () => openVnCard('Попробуйте ещё раз', 'Шиханы — не вулканы, а древние рифы пермского океана!', [{ label: 'Ответить снова', fn: triggerAction }]) }
             ]);
           }},
-          { label: '💧 Станция 2: Водопад Атыш и водопад Гадельша', fn: () => {
+          { label: ' Станция 2: Водопад Атыш и водопад Гадельша', fn: () => {
             openVnCard('Станция «Водопады Башкортостана»', 'Уникальный водопад Атыш вырывается прямо из грота в отвесной скале Южного Урала!\n\nВопрос маршрута: Что означает слово «Атыш» в переводе с башкирского языка?', [
               { label: '«Выстрел» / «Бьющий, стреляющий из скалы»', fn: () => { addBlueSparks(100); openVnCard('Верно! (+100 Синих Искр)', 'Именно так! Вода с шумом выстреливает из карстовой пещеры с высоты 4,5 метра в бирюзовое озеро.', [{ label: 'Вернуться в поезд', fn: triggerAction }]); } },
               { label: '«Тихое озеро»', fn: () => openVnCard('Не совсем так', 'Подсказка: вода вырывается из скалы как выстрел!', [{ label: 'Ответить снова', fn: triggerAction }]) }
             ]);
           }},
-          { label: '🦣 Станция 3: Пещера Шульган-Таш (Капова пещера • Квест входа)', fn: () => {
+          { label: ' Станция 3: Пещера Шульган-Таш (Капова пещера • Квест входа)', fn: () => {
             openVnCard('Станция «Заповедник Шульган-Таш» • Квест у входа', 'Чтобы войти в Зал Рисунков Каповой пещеры, ответьте на вопрос хранителя заповедника:\n\nСколько лет древним наскальным рисункам мамонтов и носорогов в пещере Шульган-Таш?', [
               { label: 'Около 17–19 тысяч лет (эпоха палеолита)', fn: () => { addBlueSparks(150); openVnCard('Вход открыт! Зал Хаоса и Зал Рисунков (+150 Искр)', 'Вы прошли вглубь пещеры Шульган-Таш! В свете фонарей на сводах видны подлинные рисунки первобытных художников: мамонты, шерстистый носорог, дикие лошади и загадочные трапеции.', [{ label: 'Вернуться в поезд', fn: triggerAction }]); } },
               { label: 'Около 500 лет', fn: () => openVnCard('Доступ закрыт', 'Эти рисунки намного древнее — они созданы в эпоху верхнего палеолита!', [{ label: 'Попробовать снова', fn: triggerAction }]) }
             ]);
           }},
-          { label: '🚉 Сойти на перрон Вокзала «Уфа»', fn: () => { window._onTrain = false; player.x = 39.2; player.z = 0; player.y = 0; updHud(); } }
+          { label: ' Сойти на перрон Вокзала «Уфа»', fn: () => { window._onTrain = false; player.x = 44.5; player.z = 0; player.y = 0; updHud(); } }
         ]);
         return;
       }
