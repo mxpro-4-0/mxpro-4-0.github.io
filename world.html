@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                          
+<html lang="ru">                           
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1998,11 +1998,12 @@
       player = { x: 0, z: 11, y: 0 }; let lastMc = 0; updHud();
       const solidObjs = [
         { x: 0, z: 0, r: 2.85 },
-        { x: 0, z: -9, r: 2.1 },
         { x: -12.5, z: -2.2, r: 1.1 },
         { x: -12.5, z: 2.2, r: 1.1 },
         { x: 0, z: 39.5, r: 13.8 }
       ];
+      propColliders.push({ x: 0, z: -9, hx: 1.75, hz: 0.62 });
+
 
       window.exitArena = function () {
         if (!inArena) return;
