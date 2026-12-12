@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                            
+<html lang="ru">                             
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -2818,11 +2818,10 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           const box = document.getElementById('npc-speech');
           if (nearIdx >= 0) {
             const near = npcs[nearIdx], line = near.lines[Math.floor((t / 9000) % near.lines.length)];
-            box.innerHTML = `<b>${near.name}</b> <span style="color:#D97757;font-size:11px;">• Площадь</span><br>${line}`;
+            box.innerHTML = `<b>${near.name}</b> <span style="color:#D97757;font-size:11px;">• Нажми «ДЕЙСТВИЕ» для разговора</span><br>${line}`;
             box.style.display = 'block';
-            if (near.isCop && !copSpoken) { copSpoken = true; speakLine('Соблюдайте правила MX-Оазиса. Добро пожаловать в мегаполис!', 0); }
-            else if (!near.isCop) speakLine(line, nearIdx);
           } else if (nearW) {
+
             box.innerHTML = `<b>${nearW.label}</b> <span style="color:#38BDF8;font-size:11px;">• Житель</span><br>${nearW.act}.`;
             box.style.display = 'block';
           } else { box.style.display = 'none'; copSpoken = false; }
@@ -3428,16 +3427,18 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         return;
       }
       const near = npcs.find(n => Math.hypot(n.x - player.x, n.z - player.z) < 4.5);
-
       if (near) {
         if (near.isFaq) { openFaqMenu(); return; }
-        openVnCard(near.name, `«${near.lines}»`, [
+        lastSpoken = '';
+        speakLine(near.lines[0], npcs.indexOf(near));
+        openVnCard(near.name, `«${near.lines.join(' ')}»`, [
+          { label: 'Повторить голосом', fn: () => { lastSpoken = ''; speakLine(near.lines.join(' '), npcs.indexOf(near)); triggerAction(); } },
           { label: 'Угостить кофе (-100 Синих Искр)', fn: () => { const audit = BellAntifraudEngine.verifyTx(near.name, 100, 'coffee'); if (!audit.ok) { openVnCard('Антифрод-защита MXPro', 'Обнаружена аномальная частота однотипных операций. Действие временно приостановлено.', [{ label: 'Понятно' }]); return; } addBlueSparks(-100); openVnCard(near.name, 'Спасибо за тёплый кофе! Операция подтверждена контуром безопасности MXPro.', [{ label: 'Продолжить' }]); } },
           { label: 'Завершить разговор' }
         ]);
-
         return;
       }
+
       if (Math.hypot(player.x, player.z + 53.5) < 4.2) {
         openVnCard('Уфимский Планетарий (Площадь им. Ленина)', 'Добро пожаловать в Звёздный Зал! Внутри вас ждёт вращающаяся Солнечная система, Млечный Путь, интерактивные стенды и порталы для высадки на Луну, Марс и Титан в скафандре космонавта.', [
           { label: '🚀 Войти в Звёздный Зал Планетария', fn: () => { window._inPlanetarium = true; window._onPlanet = false; player.x = 0; player.z = -206; player.y = 0.08; updHud(); } },
