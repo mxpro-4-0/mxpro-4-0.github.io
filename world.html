@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                    
+<html lang="ru">                     
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -722,10 +722,14 @@
         const sf = new THREE.Group();
         sf.position.set(bx + (bx < 0 ? bw / 2 + 0.34 : (bx > 0 && Math.abs(bx) === 22 ? -bw / 2 - 0.34 : 0)), 0, bz + (Math.abs(bx) < 22 ? bw / 2 + 0.34 : 0));
         sf.rotation.y = bx === -22 ? Math.PI / 2 : (bx === 22 ? -Math.PI / 2 : 0);
-        const winBack = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.88, 3.6, 0.9), new THREE.MeshStandardMaterial({ color: 0x451a03, emissive: 0xf59e0b, emissiveIntensity: 0.48 }));
-        winBack.position.set(0, 1.9, -0.35);
-        const counter3D = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.68, 0.95, 0.65), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
-        counter3D.position.set(0, 0.52, -0.1);
+        const shopGlassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x0284c7, emissiveIntensity: 0.15, transparent: true, opacity: 0.28, metalness: 0.65, roughness: 0.12 });
+        const winInner = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.86, 3.5, 0.4), new THREE.MeshStandardMaterial({ color: 0x78350f, emissive: 0xf59e0b, emissiveIntensity: 0.35 }));
+        winInner.position.set(0, 1.85, -0.65);
+        const winBack = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.88, 3.6, 0.12), shopGlassMat);
+        winBack.position.set(0, 1.9, -0.12);
+        const counter3D = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.68, 0.95, 0.55), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
+        counter3D.position.set(0, 0.52, -0.38);
+
         const awning = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.92, 0.22, 1.35), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xb91c1c : 0x15803d, roughness: 0.7 }));
         awning.position.set(0, 3.85, 0.65); awning.rotation.x = 0.28;
         const topSign = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.96, 1.55, 0.26), new THREE.MeshBasicMaterial({ map: makeSignTex(ruT, jpT) }));
@@ -1965,7 +1969,8 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
       }
       const fxParticles = [];
       window.spawnExplosionFx = function (wx, wy, wz, colHex, count) {
-        const n = count || 14;
+        const n = window._lowFpsMode ? Math.max(4, Math.floor((count || 14) / 3)) : (count || 14);
+
         const pGeo = new THREE.SphereGeometry(0.11, 6, 6);
         const pMat = new THREE.MeshBasicMaterial({ color: colHex });
         for (let i = 0; i < n; i++) {
@@ -2097,9 +2102,20 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         } catch (e) {}
       }
 
+      let _fpsFrames = 0, _fpsLast = performance.now();
       function loop(t) {
         animId = requestAnimationFrame(loop);
+        _fpsFrames++;
+        if (t - _fpsLast >= 2000) {
+          const curFps = (_fpsFrames * 1000) / (t - _fpsLast);
+          if (curFps < 24 && !window._lowFpsMode) {
+            window._lowFpsMode = true;
+            ren.setPixelRatio(1);
+          }
+          _fpsFrames = 0; _fpsLast = t;
+        }
         window._camYaw = camYaw;
+
         if (dodgeCd > 0) dodgeCd--;
         for (let p = dmgPopups.length - 1; p >= 0; p--) {
           dmgPopups[p].m.position.y += 0.032;
@@ -2643,13 +2659,39 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         });
         if (t - lastMc > 100) {
           lastMc = t;
+          const actBtnEl = document.getElementById('act-btn');
+          if (actBtnEl) {
+            if (inArena) {
+              const nearCn = (window._arenaCannons || []).find(cn => Math.hypot(player.x - cn.wx, player.z - cn.wz) < 2.8);
+              if (nearCn) {
+                const leftSec = nearCn.nextReady ? Math.max(0, (nearCn.nextReady - performance.now()) / 1000) : 0;
+                actBtnEl.textContent = leftSec > 0 ? `ЗАРЯД ${leftSec.toFixed(1)}с` : 'ЯДРО ГОТОВО';
+              } else {
+                actBtnEl.textContent = 'ОГОНЬ';
+              }
+            } else if (window._drivingCar) {
+              actBtnEl.textContent = 'ВЫЙТИ';
+            } else if (window._onAirship) {
+              actBtnEl.textContent = 'СОЙТИ';
+            } else if (onRoof) {
+              actBtnEl.textContent = 'ДИРИЖАБЛЬ';
+            } else if ((window._traffic || []).some(tr => Math.hypot(tr.x - player.x, tr.z - player.z) < 3.4)) {
+              actBtnEl.textContent = 'В АВТО';
+            } else if (!shardTaken && Math.hypot(player.x + 7.5, player.z - 6.5) < 4) {
+              actBtnEl.textContent = 'ОСКОЛОК';
+            } else if (Math.hypot(player.x - 3.6, player.z + 5.8) < 3.2) {
+              actBtnEl.textContent = 'СУНДУК';
+            } else if (Math.hypot(player.x, player.z + 8.0) < 4.2) {
+              actBtnEl.textContent = 'FAQ';
+            } else {
+              actBtnEl.textContent = 'ДЕЙСТВИЕ';
+            }
+          }
           const nearIdx = (!onRoof && !inArena && !inHall) ? npcs.findIndex(n => Math.hypot(n.x - player.x, n.z - player.z) < 4.2) : -1;
           const nearW = (!onRoof && !inArena && !inHall) ? walkers.find(w => Math.hypot(w.m.position.x - player.x, w.m.position.z - player.z) < 2.6) : null;
-
           const box = document.getElementById('npc-speech');
           if (nearIdx >= 0) {
             const near = npcs[nearIdx], line = near.lines[Math.floor((t / 9000) % near.lines.length)];
-
             box.innerHTML = `<b>${near.name}</b> <span style="color:#D97757;font-size:11px;">• Площадь</span><br>${line}`;
             box.style.display = 'block';
             if (near.isCop && !copSpoken) { copSpoken = true; speakLine('Соблюдайте правила MX-Оазиса. Добро пожаловать в мегаполис!', 0); }
@@ -2659,6 +2701,7 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             box.style.display = 'block';
           } else { box.style.display = 'none'; copSpoken = false; }
         }
+
         hallGroup.visible = inHall;
         arenaGroup.visible = inArena;
         ren.render(scene, cam); 
@@ -3223,14 +3266,23 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         return;
       }
 
-      if (onRoof) {
-
-        openVnCard('Крыша небоскрёба (60 метров)', 'Отсюда виден Млечный Путь, Луна и весь мегаполис. Сделайте снимок кнопкой «Фото» вверху или спуститесь вниз.', [
-          { label: 'Спуститься на площадь', fn: () => toggleRoof(false) },
-          { label: 'Остаться наверху' }
+      if (window._onAirship) {
+        openVnCard('Дирижабль «Агидель» (Высота 34 м)', 'Вы на борту смотровой гондолы над Нео-Уфой и рекой Белой. Куда перенестись?', [
+          { label: ' Сойти на террасу 50-го этажа', fn: () => { window._onAirship = false; toggleRoof(true); } },
+          { label: ' Спуститься на Центральную площадь', fn: () => { window._onAirship = false; onRoof = false; player.x = 0; player.z = 8; player.y = 0; updHud(); } },
+          { label: 'Продолжить полёт' }
         ]);
         return;
       }
+      if (onRoof) {
+        openVnCard('Смотровая терраса 50-го этажа', 'Отсюда открывается панорама Уфы и причал дирижабля «Агидель».', [
+          { label: ' Перейти в гондолу дирижабля «Агидель»', fn: () => { onRoof = false; window._onAirship = true; player.x = window._airship.position.x; player.z = window._airship.position.z; player.y = window._airship.position.y + 0.25; updHud(); } },
+          { label: ' Спуститься на скоростном лифте на площадь', fn: () => { toggleRoof(false); player.x = -14.5; player.z = 4.2; } },
+          { label: 'Остаться на террасе' }
+        ]);
+        return;
+      }
+
       if (!shardTaken && Math.hypot(player.x + 7.5, player.z - 6.5) < 4) {
         shardTaken = true; addBlueSparks(1000);
         openVnCard('Найден Квантовый осколок!', 'Вы собрали ежедневную аномалию площади и получили +1 000 Синих Искр!', [{ label: 'Отлично' }]);
