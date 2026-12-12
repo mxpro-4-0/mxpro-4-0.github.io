@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                  
+<html lang="ru">                   
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -581,7 +581,8 @@
       const roadTexBig = makeRoadTex(); roadTexBig.repeat.set(8, 8);
       roadTexBig.anisotropy = 4;
       const roadBump = makeBumpTex(); roadBump.repeat.set(8, 8);
-      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ map: roadTexBig, bumpMap: roadBump, bumpScale: 0.025, roughness: 0.94, metalness: 0.02 }));
+      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshLambertMaterial({ map: roadTexBig, color: 0x7a90a8 }));
+
 
       plaza.rotation.x = -Math.PI / 2; scene.add(plaza);
       // Зелёный Сквер Площади имени Ленина за домами (z = -56)
