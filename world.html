@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                     
+<html lang="ru">                                      
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1011,20 +1011,30 @@
 
       scene.add(mosqueGrp);
       propColliders.push({ x: -29, z: 36, hx: 6.2, hz: 6.2 });
-      // === ВНУТРЕННИЙ 3D-ЗАЛ МЕЧЕТИ «АР-РАХИМ» (x = -220, z = 0) С КОВРАМИ И ЧИТАЕМЫМИ СТЕНДАМИ ===
+      // === ВНУТРЕННИЙ 3D-ЗАЛ МЕЧЕТИ «АР-РАХИМ» (x = -220, z = 0) ===
       const mosqueHall = new THREE.Group();
       mosqueHall.position.set(-220, 0, 0);
-      const mhFloor = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 0.25, 32), stoneMatNY); mhFloor.position.y = 0.05;
-      const mhDome = new THREE.Mesh(new THREE.SphereGeometry(13.8, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xfef3c7, side: THREE.DoubleSide, roughness: 0.45 }));
+      const makeMosqueWallTex = () => {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+        const g = c.getContext('2d');
+        g.fillStyle = '#d6c7b2'; g.fillRect(0, 0, 512, 256);
+        g.fillStyle = '#065f46'; g.fillRect(0, 175, 512, 81);
+        g.fillStyle = '#d97706'; g.fillRect(0, 170, 512, 8);
+        for (let x = 32; x < 512; x += 64) {
+          g.strokeStyle = '#047857'; g.lineWidth = 5;
+          g.beginPath(); g.arc(x, 95, 22, Math.PI, 0); g.lineTo(x + 22, 165); g.lineTo(x - 22, 165); g.closePath(); g.stroke();
+        }
+        const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(6, 1);
+        return tx;
+      };
+      const mhFloor = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 0.2, 32), new THREE.MeshLambertMaterial({ color: 0x78350f })); mhFloor.position.y = 0.05;
+      const mhDome = new THREE.Mesh(new THREE.SphereGeometry(13.8, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x064e3b, side: THREE.BackSide }));
       mhDome.position.y = 7.4;
-      const mhWalls = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 7.5, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0xe7e5e4, side: THREE.DoubleSide, roughness: 0.5 }));
+      const mhWalls = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 7.5, 32, 1, true), new THREE.MeshBasicMaterial({ map: makeMosqueWallTex(), side: THREE.BackSide }));
       mhWalls.position.y = 3.75;
-      // Золотой михраб и люстра под куполом
-      const mihrab = new THREE.Mesh(new THREE.BoxGeometry(3.4, 5.2, 0.6), brassMatNY); mihrab.position.set(0, 2.6, -12.6);
-      const chandelier = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.14, 10, 28), brassMatNY); chandelier.rotation.x = Math.PI / 2; chandelier.position.set(0, 7.2, 0);
-      mosqueHall.add(mhFloor, mhDome, mhWalls, mihrab, chandelier, new THREE.HemisphereLight(0xfef9c3, 0x78350f, 1.45));
-
-      // Восточные узорчатые ковры на полу мечети
+      const mihrab = new THREE.Mesh(new THREE.BoxGeometry(3.4, 5.2, 0.6), new THREE.MeshLambertMaterial({ color: 0xd97706 })); mihrab.position.set(0, 2.6, -12.6);
+      const chandelier = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.14, 10, 28), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); chandelier.rotation.x = Math.PI / 2; chandelier.position.set(0, 7.2, 0);
+      mosqueHall.add(mhFloor, mhDome, mhWalls, mihrab, chandelier, new THREE.HemisphereLight(0xfef3c7, 0x451a03, 1.35));
       const makeCarpetTex = () => {
         const c = document.createElement('canvas'); c.width = 256; c.height = 512;
         const g = c.getContext('2d');
@@ -1039,10 +1049,11 @@
       };
       const carpetTex = makeCarpetTex();
       [-4.8, 0, 4.8].forEach(cx => {
-        const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 16.5), new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.85 }));
-        rug.rotation.x = -Math.PI / 2; rug.position.set(cx, 0.17, -1.5);
+        const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 16.5), new THREE.MeshBasicMaterial({ map: carpetTex }));
+        rug.rotation.x = -Math.PI / 2; rug.position.set(cx, 0.18, -1.5);
         mosqueHall.add(rug);
       });
+
       // Крупные, чёткие и удобочитаемые стенды истории ислама в России (крупный шрифт на контрастном фоне)
       const makeReadableBoard = (head, lines) => {
         const c = document.createElement('canvas'); c.width = 768; c.height = 512;
@@ -1102,19 +1113,43 @@
 
       scene.add(churchGrp);
       propColliders.push({ x: 29, z: 36, hx: 5.8, hz: 6.4 });
-      // === ВНУТРЕННИЙ 3D-ЗАЛ СОБОРА РОЖДЕСТВА БОГОРОДИЦЫ (x = 220, z = 0) СО СВЕЧАМИ И СТЕНДАМИ ===
+      // === ВНУТРЕННИЙ 3D-ЗАЛ СОБОРА РОЖДЕСТВА БОГОРОДИЦЫ (x = 220, z = 0) ===
       const churchHall = new THREE.Group();
       churchHall.position.set(220, 0, 0);
-      const chFloor = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 0.25, 32), stoneMatNY); chFloor.position.y = 0.05;
-      const chDome = new THREE.Mesh(new THREE.SphereGeometry(13.8, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xbae6fd, side: THREE.DoubleSide, roughness: 0.45 }));
+      const makeChurchWallTex = () => {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+        const g = c.getContext('2d');
+        g.fillStyle = '#c2a378'; g.fillRect(0, 0, 512, 256);
+        // Тёмные деревянные стеновые панели (дуб / орех) в нижней части стен
+        g.fillStyle = '#3e2723'; g.fillRect(0, 155, 512, 101);
+        g.fillStyle = '#5d4037';
+        for (let px = 8; px < 512; px += 42) g.fillRect(px, 165, 32, 82);
+        g.fillStyle = '#d97706'; g.fillRect(0, 150, 512, 6);
+        // Арочные окна-витражи в верхней части
+        for (let wx = 48; wx < 512; wx += 96) {
+          g.fillStyle = '#0369a1';
+          g.beginPath(); g.arc(wx, 68, 20, Math.PI, 0); g.lineTo(wx + 20, 132); g.lineTo(wx - 20, 132); g.closePath(); g.fill();
+          g.strokeStyle = '#facc15'; g.lineWidth = 3; g.stroke();
+        }
+        const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(6, 1);
+        return tx;
+      };
+      const chFloor = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 0.2, 32), new THREE.MeshLambertMaterial({ color: 0x451a03 })); chFloor.position.y = 0.05;
+      const chDome = new THREE.Mesh(new THREE.SphereGeometry(13.8, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1e3a8a, side: THREE.BackSide }));
       chDome.position.y = 7.4;
-      const chWalls = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 7.5, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0xf5f5f4, side: THREE.DoubleSide, roughness: 0.5 }));
+      const chWalls = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 7.5, 32, 1, true), new THREE.MeshBasicMaterial({ map: makeChurchWallTex(), side: THREE.BackSide }));
       chWalls.position.y = 3.75;
+      // Деревянный иконостас с золотым окладом и большим православным крестом над алтарём
+      const iconostasis = new THREE.Mesh(new THREE.BoxGeometry(8.5, 5.4, 0.5), new THREE.MeshLambertMaterial({ color: 0x451a03 })); iconostasis.position.set(0, 2.7, -11.5);
+      const iconGold = new THREE.Mesh(new THREE.BoxGeometry(8.7, 5.6, 0.35), new THREE.MeshBasicMaterial({ color: 0xd97706 })); iconGold.position.set(0, 2.7, -11.6);
+      const iconCenter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.8, 0.56), new THREE.MeshLambertMaterial({ color: 0x7f1d1d })); iconCenter.position.set(0, 2.5, -11.45);
+      const crossMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.3, 0.2), crossMat); crossV.position.set(0, 6.4, -11.3);
+      const crossH = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.22, 0.2), crossMat); crossH.position.set(0, 6.75, -11.3);
+      const crossTop = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.2), crossMat); crossTop.position.set(0, 7.22, -11.3);
+      const crossBot = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.14, 0.2), crossMat); crossBot.position.set(0, 5.95, -11.3); crossBot.rotation.z = 0.25;
+      churchHall.add(chFloor, chDome, chWalls, iconGold, iconostasis, iconCenter, crossV, crossH, crossTop, crossBot, new THREE.HemisphereLight(0xfef3c7, 0x451a03, 1.35));
 
-      // Золотой алтарный иконостас
-      const iconostasis = new THREE.Mesh(new THREE.BoxGeometry(8.5, 5.6, 0.5), brassMatNY); iconostasis.position.set(0, 2.8, -11.5);
-      const iconCenter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.8, 0.56), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 })); iconCenter.position.set(0, 2.6, -11.45);
-      churchHall.add(chFloor, chDome, chWalls, iconostasis, iconCenter, new THREE.HemisphereLight(0xfef3c7, 0x451a03, 1.4));
       // Подсвечники с горящими свечами и живыми язычками пламени
       window._churchFlames = [];
       [-3.2, 3.2].forEach(sx => {
@@ -1238,18 +1273,35 @@
         railLine.position.set(42.5 + rx, 0.22, -2);
         scene.add(railLine);
       });
-      // Движущийся 3D-электропоезд «Башкортостан»
+      // Тёмно-зелёный 3D-электропоезд «Башкортостан» с жёлтой полосой и окнами
       const trainGrp = new THREE.Group();
-      const trBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.7, 11.5), new THREE.MeshStandardMaterial({ color: 0xfaf9f5, metalness: 0.35, roughness: 0.25 })); trBody.position.y = 1.72;
-      const trStripe = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.55, 11.55), new THREE.MeshBasicMaterial({ color: 0x16a34a })); trStripe.position.y = 1.52;
-      const trBlue = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.25, 11.55), new THREE.MeshBasicMaterial({ color: 0x0284c7 })); trBlue.position.y = 1.92;
-      const trRoof = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.3, 11.2), new THREE.MeshStandardMaterial({ color: 0x334155 })); trRoof.position.y = 3.15;
-      const trLabel = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('ПОЕЗД «БАШКОРТОСТАН»', 'НАЖМИТЕ «В ПОЕЗД» НА ПЕРРОНЕ'), side: THREE.DoubleSide }));
-      trLabel.position.set(-1.16, 2.4, 0); trLabel.rotation.y = -Math.PI / 2;
-      trainGrp.add(trBody, trStripe, trBlue, trRoof, trLabel);
-      trainGrp.position.set(42.5, 0, -14);
+      const trBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.7, 11.5), new THREE.MeshLambertMaterial({ color: 0x14532d })); trBody.position.y = 1.72;
+      const trStripe = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.32, 11.55), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); trStripe.position.y = 1.38;
+      const trWinBand = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.72, 10.2), new THREE.MeshBasicMaterial({ color: 0x0f172a })); trWinBand.position.y = 2.15;
+      const trRoof = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.3, 11.2), new THREE.MeshLambertMaterial({ color: 0x1e293b })); trRoof.position.y = 3.15;
+      const trLabel = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('ПОЕЗД «БАШКОРТОСТАН»', 'ЗАХОДИТЕ И ВЫХОДИТЕ НА СТАНЦИЯХ'), side: THREE.DoubleSide }));
+      trLabel.position.set(-1.16, 2.65, 0); trLabel.rotation.y = -Math.PI / 2;
+      trainGrp.add(trBody, trStripe, trWinBand, trRoof, trLabel);
+      trainGrp.position.set(42.5, 0, 0);
       scene.add(trainGrp);
-      window._trainObj = { m: trainGrp, z: -14, dir: 1, waitTimer: 0, passedUfa: false };
+      // 3 реальные 3D-станции вдоль железной дороги (Торатау, Водопад Атыш, Шульган-Таш)
+      window._trainStops = [
+        { z: -48, name: 'СТАНЦИЯ «ГОРА ТОРАТАУ»' },
+        { z: 0,   name: 'ВОКЗАЛ «УФА»' },
+        { z: 46,  name: 'СТАНЦИЯ «ШУЛЬГАН-ТАШ»' }
+      ];
+      window._trainStops.forEach(st => {
+        if (st.z === 0) return;
+        const pGrp = new THREE.Group(); pGrp.position.set(45.5, 0, st.z);
+        const plat = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.45, 13.5), new THREE.MeshLambertMaterial({ color: 0x57534e })); plat.position.y = 0.225;
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.2, 12.0), new THREE.MeshLambertMaterial({ color: 0x14532d })); roof.position.y = 3.6;
+        const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.15), new THREE.MeshBasicMaterial({ map: makeSignTex(st.name, 'ПЕРРОН • ВЫХОД ИЗ ВАГОНА'), side: THREE.DoubleSide }));
+        sign.position.set(-1.55, 2.75, 0); sign.rotation.y = -Math.PI / 2;
+        pGrp.add(plat, roof, sign);
+        scene.add(pGrp);
+      });
+      window._trainObj = { m: trainGrp, z: 0, dir: 1, waitTimer: 240, lastStopZ: 0 };
+
 
       // === БОЛЬШАЯ РЕЛЬЕФНАЯ 3D-КАРТА РЕСПУБЛИКИ БАШКОРТОСТАН (x = 8.5, z = -14.5) ===
       const rbMapGrp = new THREE.Group();
@@ -2690,11 +2742,16 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             tr.waitTimer--;
           } else {
             const prevZ = tr.z;
-            tr.z += tr.dir * 0.16;
-            if (Math.abs(tr.z) < 0.2 && !tr.passedUfa) { tr.z = 0; tr.waitTimer = 150; tr.passedUfa = true; }
-            if (Math.abs(tr.z) > 3.0) tr.passedUfa = false;
-            if (tr.z >= 52) { tr.z = 52; tr.dir = -1; tr.waitTimer = 120; }
-            if (tr.z <= -58) { tr.z = -58; tr.dir = 1; tr.waitTimer = 120; }
+            tr.z += tr.dir * 0.18;
+            const stopHit = (window._trainStops || []).find(s => Math.abs(tr.z - s.z) < 0.25 && tr.lastStopZ !== s.z);
+            if (stopHit) {
+              tr.z = stopHit.z;
+              tr.lastStopZ = stopHit.z;
+              tr.waitTimer = 360;
+              if (stopHit.z >= 46) tr.dir = -1;
+              if (stopHit.z <= -48) tr.dir = 1;
+            }
+            if (Math.abs(tr.z - tr.lastStopZ) > 4.0) tr.lastStopZ = 999;
             tr.m.position.z = tr.z;
             if (window._onTrain) {
               player.z += (tr.z - prevZ);
@@ -2702,6 +2759,7 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             }
           }
         }
+
 
 
 
@@ -3870,44 +3928,21 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         return;
       }
 
-      if (window._onTrain || (window._trainObj && Math.hypot(player.x - 42.5, player.z - window._trainObj.z) < 6.8)) {
-        if (!window._onTrain) {
-          window._onTrain = true;
-          player.x = 42.5; player.z = window._trainObj.z; player.y = 0.65;
-          updHud();
-        }
+      if (window._onTrain) {
+        window._onTrain = false;
+        player.x = 44.8; player.y = 0.35;
+        document.getElementById('act-btn').textContent = 'ДЕЙСТВИЕ';
+        updHud();
+        return;
+      }
+      if (window._trainObj && Math.hypot(player.x - 42.5, player.z - window._trainObj.z) < 5.5) {
+        window._onTrain = true;
+        player.x = 42.5; player.z = window._trainObj.z; player.y = 0.65;
+        document.getElementById('act-btn').textContent = 'ВЫЙТИ';
+        updHud();
+        return;
+      }
 
-        openVnCard('Экспресс «Башкортостан» • Маршрут по святыням и природе РБ', 'Вы в вагоне поезда! Выберите станцию, чтобы выйти на перрон, осмотреть памятник природы или пройти квест хранителя:', [
-          { label: ' Станция 1: Гора Торатау и Шиханы (Древний коралловый риф)', fn: () => {
-            openVnCard('Станция «Гора Торатау и Шиханы»', 'Перед вами одинокая гора-останец Торатау (высота 402 м) — памятник пермского моря возрастом более 285 миллионов лет.\n\nЗагадка проводника: Из останков каких организмов образовались Башкирские Шиханы?', [
-              { label: 'Из древних кораллов и моллюсков тёплого моря', fn: () => { addBlueSparks(100); openVnCard('Верно! (+100 Синих Искр)', 'Вы поднялись на вершину Торатау! Отсюда открывается панорама Стерлитамакских шихан и долины реки Белой.', [{ label: 'Вернуться в поезд', fn: triggerAction }]); } },
-              { label: 'Из вулканической лавы', fn: () => openVnCard('Попробуйте ещё раз', 'Шиханы — не вулканы, а древние рифы пермского океана!', [{ label: 'Ответить снова', fn: triggerAction }]) }
-            ]);
-          }},
-          { label: ' Станция 2: Водопад Атыш и водопад Гадельша', fn: () => {
-            openVnCard('Станция «Водопады Башкортостана»', 'Уникальный водопад Атыш вырывается прямо из грота в отвесной скале Южного Урала!\n\nВопрос маршрута: Что означает слово «Атыш» в переводе с башкирского языка?', [
-              { label: '«Выстрел» / «Бьющий, стреляющий из скалы»', fn: () => { addBlueSparks(100); openVnCard('Верно! (+100 Синих Искр)', 'Именно так! Вода с шумом выстреливает из карстовой пещеры с высоты 4,5 метра в бирюзовое озеро.', [{ label: 'Вернуться в поезд', fn: triggerAction }]); } },
-              { label: '«Тихое озеро»', fn: () => openVnCard('Не совсем так', 'Подсказка: вода вырывается из скалы как выстрел!', [{ label: 'Ответить снова', fn: triggerAction }]) }
-            ]);
-          }},
-          { label: ' Станция 3: Пещера Шульган-Таш (Капова пещера • Квест входа)', fn: () => {
-            openVnCard('Станция «Заповедник Шульган-Таш» • Квест у входа', 'Чтобы войти в Зал Рисунков Каповой пещеры, ответьте на вопрос хранителя заповедника:\n\nСколько лет древним наскальным рисункам мамонтов и носорогов в пещере Шульган-Таш?', [
-              { label: 'Около 17–19 тысяч лет (эпоха палеолита)', fn: () => { addBlueSparks(150); openVnCard('Вход открыт! Зал Хаоса и Зал Рисунков (+150 Искр)', 'Вы прошли вглубь пещеры Шульган-Таш! В свете фонарей на сводах видны подлинные рисунки первобытных художников: мамонты, шерстистый носорог, дикие лошади и загадочные трапеции.', [{ label: 'Вернуться в поезд', fn: triggerAction }]); } },
-              { label: 'Около 500 лет', fn: () => openVnCard('Доступ закрыт', 'Эти рисунки намного древнее — они созданы в эпоху верхнего палеолита!', [{ label: 'Попробовать снова', fn: triggerAction }]) }
-            ]);
-          }},
-          { label: ' Сойти на перрон Вокзала «Уфа»', fn: () => { window._onTrain = false; player.x = 44.5; player.z = 0; player.y = 0; updHud(); } }
-        ]);
-        return;
-      }
-      if (window._onAirship) {
-        openVnCard('Дирижабль «Агидель» (Высота 34 м)', 'Вы на борту смотровой гондолы над Нео-Уфой и рекой Белой. Куда перенестись?', [
-          { label: ' Сойти на террасу 50-го этажа', fn: () => { window._onAirship = false; toggleRoof(true); } },
-          { label: ' Спуститься на Центральную площадь', fn: () => { window._onAirship = false; onRoof = false; player.x = 0; player.z = 8; player.y = 0; updHud(); } },
-          { label: 'Продолжить полёт' }
-        ]);
-        return;
-      }
       if (onRoof) {
         openVnCard('Смотровая терраса 50-го этажа', 'Отсюда открывается панорама Уфы и причал дирижабля «Агидель».', [
           { label: ' Перейти в гондолу дирижабля «Агидель»', fn: () => { onRoof = false; window._onAirship = true; player.x = window._airship.position.x; player.z = window._airship.position.z; player.y = window._airship.position.y + 0.25; updHud(); } },
