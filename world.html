@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                      
+<html lang="ru">                       
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1905,15 +1905,20 @@
       window.addEventListener('resize', window._syncViewportSize);
       window.addEventListener('orientationchange', () => setTimeout(window._syncViewportSize, 120));
       ren.domElement.oncontextmenu = e => e.preventDefault();
-      ren.domElement.onmousedown = e => {
+      window.addEventListener('mousedown', e => {
+        if (e.target && e.target.closest && e.target.closest('button, input, textarea, a, #vn-modal, #char-modal, #boss-stealth')) return;
         if (inArena && e.button === 0) {
+          e.preventDefault();
           triggerAction();
           try { if (ren.domElement.requestPointerLock && document.pointerLockElement !== ren.domElement) ren.domElement.requestPointerLock(); } catch (err) {}
           return;
         }
-        dragCam = true; lx = e.clientX; ly = e.clientY;
-        try { if (ren.domElement.requestPointerLock && document.pointerLockElement !== ren.domElement) ren.domElement.requestPointerLock(); } catch (err) {}
-      };
+        if (e.target === ren.domElement) {
+          dragCam = true; lx = e.clientX; ly = e.clientY;
+          try { if (ren.domElement.requestPointerLock && document.pointerLockElement !== ren.domElement) ren.domElement.requestPointerLock(); } catch (err) {}
+        }
+      }, true);
+
 
       ren.domElement.addEventListener('touchstart', e => {
         if (e.cancelable) e.preventDefault();
@@ -2230,7 +2235,7 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         }
         const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw), rgtX = Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
         if (window._fragBoost > 0) window._fragBoost--;
-        const sprintMult = (!inArena && window._isSprinting) ? 2.1 : 1.0;
+        const sprintMult = window._isSprinting ? (inArena ? 1.45 : 2.1) : 1.0;
         const boostMult = (window._fragBoost > 0 ? 1.24 : 1.0) * sprintMult;
         const moveSpd = (inArena ? (0.185 + getHeroUpgrades().spd * 0.018) : (0.125 + getHeroUpgrades().spd * 0.01)) * boostMult;
 
@@ -3478,7 +3483,7 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         { name: 'ул. Реализма • Шоурум MX-Step и Новелл', fn: () => { exitArena(); toggleRoof(false); player.x = 8.5; player.z = 0; } },
 
         { name: 'Крыша небоскрёба (Высота 60м • Фото)', fn: () => { window._onAirship = false; toggleRoof(true); } },
-        { name: '🎈 Смотровая гондола дирижабля «Агидель» (Полёт над Уфой)', fn: () => { exitArena(); onRoof = false; inHall = false; window._onAirship = true; player.x = window._airship.position.x; player.z = window._airship.position.z; player.y = window._airship.position.y + 0.25; updHud(); } }
+        { name: ' Смотровая гондола дирижабля «Агидель» (Полёт над Уфой)', fn: () => { exitArena(); onRoof = false; inHall = false; window._onAirship = true; player.x = window._airship.position.x; player.z = window._airship.position.z; player.y = window._airship.position.y + 0.25; updHud(); } }
       ];
 
       openVnCard('Порталы Нео-Уфы • Улицы и Шоурумы', 'Мгновенное перемещение по улицам мегаполиса:', pts.map(p => ({ label: p.name, fn: p.fn })).concat([{ label: 'Закрыть' }]));
@@ -3492,8 +3497,9 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
       if (next) move = { x: 0, z: 0 };
     };
     window.addEventListener('keydown', e => {
+      if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
       if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); toggleBossMode(); return; }
-      window._isSprinting = !!e.shiftKey;
+      if (e.shiftKey || e.code === 'ShiftLeft' || e.code === 'ShiftRight') window._isSprinting = true;
       const k = e.key.toLowerCase();
       if (k === 'arrowup' || k === 'w' || k === 'ц') move.z = -1;
       if (k === 'arrowdown' || k === 's' || k === 'ы') move.z = 1;
@@ -3505,15 +3511,18 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
       if ((k === 'q' || k === 'й') && window.doArenaDodge) window.doArenaDodge(-1);
       if ((k === 'e' || k === 'у') && inArena && window.doArenaDodge) window.doArenaDodge(1);
       if ((k === 'f' || k === 'а' || k === 'e' || k === 'у') && !inArena) triggerAction();
-      if ((k === 'c' || k === 'с') && window.doArenaJump) window.doArenaJump();
-      if (k === ' ' && inArena) triggerAction();
+      if (e.code === 'Space' || k === ' ' || k === 'c' || k === 'с') {
+        e.preventDefault();
+        if (window.doArenaJump) window.doArenaJump();
+      }
     }, true);
     window.addEventListener('keyup', e => {
-      window._isSprinting = !!e.shiftKey;
+      if (!e.shiftKey || e.code === 'ShiftLeft' || e.code === 'ShiftRight') window._isSprinting = false;
       const k = e.key.toLowerCase();
       if (['arrowup', 'arrowdown', 'w', 's', 'ц', 'ы'].includes(k)) move.z = 0;
       if (['arrowleft', 'arrowright', 'a', 'd', 'ф', 'в'].includes(k)) move.x = 0;
     }, true);
+
     window.addEventListener('blur', () => { window._isSprinting = false; move = { x: 0, z: 0 }; });
 
 
