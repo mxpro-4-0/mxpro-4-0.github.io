@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                        
+<html lang="ru">                                         
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -473,8 +473,9 @@
 
 
 
-      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x3b2f4a, 1.25));
-      const dL = new THREE.DirectionalLight(0xfffbeb, 1.35);
+      scene.add(new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.85));
+      const dL = new THREE.DirectionalLight(0xfef3c7, 0.95);
+
       dL.position.set(22, 42, 24);
       scene.add(dL);
 
@@ -533,9 +534,10 @@
         dayGroup.visible = dayMode;
         scene.fog.color.setHex(dayMode ? 0xbae6fd : 0x060913);
         scene.fog.density = dayMode ? 0.0042 : 0.011;
-        dL.color.setHex(dayMode ? 0xfffbeb : 0x38bdf8);
-        dL.intensity = dayMode ? 1.85 : 1.15;
+        dL.color.setHex(dayMode ? 0xfef3c7 : 0x38bdf8);
+        dL.intensity = dayMode ? 1.05 : 0.95;
       };
+
       window._setSkyMode(!isNight);
       const tPill = document.getElementById('time-pill');
       if (tPill) tPill.textContent = isNight ? 'Ночь (Звёзды)' : 'День (Солнце)';
@@ -708,7 +710,7 @@
 
       const buildingBoxes = [];
       const propColliders = [];
-      const stoneMatNY = new THREE.MeshStandardMaterial({ color: 0xf5f5f4, roughness: 0.48, metalness: 0.08 });
+      const stoneMatNY = new THREE.MeshLambertMaterial({ color: 0xd6d3d1 });
       const ironMatNY = new THREE.MeshStandardMaterial({ color: 0x1c1917, metalness: 0.75, roughness: 0.35 });
       const brassMatNY = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 });
       towers.forEach(([bx, bz, ruT, jpT, col, bh, bw, style, kind, addr, arch], i) => {
@@ -1009,9 +1011,9 @@
       mSign.position.set(0, 4.4, 6.05);
       mosqueGrp.add(mBase, mDrum, mDome, mSpire, mDoorL, mDoorR, mSign);
       window._mosqueDoors = [mDoorL, mDoorR];
-
       scene.add(mosqueGrp);
-      propColliders.push({ x: -29, z: 36, hx: 6.2, hz: 6.2 });
+      propColliders.push({ x: -29, z: 36, hx: 4.6, hz: 4.6 });
+
       // === ВНУТРЕННИЙ 3D-ЗАЛ МЕЧЕТИ «АР-РАХИМ» (x = -220, z = 0) ===
       const mosqueHall = new THREE.Group();
       mosqueHall.position.set(-220, 0, 0);
@@ -1123,9 +1125,9 @@
       cSign.position.set(0, 4.4, 7.05);
       churchGrp.add(cBase, cDrum, cDome, cGoldTop, bellTower, bellRoof, bellSpire, cDoorL, cDoorR, cSign);
       window._churchDoors = [cDoorL, cDoorR];
-
       scene.add(churchGrp);
-      propColliders.push({ x: 29, z: 36, hx: 5.8, hz: 6.4 });
+      propColliders.push({ x: 29, z: 36, hx: 4.6, hz: 4.6 });
+
       // === ВНУТРЕННИЙ 3D-ЗАЛ СОБОРА РОЖДЕСТВА БОГОРОДИЦЫ (x = 220, z = 0) ===
       const churchHall = new THREE.Group();
       churchHall.position.set(220, 0, 0);
@@ -1257,8 +1259,9 @@
       // === ЖЕЛЕЗНОДОРОЖНЫЙ ВОКЗАЛ «УФА» (x = 46.5, z = 0) И ЖЕЛЕЗНАЯ ДОРОГА СО ШПАЛАМИ (x = 42.5) ===
       const stationGrp = new THREE.Group();
       stationGrp.position.set(46.5, 0, 0);
-      const stHall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 16.0), stoneMatNY); stHall.position.set(1.5, 3.1, 0);
-      const stPlatform = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.35, 22.0), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 })); stPlatform.position.set(-1.8, 0.175, 0);
+      const stHall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 16.0), new THREE.MeshLambertMaterial({ color: 0xbcb8b1 })); stHall.position.set(1.5, 3.1, 0);
+      const stPlatform = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.35, 22.0), new THREE.MeshLambertMaterial({ color: 0x334155 })); stPlatform.position.set(-1.8, 0.175, 0);
+
       const stCanopy = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 20.0), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.6 })); stCanopy.position.set(-1.8, 4.1, 0);
       const stSign = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 1.35), new THREE.MeshBasicMaterial({ map: makeSignTex('ВОКЗАЛ «УФА»', 'ЭКСПРЕСС: ШИХАНЫ • ВОДОПАДЫ • ШУЛЬГАН-ТАШ'), side: THREE.DoubleSide }));
       stSign.position.set(-0.65, 5.2, 0); stSign.rotation.y = -Math.PI / 2;
@@ -2751,6 +2754,21 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           const tr = window._trainObj;
           if (tr.waitTimer > 0) {
             tr.waitTimer--;
+            if (!window._onTrain && Math.abs(player.z - tr.z) < 4.5 && player.x > 41.2 && player.x < 43.9) {
+              window._onTrain = true;
+              player.x = 42.5; player.z = tr.z; player.y = 0.65;
+              updHud();
+            } else if (window._onTrain) {
+              if (player.x > 43.7) {
+                window._onTrain = false;
+                player.x = 44.8; player.y = 0.35;
+                updHud();
+              } else {
+                player.x = 42.5;
+                player.z = Math.max(tr.z - 4.0, Math.min(tr.z + 4.0, player.z));
+                player.y = 0.65;
+              }
+            }
           } else {
             const prevZ = tr.z;
             tr.z += tr.dir * 0.18;
@@ -2758,7 +2776,7 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             if (stopHit) {
               tr.z = stopHit.z;
               tr.lastStopZ = stopHit.z;
-              tr.waitTimer = 360;
+              tr.waitTimer = 420;
               if (stopHit.z >= 46) tr.dir = -1;
               if (stopHit.z <= -48) tr.dir = 1;
             }
@@ -2770,6 +2788,7 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             }
           }
         }
+
 
 
 
@@ -3228,16 +3247,17 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             window._liftCd = 80; window._onPlanet = false; window._inPlanetarium = true;
             if (window._heroSkinAura) window._heroSkinAura.clear();
             player.x = 0; player.z = -208; player.y = 0.08; updHud();
-          // 8. Вход в Соборную мечеть «Ар-Рахим» (x = -29, z = 36) и выход обратно на площадь
-          } else if (!window._inMosque && !window._inChurch && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x + 29, player.z - 36) < 10.2) {
+          // 8. Вход строго через двери Соборной мечети «Ар-Рахим» (-25.1, 31.3) и выход обратно на площадь
+          } else if (!window._inMosque && !window._inChurch && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x + 25.1, player.z - 31.3) < 1.85) {
             window._liftCd = 90; window._inMosque = true; player.x = -220; player.z = 5.5; player.y = 0.08; updHud();
           } else if (window._inMosque && Math.hypot(player.x + 220, player.z - 12.6) < 1.8) {
-            window._liftCd = 90; window._inMosque = false; player.x = -19; player.z = 22.0; player.y = 0; updHud();
-          // 9. Вход в Собор Рождества Богородицы (x = 29, z = 36) и выход обратно на площадь
-          } else if (!window._inChurch && !window._inMosque && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x - 29, player.z - 36) < 10.2) {
+            window._liftCd = 90; window._inMosque = false; player.x = -22.5; player.z = 27.5; player.y = 0; updHud();
+          // 9. Вход строго через двери Собора Рождества Богородицы (25.1, 31.3) и выход обратно на площадь
+          } else if (!window._inChurch && !window._inMosque && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x - 25.1, player.z - 31.3) < 1.85) {
             window._liftCd = 90; window._inChurch = true; player.x = 220; player.z = 5.5; player.y = 0.08; updHud();
           } else if (window._inChurch && Math.hypot(player.x - 220, player.z - 12.6) < 1.8) {
-            window._liftCd = 90; window._inChurch = false; player.x = 19; player.z = 22.0; player.y = 0; updHud();
+            window._liftCd = 90; window._inChurch = false; player.x = 22.5; player.z = 27.5; player.y = 0; updHud();
+
 
           // 10. Автоматическая посадка на дирижабль «Агидель» с южного края террасы (z > 3.6) и сход обратно
           } else if (onRoof && player.z > 3.6 && Math.abs(player.x + 22) < 2.4 && window._airship) {
