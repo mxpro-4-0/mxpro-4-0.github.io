@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                     
+<html lang="ru">                      
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -595,9 +595,10 @@
       const alleyPath = new THREE.Mesh(new THREE.PlaneGeometry(8, 36), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, bumpMap: roadBump, bumpScale: 0.05 }));
       alleyPath.rotation.x = -Math.PI / 2; alleyPath.position.set(0, 0.04, -56);
       scene.add(leninSquarePark, alleyPath);
-      [[-14, -44], [14, -44], [-14, -54], [14, -54], [-14, -64], [14, -64], [-22, -48], [22, -48]].forEach(([px, pz], idx) => {
+      [[14, -44], [14, -54], [-14, -64], [14, -64], [22, -48]].forEach(([px, pz], idx) => {
         spawn3DTree(px, pz, idx % 2 === 0);
       });
+
 
 
       // Набережная реки Белой (Агидель) вдоль южной границы площади
@@ -635,14 +636,27 @@
         const crownInst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.65, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65 }), cnt);
         const dummy = new THREE.Object3D();
         const colSakura = new THREE.Color(0xf9a8d4), colGreen = new THREE.Color(0x22c55e);
+        const pineMat = new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.85 });
+        const pineGeo1 = new THREE.ConeGeometry(1.45, 2.1, 10);
+        const pineGeo2 = new THREE.ConeGeometry(1.1, 1.8, 10);
+        const pineGeo3 = new THREE.ConeGeometry(0.72, 1.4, 10);
         window._treeInstances.forEach((tr, idx) => {
-
           dummy.position.set(tr.x, 1.2, tr.z); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
           trunkInst.setMatrixAt(idx, dummy.matrix);
-          dummy.position.set(tr.x, 3.15, tr.z); dummy.scale.set(1.15, 0.95, 1.15); dummy.updateMatrix();
-          crownInst.setMatrixAt(idx, dummy.matrix);
-          crownInst.setColorAt(idx, tr.isSakura ? colSakura : colGreen);
+          if (idx % 3 === 1) {
+            dummy.position.set(tr.x, 0, tr.z); dummy.scale.set(0.001, 0.001, 0.001); dummy.updateMatrix();
+            crownInst.setMatrixAt(idx, dummy.matrix);
+            const c1 = new THREE.Mesh(pineGeo1, pineMat); c1.position.set(tr.x, 2.35, tr.z);
+            const c2 = new THREE.Mesh(pineGeo2, pineMat); c2.position.set(tr.x, 3.45, tr.z);
+            const c3 = new THREE.Mesh(pineGeo3, pineMat); c3.position.set(tr.x, 4.4, tr.z);
+            scene.add(c1, c2, c3);
+          } else {
+            dummy.position.set(tr.x, 3.15, tr.z); dummy.scale.set(1.15, 0.95, 1.15); dummy.updateMatrix();
+            crownInst.setMatrixAt(idx, dummy.matrix);
+            crownInst.setColorAt(idx, tr.isSakura ? colSakura : colGreen);
+          }
         });
+
         trunkInst.instanceMatrix.needsUpdate = true;
         crownInst.instanceMatrix.needsUpdate = true;
         if (crownInst.instanceColor) crownInst.instanceColor.needsUpdate = true;
@@ -722,13 +736,18 @@
         const sf = new THREE.Group();
         sf.position.set(bx + (bx < 0 ? bw / 2 + 0.34 : (bx > 0 && Math.abs(bx) === 22 ? -bw / 2 - 0.34 : 0)), 0, bz + (Math.abs(bx) < 22 ? bw / 2 + 0.34 : 0));
         sf.rotation.y = bx === -22 ? Math.PI / 2 : (bx === 22 ? -Math.PI / 2 : 0);
-        const shopGlassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x0284c7, emissiveIntensity: 0.15, transparent: true, opacity: 0.28, metalness: 0.65, roughness: 0.12 });
-        const winInner = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.86, 3.5, 0.4), new THREE.MeshStandardMaterial({ color: 0x78350f, emissive: 0xf59e0b, emissiveIntensity: 0.35 }));
-        winInner.position.set(0, 1.85, -0.65);
-        const winBack = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.88, 3.6, 0.12), shopGlassMat);
-        winBack.position.set(0, 1.9, -0.12);
-        const counter3D = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.68, 0.95, 0.55), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
-        counter3D.position.set(0, 0.52, -0.38);
+        const shopGlassMat = new THREE.MeshPhysicalMaterial ? new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.22, metalness: 0.55, roughness: 0.08, depthWrite: false }) : new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.22 });
+        const winInner = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.86, 3.5, 0.08), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
+        winInner.position.set(0, 1.85, -0.58);
+        const decor1 = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.85, 12), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xd97757 : 0x38bdf8 }));
+        decor1.position.set(-bw * 0.22, 0.45, -0.32);
+        const decor2 = decor1.clone(); decor2.position.x = bw * 0.22;
+        const counter3D = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.45, 0.82, 0.45), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+        counter3D.position.set(0, 0.42, -0.32);
+        const winBack = new THREE.Mesh(new THREE.PlaneGeometry(bw * 0.88, 3.6), shopGlassMat);
+        winBack.position.set(0, 1.9, 0.18);
+        sf.add(decor1, decor2);
+
 
         const awning = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.92, 0.22, 1.35), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xb91c1c : 0x15803d, roughness: 0.7 }));
         awning.position.set(0, 3.85, 0.65); awning.rotation.x = 0.28;
@@ -1167,35 +1186,45 @@
         arenaTeleports = [];
 
         const themes = {
-          poltava:  { floor: 0x3f6212, wall: 0x78350f, trim: 0xfacc15, lightCol: 0xfef9c3, lightInt: 1.55 },
-          izmail:   { floor: 0x78716c, wall: 0x57534e, trim: 0xf97316, lightCol: 0xffedd5, lightInt: 1.5 },
-          borodino: { floor: 0x4d7c0f, wall: 0x713f12, trim: 0xef4444, lightCol: 0xfef3c7, lightInt: 1.5 },
-          ural:     { floor: 0x334155, wall: 0x475569, trim: 0x38bdf8, lightCol: 0xe0f2fe, lightInt: 1.45 }
+          poltava:  { floor: 0x2f4b0e, wall: 0x5c2d16, trim: 0xfacc15, lightCol: 0xd9f99d, lightInt: 0.95 },
+          izmail:   { floor: 0x44403c, wall: 0x3f3f46, trim: 0xf97316, lightCol: 0xd6d3d1, lightInt: 0.9 },
+          borodino: { floor: 0x365314, wall: 0x573317, trim: 0xef4444, lightCol: 0xfef08a, lightInt: 0.95 },
+          ural:     { floor: 0x1e293b, wall: 0x334155, trim: 0x38bdf8, lightCol: 0xbae6fd, lightInt: 0.95 }
         };
         const th = themes[mapId] || themes.poltava;
         window._arenaCannons = [];
-
-        const arenaAmbient = new THREE.HemisphereLight(th.lightCol, 0x1e293b, th.lightInt);
-
+        const arenaAmbient = new THREE.HemisphereLight(th.lightCol, 0x0f172a, th.lightInt);
         arenaAmbient.position.set(0, 12, 0);
         arenaGroup.add(arenaAmbient);
-        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({
+        const makeStoneTex = () => {
+          const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+          const g = c.getContext('2d');
+          g.fillStyle = '#27272a'; g.fillRect(0, 0, 256, 256);
+          const cols = ['#3f3f46', '#52525b', '#334155', '#44403c'];
+          for (let y = 0; y < 256; y += 32) {
+            const off = (y / 32) % 2 ? 24 : 0;
+            for (let x = -24; x < 256; x += 48) {
+              g.fillStyle = cols[Math.abs((x * 3 + y * 7) % cols.length)];
+              g.fillRect(x + off + 2, y + 2, 44, 28);
+              g.strokeStyle = '#18181b'; g.lineWidth = 3; g.strokeRect(x + off + 1, y + 1, 46, 30);
+            }
+          }
+          const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(5, 3);
+          return tx;
+        };
+        const stoneTex = mapId === 'izmail' ? makeStoneTex() : null;
+        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshLambertMaterial({
           color: th.floor,
-          bumpMap: roadBump,
-          bumpScale: 0.14,
-          roughness: 0.88,
-          metalness: 0.05,
+          map: stoneTex || roadTexBig,
           polygonOffset: true,
           polygonOffsetFactor: -2
         }));
         aFloor.rotation.x = -Math.PI / 2; aFloor.position.y = 0.08; arenaGroup.add(aFloor);
-        const aWallMat = new THREE.MeshStandardMaterial({
-          color: th.wall,
-          bumpMap: roadBump,
-          bumpScale: 0.18,
-          roughness: 0.85,
-          metalness: 0.08
+        const aWallMat = new THREE.MeshLambertMaterial({
+          color: mapId === 'izmail' ? 0xb4b4bc : th.wall,
+          map: stoneTex || roadTexBig
         });
+
 
 
         [[0, 3.0, -23, 46, 6.0, 1], [0, 3.0, 23, 46, 6.0, 1], [-23, 3.0, 0, 1, 6.0, 46], [23, 3.0, 0, 1, 6.0, 46]].forEach(([wx, wy, wz, ww, wh, wd]) => {
@@ -1247,7 +1276,27 @@
             }
             arenaGroup.add(lad);
           });
+          // 2 крепостные пушки наверху стены Измаила для защитников (x = -12 и x = +12, y = 4.28, z = -9.6)
+          [-12, 12].forEach(kx => {
+            const cGrp = new THREE.Group(); cGrp.position.set(kx, 4.28, -9.6);
+            cGrp.rotation.y = Math.PI;
+            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 2.1, 14), new THREE.MeshStandardMaterial({ color: 0x09090b, metalness: 0.85, roughness: 0.3 }));
+            barrel.rotation.x = Math.PI / 2 - 0.14; barrel.position.set(0, 0.72, -0.2);
+            const carriage = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.42, 1.5), new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.8 }));
+            carriage.position.set(0, 0.48, 0.1);
+            [-0.46, 0.46].forEach(wx => {
+              const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.14, 14), new THREE.MeshStandardMaterial({ color: 0x292524 }));
+              wheel.rotation.z = Math.PI / 2; wheel.position.set(wx, 0.45, -0.25);
+              cGrp.add(wheel);
+            });
+            const cSign = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.52), new THREE.MeshBasicMaterial({ map: makeSignTex('ПУШКА БАСТИОНА', 'НАЖМИ «ОГОНЬ» РЯДОМ'), side: THREE.DoubleSide }));
+            cSign.position.set(0, 1.65, 0);
+            cGrp.add(barrel, carriage, cSign);
+            arenaGroup.add(cGrp);
+            window._arenaCannons.push({ m: cGrp, wx: 120 + kx, wz: 120 - 9.6, wy: 4.28, cd: 0 });
+          });
         } else if (mapId === 'borodino') {
+
 
           // Багратионовы флеши и Батарея Раевского (Бородино 1812)
           arenaCovers = [
@@ -1934,8 +1983,16 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         if (inArena) {
           const lx = nx - 120, lz = nz - 120;
           if (Math.abs(lx) > 20.0 || Math.abs(lz) > 20.0) return false;
+          if (window._izmailMode) {
+            // Башня крепости (x = 0, z = -13.5, радиус 4.1 м) непроходима на любой высоте
+            if (Math.hypot(lx, lz + 13.5) < 4.15) return false;
+            // Сама крепостная стена (|x| < 17.2, z от -13.2 до -8.8) непроходима снизу, если игрок не на лестнице и не наверху стены
+            const onLadX = Math.abs(lx + 7.5) < 1.35 || Math.abs(lx - 7.5) < 1.35;
+            if (Math.abs(lx) < 17.2 && lz >= -13.2 && lz <= -8.8 && player.y < 3.6 && !onLadX) return false;
+          }
           return !arenaCovers.some(([cx, cz, cw, ch, cd]) => Math.abs(lx - cx) < cw / 2 + 0.95 && Math.abs(lz - cz) < cd / 2 + 0.95);
         }
+
         if (window._onAirship && window._airship) {
           return Math.abs(nx - window._airship.position.x) < 3.1 && Math.abs(nz - window._airship.position.z) < 1.6;
         }
@@ -2540,10 +2597,17 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
               if (!movedNow && en.isMoving) { en.m.userData.walkAct.stop(); en.m.userData.idleAct.play(); }
               en.isMoving = movedNow;
             }
-            if (Math.floor(t / 1150) !== Math.floor((t - 16) / 1150) && (idx + Math.floor(t / 1150)) % 2 === 0) {
+            if (window._izmailMode && en.m.position.y > 3.5 && (idx === 0 || idx === 3)) {
+              if (Math.floor(t / 3500) !== Math.floor((t - 16) / 3500)) {
+                playQuakeSfx('rocket', en.m.position.x, en.m.position.z);
+                spawnExplosionFx(en.m.position.x + (dx / dist) * 1.2, en.m.position.y + 0.8, en.m.position.z + (dz / dist) * 1.2, 0x18181b, 12);
+                spawnArenaBolt(en.m.position.x, en.m.position.z, dx / dist, dz / dist, false, 'cannonball', en.m.position.y);
+              }
+            } else if (Math.floor(t / 1150) !== Math.floor((t - 16) / 1150) && (idx + Math.floor(t / 1150)) % 2 === 0) {
               playQuakeSfx('cyborg', en.m.position.x, en.m.position.z);
               spawnArenaBolt(en.m.position.x, en.m.position.z, dx / dist, dz / dist, false, 'enemy', en.m.position.y);
             }
+
 
           });
 
