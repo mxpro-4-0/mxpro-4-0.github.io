@@ -1,6 +1,6 @@
 <!DOCTYPE html>   
 <html lang="ru">                                   
-<head>   
+<head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -537,6 +537,8 @@
         dL.intensity = dayMode ? 1.85 : 1.15;
       };
       window._setSkyMode(!isNight);
+      const tPill = document.getElementById('time-pill');
+      if (tPill) tPill.textContent = isNight ? 'Ночь (Звёзды)' : 'День (Солнце)';
       // === УЮТНАЯ СМОТРОВАЯ ТЕРРАСА НА 50-М ЭТАЖЕ (y = 28) + ДВЕРЬ ШАХТЫ ЛИФТА ===
 
       const skyTerrace = new THREE.Group();
@@ -2261,6 +2263,30 @@
       const weatherPts = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: pCol, size: biome === 'snow' ? 0.28 : 0.22, transparent: true, opacity: 0.85 }));
       scene.add(weatherPts);
       window._weatherPts = weatherPts;
+
+      window._applyWeatherBiome = function (newBiome) {
+        biome = newBiome;
+        if (!window._weatherPts) return;
+        const cols = { snow: 0xffffff, sunset: 0xf9a8d4, neon: 0xfef08a, day: 0x7dd3fc };
+        window._weatherPts.material.color.setHex(cols[newBiome] || 0x7dd3fc);
+        window._weatherPts.material.size = newBiome === 'snow' ? 0.28 : 0.22;
+        window._weatherPts.visible = (newBiome !== 'day');
+      };
+      window._applyWeatherBiome(biome);
+
+      if (window._autoCycleTimer) clearInterval(window._autoCycleTimer);
+      const biomeOrder = ['day', 'sunset', 'snow', 'neon'];
+      let cycleStep = 0;
+      window._autoCycleTimer = setInterval(() => {
+        if (inArena) return;
+        cycleStep++;
+        const nextBiome = biomeOrder[(biomeOrder.indexOf(biome) + 1) % biomeOrder.length];
+        window._applyWeatherBiome(nextBiome);
+        if (cycleStep % 2 === 0 && window.toggleDayNight) {
+          window.toggleDayNight();
+        }
+      }, 300000);
+
 
       let camYaw = 0, camPitch = 0.22, dragCam = false, lx = 0, ly = 0, sxTouch = 0, syTouch = 0, screenWalk = false, copSpoken = false;
 
@@ -4097,9 +4123,13 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
       isNight = !isNight;
       const dayMode = !isNight;
       if (window._setSkyMode) window._setSkyMode(dayMode);
+      if (window._applyWeatherBiome) {
+        window._applyWeatherBiome(dayMode ? (biome === 'neon' ? 'day' : biome) : 'neon');
+      }
       const pill = document.getElementById('time-pill');
       if (pill) pill.textContent = dayMode ? 'День (Солнце)' : 'Ночь (Звёзды)';
     };
+
     setTimeout(buildWorld, 60);
 
   </script>
