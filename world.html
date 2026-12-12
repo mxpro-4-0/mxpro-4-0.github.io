@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                       
+<html lang="ru">                        
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -683,7 +683,7 @@
         [22, -16,  'КОНЦЕРТ-ХОЛЛ «УРАЛ»', 'ӨФӨ • УФА', '#F472B6', 16.5, 9.6, 'cyber', 'cafe', 'ул. Ленина, д. 1', 'watertower'],
         [22, 0,    'ЦЕНТР ИННОВАЦИЙ «НЕО-УФА»', 'РФ • БАШКОРТОСТАН', '#D97757', 19.5, 10.0, 'glass', 'office', 'пл. Согласия, д. 1', 'billboard_house'],
         [22, 16,   'РЕСТОРАН «ИРЕМЕЛЬ»', 'ӨФӨ • УФА', '#F59E0B', 14.0, 9.2, 'wood', 'cafe', 'ул. Пушкина, д. 7', 'brownstone'],
-        [-10, -26, 'ПОРТАЛ ЭПОХ РОССИИ', 'ИСТОРИЯ РФ', '#38BDF8', 18.0, 9.4, 'glass', 'office', 'пл. Согласия, д. 3', 'watertower'],
+        [-12.8, -26, 'ПОРТАЛ ЭПОХ РОССИИ', 'ИСТОРИЯ РФ', '#38BDF8', 18.0, 9.4, 'glass', 'office', 'пл. Согласия, д. 3', 'watertower'],
         [10, -26,  'ПАЛАТА МАСТЕРОВ РФ', 'РЕМЁСЛА • 422-ФЗ', '#FACC15', 15.5, 9.2, 'wood', 'office', 'ул. Мустая Карима, д. 5', 'brownstone']
       ];
 
@@ -736,17 +736,60 @@
         const sf = new THREE.Group();
         sf.position.set(bx + (bx < 0 ? bw / 2 + 0.34 : (bx > 0 && Math.abs(bx) === 22 ? -bw / 2 - 0.34 : 0)), 0, bz + (Math.abs(bx) < 22 ? bw / 2 + 0.34 : 0));
         sf.rotation.y = bx === -22 ? Math.PI / 2 : (bx === 22 ? -Math.PI / 2 : 0);
-        const shopGlassMat = new THREE.MeshPhysicalMaterial ? new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.22, metalness: 0.55, roughness: 0.08, depthWrite: false }) : new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.22 });
-        const winInner = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.86, 3.5, 0.08), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
-        winInner.position.set(0, 1.85, -0.58);
-        const decor1 = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.85, 12), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xd97757 : 0x38bdf8 }));
-        decor1.position.set(-bw * 0.22, 0.45, -0.32);
-        const decor2 = decor1.clone(); decor2.position.x = bw * 0.22;
-        const counter3D = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.45, 0.82, 0.45), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-        counter3D.position.set(0, 0.42, -0.32);
-        const winBack = new THREE.Mesh(new THREE.PlaneGeometry(bw * 0.88, 3.6), shopGlassMat);
-        winBack.position.set(0, 1.9, 0.18);
-        sf.add(decor1, decor2);
+        // Глубокая освещённая 3D-ниша витрины (выступает вперёд от фасада на 1.25 м, за прозрачным зеркальным стеклом)
+        const nicheBox = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.9, 3.7, 1.25), new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.7 }));
+        nicheBox.position.set(0, 1.85, 0.35);
+        const nicheBackWall = new THREE.Mesh(new THREE.PlaneGeometry(bw * 0.86, 3.45), new THREE.MeshBasicMaterial({ color: kind === 'cafe' ? 0xfef3c7 : 0xe0f2fe }));
+        nicheBackWall.position.set(0, 1.85, -0.24);
+        // Потолочные тёплые лампы подсветки внутри витрины
+        [-bw * 0.25, bw * 0.25].forEach(lx => {
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          bulb.position.set(lx, 3.42, 0.45);
+          sf.add(bulb);
+        });
+        const counter3D = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.84, 0.14, 0.95), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+        counter3D.position.set(0, 0.08, 0.45);
+        if (kind === 'cafe') {
+          // В ресторанах и чайханах: столики со скатертью, чашки на блюдцах и треугольные салфетницы
+          [-bw * 0.22, bw * 0.22].forEach(tx => {
+            const tLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, 0.78, 8), ironMatNY);
+            tLeg.position.set(tx, 0.45, 0.42);
+            const tTop = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.07, 16), new THREE.MeshStandardMaterial({ color: 0xfaf9f5 }));
+            tTop.position.set(tx, 0.85, 0.42);
+            const cup1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.14, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+            cup1.position.set(tx - 0.22, 0.95, 0.48);
+            const cup2 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.14, 10), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+            cup2.position.set(tx + 0.22, 0.95, 0.36);
+            const napkin = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 3), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+            napkin.position.set(tx, 0.98, 0.56);
+            sf.add(tLeg, tTop, cup1, cup2, napkin);
+          });
+        } else {
+          // В бутике и шоуруме: манекены в одежде + стойка-вешалка со штангой и висящей одеждой
+          [[-bw * 0.26, 0xec4899], [-bw * 0.08, 0x38bdf8]].forEach(([mx, dressCol]) => {
+            const mBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.08, 12), brassMatNY); mBase.position.set(mx, 0.18, 0.45);
+            const mStand = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.8, 8), brassMatNY); mStand.position.set(mx, 0.58, 0.45);
+            const mDress = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.95, 14), new THREE.MeshStandardMaterial({ color: dressCol, roughness: 0.4 })); mDress.position.set(mx, 1.32, 0.45);
+            const mHead = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfef3c7 })); mHead.position.set(mx, 1.92, 0.45);
+            sf.add(mBase, mStand, mDress, mHead);
+          });
+          // Стойка-вешалка с горизонтальной штангой и 4 висящими вещами на плечиках
+          const rackX = bw * 0.22;
+          const rLegL = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.65, 8), brassMatNY); rLegL.position.set(rackX - 0.65, 0.95, 0.45);
+          const rLegR = rLegL.clone(); rLegR.position.x = rackX + 0.65;
+          const rBar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.36, 8), brassMatNY); rBar.rotation.z = Math.PI / 2; rBar.position.set(rackX, 1.75, 0.45);
+          sf.add(rLegL, rLegR, rBar);
+          [0xfacc15, 0x22c55e, 0xef4444, 0xa855f7].forEach((clCol, ci) => {
+            const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.78, 0.44), new THREE.MeshStandardMaterial({ color: clCol }));
+            cloth.position.set(rackX - 0.42 + ci * 0.28, 1.32, 0.45);
+            sf.add(cloth);
+          });
+        }
+        const shopGlassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.22, metalness: 0.65, roughness: 0.08, depthWrite: false });
+        const winBack = new THREE.Mesh(new THREE.PlaneGeometry(bw * 0.86, 3.45), shopGlassMat);
+        winBack.position.set(0, 1.85, 0.98);
+        sf.add(nicheBox, nicheBackWall);
+
 
 
         const awning = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.92, 0.22, 1.35), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xb91c1c : 0x15803d, roughness: 0.7 }));
@@ -1247,11 +1290,12 @@
           // Главная каменная крепостная стена Измаила (z = -11, высота 4.2м, ширина 34м)
           const fortWall = new THREE.Mesh(new THREE.BoxGeometry(34, wallTopY, 4.4), aWallMat);
           fortWall.position.set(0, wallTopY / 2, -11);
-          // Центральная башня крепости Измаил с конусной крышей и полумесяцем
-          const towerBody = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 7.2, 16), aWallMat);
-          towerBody.position.set(0, 3.6, -13.5);
-          const towerRoof = new THREE.Mesh(new THREE.ConeGeometry(4.0, 2.6, 16), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.7 }));
-          towerRoof.position.set(0, 8.5, -13.5);
+          // Центральная башня крепости Измаил сдвинута назад (z = -15.0), чтобы оставить широкий проход по стене
+          const towerBody = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.3, 7.2, 16), aWallMat);
+          towerBody.position.set(0, 3.6, -15.0);
+          const towerRoof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 2.4, 16), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.7 }));
+          towerRoof.position.set(0, 8.4, -15.0);
+
           arenaGroup.add(fortWall, towerBody, towerRoof);
           // Зубцы и бойницы по верхнему краю стены и башни
           for (let bx = -16; bx <= 16; bx += 2.0) {
@@ -1989,8 +2033,9 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           const lx = nx - 120, lz = nz - 120;
           if (Math.abs(lx) > 20.0 || Math.abs(lz) > 20.0) return false;
           if (window._izmailMode) {
-            // Башня крепости (x = 0, z = -13.5, радиус 4.1 м) непроходима на любой высоте
-            if (Math.hypot(lx, lz + 13.5) < 4.15) return false;
+            // Башня крепости (x = 0, z = -15.0, радиус 2.6 м) оставляет широкий проход 3.8 м по стене
+            if (Math.hypot(lx, lz + 15.0) < 2.6) return false;
+
             // Сама крепостная стена (|x| < 17.2, z от -13.2 до -8.8) непроходима снизу, если игрок не на лестнице и не наверху стены
             const onLadX = Math.abs(lx + 7.5) < 1.35 || Math.abs(lx - 7.5) < 1.35;
             if (Math.abs(lx) < 17.2 && lz >= -13.2 && lz <= -8.8 && player.y < 3.6 && !onLadX) return false;
@@ -2986,14 +3031,16 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             ? { file: 'Suit.gltf', coatCol: 0x16a34a, beltCol: 0xffffff, collarCol: 0xef4444, whitePants: true, hat: 'shako_1812' }
             : { file: 'Suit.gltf', coatCol: 0x16a34a, beltCol: 0xef4444, collarCol: 0xef4444, hat: 'tricorne' });
         const enSkin = team === 'humans' ? (enemySkinByMap[mapId] || enemySkinByMap.poltava) : ruEnemySkin;
-        [[-14, -14], [0, -16], [14, -14], [-12, -2], [12, -2], [0, -8]].forEach(([ox, oz], idx) => {
+        const spawnCoords = mapId === 'izmail'
+          ? [[-11, -11.0], [-4, -11.0], [4, -11.0], [11, -11.0], [-10, -2.5], [10, -2.5]]
+          : [[-14, -14], [0, -16], [14, -14], [-12, -2], [12, -2], [0, -8]];
+        spawnCoords.forEach(([ox, oz], idx) => {
           const em = new THREE.Group();
           applyArenaSkin(enSkin, em);
-          const onWallSpawn = (mapId === 'izmail' && team === 'humans' && idx < 4);
-          const spawnX = onWallSpawn ? (-11 + idx * 7.3) : ox;
-          const spawnZ = onWallSpawn ? -11.0 : oz;
+          const onWallSpawn = (mapId === 'izmail' && idx < 4);
           const spawnY = onWallSpawn ? 4.28 : 0.08;
-          em.position.set(120 + spawnX, spawnY, 120 + spawnZ);
+          em.position.set(120 + ox, spawnY, 120 + oz);
+
           const hpBar = makeHpBarSprite();
           hpBar.position.set(0, 2.45, 0);
           em.add(hpBar);
