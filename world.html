@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">               
+<html lang="ru">                
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -267,12 +267,8 @@
       const puddle2 = g.createRadialGradient(400, 390, 4, 400, 390, 48);
       puddle2.addColorStop(0, 'rgba(251,191,36,0.18)'); puddle2.addColorStop(1, 'rgba(251,191,36,0)');
       g.fillStyle = puddle2; g.fillRect(350, 340, 100, 100);
-      // Аккуратная пешеходная зебра без разметки под столиками
-      g.fillStyle = 'rgba(250,249,245,0.65)';
-      for (let z = 208; z < 304; z += 22) {
-        g.fillRect(164, z, 26, 8); g.fillRect(322, z, 26, 8);
-      }
       const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(3, 3);
+
       return tx;
     }
     function makeBumpTex() {
@@ -296,30 +292,30 @@
     function makeSignTex(line1, line2, bgCol, borderCol) {
       const key = line1 + '|' + (line2 || '');
       if (_signCache[key]) return _signCache[key];
-      const c = document.createElement('canvas'); c.width = 640; c.height = 240;
-
+      const c = document.createElement('canvas'); c.width = 640; c.height = 280;
       const g = c.getContext('2d');
-      g.fillStyle = '#0284C7'; g.fillRect(0, 0, 640, 240);
-      g.strokeStyle = '#FFFFFF'; g.lineWidth = 10; g.strokeRect(10, 10, 620, 220);
+      g.fillStyle = '#0369A1'; g.fillRect(0, 0, 640, 280);
+      g.shadowColor = '#7DD3FC'; g.shadowBlur = 18;
+      g.strokeStyle = '#FFFFFF'; g.lineWidth = 10; g.strokeRect(12, 12, 616, 256);
       g.textAlign = 'center'; g.textBaseline = 'middle';
       const drawTallFit = (txt, y, maxH, scaleY) => {
         if (!txt) return;
         g.save();
         g.font = `900 ${maxH}px system-ui, sans-serif`;
         const w = g.measureText(txt).width;
-        const scaleX = w > 580 ? 580 / w : 1;
+        const scaleX = w > 570 ? 570 / w : 1;
         g.translate(320, y);
         g.scale(scaleX, scaleY);
-        g.fillStyle = '#075985';
-        g.fillText(txt, 2, 3);
+        g.shadowColor = '#38BDF8'; g.shadowBlur = 14;
         g.fillStyle = '#FFFFFF';
         g.fillText(txt, 0, 0);
         g.restore();
       };
-      drawTallFit(line1, line2 ? 84 : 122, 46, 1.32);
-      drawTallFit(line2, 168, 34, 1.24);
+      drawTallFit(line1, line2 ? 96 : 140, 48, 1.65);
+      drawTallFit(line2, 198, 34, 1.5);
       return (_signCache[key] = new THREE.CanvasTexture(c));
     }
+
 
 
     function makeCrosswalkSignTex() {
@@ -649,10 +645,8 @@
       }
 
 
-      // Густой зелёный бульвар из 34 пышных 3D-деревьев вдоль всех проспектов и переулков
+      // Зелёные деревья только по внешнему периметру (свободный проход у ресторана и клуба)
       [
-        [-14.5, -22], [-14.5, -13], [-14.5, -7], [-14.5, 6], [-14.5, 12], [-14.5, 22],
-        [14.5, -22],  [14.5, -13],  [14.5, -7],  [14.5, 6],  [14.5, 12],  [14.5, 22],
         [-29.5, -16], [-29.5, -6],  [-29.5, 6],  [-29.5, 16],
         [29.5, -16],  [29.5, -6],   [29.5, 6],   [29.5, 16],
         [-5.5, -20.5], [5.5, -20.5], [-16.5, -26], [16.5, -26],
@@ -660,6 +654,7 @@
       ].forEach(([dx, dz], idx) => {
         spawn3DTree(dx, dz, idx % 2 === 0);
       });
+
 
       // === ВИНТАЖНЫЙ НЬЮ-ЙОРК 1960-Х (3–7 ЭТАЖЕЙ ВОКРУГ ПЛОЩАДИ, КАРНИЗЫ, БАЛЮСТРАДЫ, ПОЖАРНЫЕ КОЛОНКИ) ===
       const towers = [
@@ -728,8 +723,9 @@
         counter3D.position.set(0, 0.52, -0.1);
         const awning = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.92, 0.22, 1.35), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xb91c1c : 0x15803d, roughness: 0.7 }));
         awning.position.set(0, 3.85, 0.65); awning.rotation.x = 0.28;
-        const topSign = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.94, 0.78, 0.24), new THREE.MeshBasicMaterial({ map: makeSignTex(ruT, jpT, '#1c1917', col) }));
-        topSign.position.set(0, 4.55, 0.14);
+        const topSign = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.96, 1.55, 0.26), new THREE.MeshBasicMaterial({ map: makeSignTex(ruT, jpT) }));
+        topSign.position.set(0, 4.95, 0.14);
+
         sf.add(winBack, counter3D, awning, topSign);
         scene.add(sf);
         if (Math.abs(bx) === 22) {
@@ -751,7 +747,9 @@
           bench.add(seat, backB, leg1, leg2);
           bench.position.set(sx, 0, bz + 1.4);
           scene.add(bench);
-          propColliders.push({ x: sx, z: bz + 1.4, hx: 0.65, hz: 1.35 });
+          propColliders.push({ x: sx, z: bz + 1.4, hx: 1.05, hz: 1.65 });
+          window._propColliders = propColliders;
+
           // Красная чугунная пожарная колонка (гидрант Нью-Йорка 1960-х) у перекрёстка
           if (bz === -16 || bz === 16) {
             const hxPos = sx < 0 ? -7.2 : 7.2, hzPos = bz < 0 ? -11.5 : 11.5;
@@ -764,9 +762,9 @@
             scene.add(hyd);
             propColliders.push({ x: hxPos, z: hzPos, hx: 0.4, hz: 0.4 });
           }
-          spawn3DTree(sx, bz + 4.4, i % 2 === 1);
         }
       });
+
       if (window._balCoords && window._balCoords.length) {
         const balInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.14, 0.72, 6), stoneMatNY, window._balCoords.length);
         const dummyB = new THREE.Object3D();
@@ -780,19 +778,9 @@
 
       const bridge = new THREE.Mesh(new THREE.BoxGeometry(36, 2.4, 3.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 }));
       bridge.position.set(0, 18, 0); scene.add(bridge);
-      // Бордюры, знаки «Пешеходный переход» и указатели улиц на перекрёстках
       const curbMat = new THREE.MeshStandardMaterial({ color: 0x64748B });
-      [[-5.8, -10.5], [5.8, -10.5], [-5.8, 10.5], [5.8, 10.5]].forEach(([cx, cz]) => {
-        const curb = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.16, 9.5), curbMat);
-        curb.position.set(cx, 0.08, cz); scene.add(curb);
-      });
-      const cwTex = makeCrosswalkSignTex();
-      [[-5.6, -5.8], [5.6, 5.8]].forEach(([px, pz]) => {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.8), curbMat); pole.position.set(px, 1.4, pz);
-        const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.65), new THREE.MeshBasicMaterial({ map: cwTex, side: THREE.DoubleSide })); sign.position.set(px, 2.65, pz);
-        scene.add(pole, sign);
-      });
       [
+
         [-6.2, -5.8, 'ПЛОЩАДЬ САЛАВАТА ЮЛАЕВА', '← ул. Заки Валиди • ул. Ленина →'],
         [6.2, 5.8, 'ПРОСПЕКТ ОКТЯБРЯ • ӨФӨ', '← Набережная Агидели • Планетарий →']
       ].forEach(([ux, uz, t1, t2]) => {
@@ -880,7 +868,8 @@
       statue.add(hTorso, hNeck, hHead, hTail, sCoat, sHead, sHat, sArmUp, whip, sabre);
       salavatHill.add(greenMound, graniteBase1, graniteBase2, spotLightRing, statue);
       scene.add(salavatHill);
-      propColliders.push({ x: 0, z: 39.5, hx: 8.5, hz: 8.5 });
+      window._salavatHill = { x: 0, z: 39.5, r: 13.8 };
+
 
 
 
@@ -1892,12 +1881,14 @@
 
 
       player = { x: 0, z: 11, y: 0 }; let lastMc = 0; updHud();
-      const solidObjs = [{ x: 0, z: 0, r: 2.65 }, { x: 0, z: -9, r: 2.1 }, { x: -1.8, z: 5.2, r: 0.9 }, { x: -0.9, z: 5.4, r: 0.9 }, { x: -12.5, z: -2.2, r: 1.2 }, { x: -12.5, z: 2.2, r: 1.2 }];
-      [-13, 0, 13].forEach(bz => {
-        [-12.6, 12.6].forEach(sx => {
-          solidObjs.push({ x: sx, z: bz + 1.4, r: 1.15 }, { x: sx, z: bz + 3.8, r: 0.85 });
-        });
-      });
+      const solidObjs = [
+        { x: 0, z: 0, r: 2.85 },
+        { x: 0, z: -9, r: 2.1 },
+        { x: -12.5, z: -2.2, r: 1.1 },
+        { x: -12.5, z: 2.2, r: 1.1 },
+        { x: 0, z: 39.5, r: 13.8 }
+      ];
+
       window.exitArena = function () {
         if (!inArena) return;
         inArena = false;
@@ -2627,12 +2618,15 @@
             w.tx = (Math.random() - 0.5) * 21; w.tz = (Math.random() - 0.5) * 23;
           } else {
             const nxW = w.m.position.x + (dx / dist) * w.sp, nzW = w.m.position.z + (dz / dist) * w.sp;
-            if (Math.hypot(nxW - player.x, nzW - player.z) < 1.1 || solidObjs.some(o => Math.hypot(o.x - nxW, o.z - nzW) < o.r)) {
-              w.tx = (Math.random() - 0.5) * 20; w.tz = (Math.random() - 0.5) * 22;
+            const hitProp = (window._propColliders || []).some(p => Math.abs(nxW - p.x) < p.hx + 0.55 && Math.abs(nzW - p.z) < p.hz + 0.55);
+            const hitBuild = buildingBoxes.some(b => Math.abs(nxW - b.x) < b.half + 0.65 && Math.abs(nzW - b.z) < b.half + 0.65);
+            if (Math.hypot(nxW - player.x, nzW - player.z) < 1.1 || solidObjs.some(o => Math.hypot(o.x - nxW, o.z - nzW) < o.r) || hitProp || hitBuild) {
+              w.tx = (Math.random() - 0.5) * 18; w.tz = (Math.random() - 0.5) * 20;
             } else {
               w.m.position.x = nxW; w.m.position.z = nzW; w.m.rotation.y = Math.atan2(dx, dz);
             }
           }
+
 
         });
         if (t - lastMc > 100) {
