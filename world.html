@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                               
+<html lang="ru">                                
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -225,18 +225,8 @@
       myBubble = { txt: v, until: performance.now() + 6500 };
       inp.value = ''; setMyStatus('chat');
     }
-    function drawBubble(cx, x, y, txt, st) {
-      cx.fillStyle = st === 'busy' ? '#22C55E' : '#38BDF8';
-      cx.beginPath(); cx.arc(x, y, 5.5, 0, Math.PI * 2); cx.fill();
-      cx.strokeStyle = '#FFF'; cx.lineWidth = 1.5; cx.stroke();
-      if (!txt) return;
-      cx.font = 'bold 12px system-ui';
-      const w = Math.min(220, cx.measureText(txt).width + 20);
-      cx.fillStyle = 'rgba(250,249,245,0.95)';
-      cx.beginPath(); cx.roundRect(x - w / 2, y - 34, w, 24, 12); cx.fill();
-      cx.fillStyle = '#141413'; cx.textAlign = 'center'; cx.fillText(txt.slice(0, 28), x, y - 18);
-    }
     let biome = 'sunset', lastSpoken = '';
+
 
     function speakLine(txt, idx) {
       if (!('speechSynthesis' in window) || lastSpoken === txt || speechSynthesis.speaking) return;
@@ -318,21 +308,8 @@
       drawTallFit(line2, 198, 34, 1.5);
       return (_signCache[key] = new THREE.CanvasTexture(c));
     }
-
-
-
-    function makeCrosswalkSignTex() {
-      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
-      const g = c.getContext('2d');
-      g.fillStyle = '#1D4ED8'; g.fillRect(8, 8, 112, 112);
-      g.strokeStyle = '#FFFFFF'; g.lineWidth = 6; g.strokeRect(10, 10, 108, 108);
-      g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(64, 24); g.lineTo(104, 98); g.lineTo(24, 98); g.closePath(); g.fill();
-      g.fillStyle = '#0F172A'; g.beginPath(); g.arc(64, 52, 6, 0, Math.PI * 2); g.fill();
-      g.fillRect(59, 60, 10, 22); g.fillRect(42, 88, 44, 5);
-      return new THREE.CanvasTexture(c);
-    }
-
     function makeSpaceTex() {
+
       const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
       const g = c.getContext('2d');
       const bg = g.createLinearGradient(0, 0, 0, 512);
@@ -3739,22 +3716,21 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
     onmousemove = e => { if (jDrag) setJoy(e.clientX, e.clientY); };
     onmouseup = stopJoy;
     function openPortals() {
+      const resetState = () => { exitArena(); toggleRoof(false); window._onTrain = false; window._onAirship = false; window._onPlanet = false; window._inPlanetarium = false; inHall = false; if (window._heroSkinAura) window._heroSkinAura.clear(); };
       const pts = [
-        { name: '⚔️ Зал Ратной Славы и Исторические реконструкции', fn: () => openArenaLobby() },
-        { name: 'Площадь Создателей (Голограмма Всадника)', fn: () => { exitArena(); toggleRoof(false); player.x = 0; player.z = 6.5; } },
-
-        { name: 'ул. Кибернетики • Шоурум Клуба (Билеты)', fn: () => { toggleRoof(false); player.x = 8.5; player.z = -11; openVnCard('Шоурум Клуба «Аксис»', 'Здесь авторы открывают свои ночные клубы и концертные залы: задайте цену билета (от 50 до 2 000 Искр), включите генеративную музыку и получайте 85% с продаж!', [{ label: 'Создать свой клуб', fn: backToBook }, { label: 'Осмотреть улицу' }]); } },
-        { name: '🔭 Сквер Площади им. Ленина и Уфимский Планетарий', fn: () => { exitArena(); toggleRoof(false); window._onAirship = false; window._onPlanet = false; window._inPlanetarium = false; if (window._heroSkinAura) window._heroSkinAura.clear(); player.x = 0; player.z = -51; player.y = 0; updHud(); } },
-
-        { name: 'пр. Октября • Ресторан «Башкирский батыр»', fn: () => { exitArena(); toggleRoof(false); player.x = -8.5; player.z = 0; } },
-        { name: 'ул. Реализма • Шоурум MX-Step и Новелл', fn: () => { exitArena(); toggleRoof(false); player.x = 8.5; player.z = 0; } },
-
-        { name: 'Крыша небоскрёба (Высота 60м • Фото)', fn: () => { window._onAirship = false; toggleRoof(true); } },
-        { name: ' Смотровая гондола дирижабля «Агидель» (Полёт над Уфой)', fn: () => { exitArena(); onRoof = false; inHall = false; window._onAirship = true; player.x = window._airship.position.x; player.z = window._airship.position.z; player.y = window._airship.position.y + 0.25; updHud(); } }
+        { name: ' Зал Ратной Славы и Исторические реконструкции', fn: () => { resetState(); player.x = -14.5; player.z = -51.5; player.y = 0; updHud(); } },
+        { name: ' Площадь Создателей (Фонтан «Курай» и Карта Башкортостана 3D)', fn: () => { resetState(); player.x = 0; player.z = 6.5; player.y = 0; updHud(); } },
+        { name: ' Уфа: Соборная мечеть «Ар-Рахим»', fn: () => { resetState(); player.x = -20; player.z = 29; player.y = 0; updHud(); } },
+        { name: ' Уфа: Собор Рождества Богородицы', fn: () => { resetState(); player.x = 20; player.z = 29; player.y = 0; updHud(); } },
+        { name: ' Вокзал «Уфа» → Поезд к Шиханам, Атышу и Шульган-Таш', fn: () => { resetState(); player.x = 38.8; player.z = 0; player.y = 0; updHud(); } },
+        { name: ' Сквер Площади им. Ленина и Уфимский Планетарий', fn: () => { resetState(); player.x = 0; player.z = -51; player.y = 0; updHud(); } },
+        { name: 'пр. Октября • Ресторан «Башкирский батыр»', fn: () => { resetState(); player.x = -8.5; player.z = 0; player.y = 0; updHud(); } },
+        { name: 'Крыша небоскрёба (Высота 60м • Фото)', fn: () => { resetState(); toggleRoof(true); } },
+        { name: ' Смотровая гондола дирижабля «Агидель» (Полёт над Уфой)', fn: () => { resetState(); window._onAirship = true; player.x = window._airship.position.x; player.z = window._airship.position.z; player.y = window._airship.position.y + 0.25; updHud(); } }
       ];
-
-      openVnCard('Порталы Нео-Уфы • Улицы и Шоурумы', 'Мгновенное перемещение по улицам мегаполиса:', pts.map(p => ({ label: p.name, fn: p.fn })).concat([{ label: 'Закрыть' }]));
+      openVnCard('Порталы Уфы и Башкортостана', 'Мгновенное перемещение по ключевым объектам:', pts.map(p => ({ label: p.name, fn: p.fn })).concat([{ label: 'Закрыть' }]));
     }
+
 
     window.toggleBossMode = function (forceState) {
       const el = document.getElementById('boss-stealth');
