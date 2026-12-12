@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                         
+<html lang="ru">                                          
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1287,15 +1287,30 @@
         railLine.position.set(42.5 + rx, 0.22, -2);
         scene.add(railLine);
       });
-      // Тёмно-зелёный 3D-электропоезд «Башкортостан» с жёлтой полосой и окнами
+      // Панорамный тёмно-зелёный 3D-электропоезд «Башкортостан» с прозрачными окнами и салоном
       const trainGrp = new THREE.Group();
-      const trBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.7, 11.5), new THREE.MeshLambertMaterial({ color: 0x14532d })); trBody.position.y = 1.72;
-      const trStripe = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.32, 11.55), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); trStripe.position.y = 1.38;
-      const trWinBand = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.72, 10.2), new THREE.MeshBasicMaterial({ color: 0x0f172a })); trWinBand.position.y = 2.15;
-      const trRoof = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.3, 11.2), new THREE.MeshLambertMaterial({ color: 0x1e293b })); trRoof.position.y = 3.15;
-      const trLabel = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('ПОЕЗД «БАШКОРТОСТАН»', 'ЗАХОДИТЕ И ВЫХОДИТЕ НА СТАНЦИЯХ'), side: THREE.DoubleSide }));
-      trLabel.position.set(-1.16, 2.65, 0); trLabel.rotation.y = -Math.PI / 2;
-      trainGrp.add(trBody, trStripe, trWinBand, trRoof, trLabel);
+      const trGreenMat = new THREE.MeshLambertMaterial({ color: 0x14532d });
+      const trFloor = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.25, 11.5), new THREE.MeshLambertMaterial({ color: 0x1e293b })); trFloor.position.y = 0.5;
+      const trLowerWall = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.85, 11.5), trGreenMat); trLowerWall.position.y = 1.05;
+      const trStripe = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.22, 11.55), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); trStripe.position.y = 1.15;
+      // Прозрачные панорамные окна салона (героя отлично видно внутри)
+      const trGlass = new THREE.Mesh(new THREE.BoxGeometry(2.14, 1.35, 10.8), new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
+      trGlass.position.y = 2.15;
+      // Тёмно-зелёные оконные стойки и торцы вагона
+      [-5.5, -2.7, 0, 2.7, 5.5].forEach(pz => {
+        const postL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, 0.28), trGreenMat); postL.position.set(-1.05, 2.15, pz);
+        const postR = postL.clone(); postR.position.x = 1.05;
+        trainGrp.add(postL, postR);
+      });
+      [-5.65, 5.65].forEach(ez => {
+        const endW = new THREE.Mesh(new THREE.BoxGeometry(2.22, 2.4, 0.2), trGreenMat); endW.position.set(0, 1.8, ez);
+        trainGrp.add(endW);
+      });
+      const trRoof = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.28, 11.6), new THREE.MeshLambertMaterial({ color: 0x1e293b })); trRoof.position.y = 3.0;
+      const trLabel = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.72), new THREE.MeshBasicMaterial({ map: makeSignTex('ПОЕЗД «БАШКОРТОСТАН»', 'ПОСАДКА ПО КНОПКЕ «В ПОЕЗД»'), side: THREE.DoubleSide }));
+      trLabel.position.set(-1.16, 3.45, 0); trLabel.rotation.y = -Math.PI / 2;
+      trainGrp.add(trFloor, trLowerWall, trStripe, trGlass, trRoof, trLabel);
+
       trainGrp.position.set(42.5, 0, 0);
       scene.add(trainGrp);
       // 3 реальные 3D-станции вдоль железной дороги (Торатау, Водопад Атыш, Шульган-Таш)
@@ -2754,21 +2769,6 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           const tr = window._trainObj;
           if (tr.waitTimer > 0) {
             tr.waitTimer--;
-            if (!window._onTrain && Math.abs(player.z - tr.z) < 4.5 && player.x > 41.2 && player.x < 43.9) {
-              window._onTrain = true;
-              player.x = 42.5; player.z = tr.z; player.y = 0.65;
-              updHud();
-            } else if (window._onTrain) {
-              if (player.x > 43.7) {
-                window._onTrain = false;
-                player.x = 44.8; player.y = 0.35;
-                updHud();
-              } else {
-                player.x = 42.5;
-                player.z = Math.max(tr.z - 4.0, Math.min(tr.z + 4.0, player.z));
-                player.y = 0.65;
-              }
-            }
           } else {
             const prevZ = tr.z;
             tr.z += tr.dir * 0.18;
@@ -2784,10 +2784,15 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             tr.m.position.z = tr.z;
             if (window._onTrain) {
               player.z += (tr.z - prevZ);
-              player.x = 42.5; player.y = 0.65;
             }
           }
+          if (window._onTrain) {
+            player.x = 42.5;
+            player.z = Math.max(tr.z - 4.2, Math.min(tr.z + 4.2, player.z));
+            player.y = 0.65;
+          }
         }
+
 
 
 
@@ -3290,10 +3295,11 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         const shakeY = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
 
         if (camShake > 0) camShake = Math.max(0, camShake - 0.025);
-        const camDist = inArena ? 3.5 : 4.2;
-        const camHeight = inArena ? 2.15 : 2.05;
+        const camDist = window._onTrain ? 1.85 : (inArena ? 3.5 : 4.2);
+        const camHeight = window._onTrain ? 1.75 : (inArena ? 2.15 : 2.05);
         let cxPos = player.x + Math.sin(camYaw) * camDist + shakeX;
         let czPos = player.z + Math.cos(camYaw) * camDist;
+
         if (inArena) {
           cxPos = Math.max(99.5, Math.min(140.5, cxPos));
           czPos = Math.max(99.5, Math.min(140.5, czPos));
@@ -3339,15 +3345,33 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         if (t - lastMc > 100) {
           lastMc = t;
           const actBtnEl = document.getElementById('act-btn');
-          if (actBtnEl && inArena) {
-            const nearCn = (window._arenaCannons || []).find(cn => Math.hypot(player.x - cn.wx, player.z - cn.wz) < 2.8);
-            if (nearCn) {
-              const leftSec = nearCn.nextReady ? Math.max(0, (nearCn.nextReady - performance.now()) / 1000) : 0;
-              actBtnEl.textContent = leftSec > 0 ? `ЗАРЯД ${leftSec.toFixed(1)}с` : 'ЯДРО ГОТОВО';
+          if (actBtnEl) {
+            if (inArena) {
+              actBtnEl.style.display = 'block';
+              const nearCn = (window._arenaCannons || []).find(cn => Math.hypot(player.x - cn.wx, player.z - cn.wz) < 2.8);
+              if (nearCn) {
+                const leftSec = nearCn.nextReady ? Math.max(0, (nearCn.nextReady - performance.now()) / 1000) : 0;
+                actBtnEl.textContent = leftSec > 0 ? `ЗАРЯД ${leftSec.toFixed(1)}с` : 'ЯДРО ГОТОВО';
+              } else {
+                actBtnEl.textContent = 'ОГОНЬ';
+              }
+            } else if (window._onTrain) {
+              actBtnEl.style.display = 'block';
+              actBtnEl.textContent = 'ВЫЙТИ';
+            } else if (window._trainObj && Math.hypot(player.x - 42.5, player.z - window._trainObj.z) < 5.5) {
+              actBtnEl.style.display = 'block';
+              actBtnEl.textContent = 'В ПОЕЗД';
+            } else if (window._drivingCar) {
+              actBtnEl.style.display = 'block';
+              actBtnEl.textContent = 'ВЫЙТИ';
+            } else if (!onRoof && !inHall && !window._onAirship && (window._traffic || []).some(tr => Math.hypot(tr.x - player.x, tr.z - player.z) < 3.4)) {
+              actBtnEl.style.display = 'block';
+              actBtnEl.textContent = 'В МАШИНУ';
             } else {
-              actBtnEl.textContent = 'ОГОНЬ';
+              actBtnEl.style.display = 'none';
             }
           }
+
           // Автоматические триггеры при приближении персонажа (без лишних кнопок)
           if (!inArena && !window._autoTrigCd) {
             const modalOpen = document.getElementById('vn-modal').style.display === 'flex';
@@ -3960,7 +3984,7 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
       if (window._onTrain) {
         window._onTrain = false;
         player.x = 44.8; player.y = 0.35;
-        document.getElementById('act-btn').textContent = 'ДЕЙСТВИЕ';
+        document.getElementById('act-btn').style.display = 'none';
         updHud();
         return;
       }
@@ -3971,6 +3995,7 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         updHud();
         return;
       }
+
 
       if (onRoof) {
         openVnCard('Смотровая терраса 50-го этажа', 'Отсюда открывается панорама Уфы и причал дирижабля «Агидель».', [
