@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                   
+<html lang="ru">                                    
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -985,7 +985,6 @@
       salavatHill.add(greenMound, graniteBase1, graniteBase2, spotLightRing, statue);
       scene.add(salavatHill);
       window._salavatHill = { x: 0, z: 39.5, r: 13.8 };
-      propColliders.push({ x: -26, z: 34, hx: 6.2, hz: 6.2 });
       // === СОБОРНАЯ МЕЧЕТЬ «АР-РАХИМ» (УФА • СВОБОДНЫЙ ОБХОД СО ВСЕХ СТОРОН x = -29, z = 36) ===
       const mosqueGrp = new THREE.Group();
       mosqueGrp.position.set(-29, 0, 36);
@@ -3120,22 +3119,25 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             if (window._heroSkinAura) window._heroSkinAura.clear();
             player.x = 0; player.z = -208; player.y = 0.08; updHud();
           // 8. Вход в Соборную мечеть «Ар-Рахим» (x = -29, z = 36) и выход обратно на площадь
-          } else if (!window._inMosque && !window._inChurch && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x + 29, player.z - 36) < 8.4) {
+          } else if (!window._inMosque && !window._inChurch && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x + 29, player.z - 36) < 11.5) {
             window._liftCd = 80; window._inMosque = true; player.x = -220; player.z = 8.5; player.y = 0.08; updHud();
           } else if (window._inMosque && Math.hypot(player.x + 220, player.z - 11.0) < 3.2) {
             window._liftCd = 80; window._inMosque = false; player.x = -20; player.z = 27; player.y = 0; updHud();
           // 9. Вход в Собор Рождества Богородицы (x = 29, z = 36) и выход обратно на площадь
-          } else if (!window._inChurch && !window._inMosque && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x - 29, player.z - 36) < 8.4) {
+          } else if (!window._inChurch && !window._inMosque && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x - 29, player.z - 36) < 11.5) {
             window._liftCd = 80; window._inChurch = true; player.x = 220; player.z = 8.5; player.y = 0.08; updHud();
+
+
           } else if (window._inChurch && Math.hypot(player.x - 220, player.z - 11.0) < 3.2) {
             window._liftCd = 80; window._inChurch = false; player.x = 20; player.z = 27; player.y = 0; updHud();
-          // 10. Автоматическая посадка на дирижабль «Агидель» с восточного края террасы 50-го этажа и сход обратно
-          } else if (onRoof && player.x > -18.4 && Math.abs(player.z) < 2.4 && window._airship) {
+          // 10. Автоматическая посадка на дирижабль «Агидель» с южного края террасы (z > 3.6) и сход обратно
+          } else if (onRoof && player.z > 3.6 && Math.abs(player.x + 22) < 2.4 && window._airship) {
             window._liftCd = 90; onRoof = false; window._onAirship = true;
             player.x = window._airship.position.x; player.z = window._airship.position.z; player.y = window._airship.position.y + 0.25; updHud();
-          } else if (window._onAirship && window._airship && (player.x - window._airship.position.x) < -2.4) {
-            window._liftCd = 90; window._onAirship = false; toggleRoof(true); player.x = -20.5; player.z = 0;
+          } else if (window._onAirship && window._airship && (player.z - window._airship.position.z) < -1.3) {
+            window._liftCd = 90; window._onAirship = false; toggleRoof(true); player.x = -22; player.z = 1.5;
           }
+
         }
         // Плавное автоматическое распахивание створок дверей при приближении персонажа
         if (window._mosqueDoors) {
