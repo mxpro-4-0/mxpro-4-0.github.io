@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                    
+<html lang="ru">                                     
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -918,7 +918,7 @@
       const salavatHill = new THREE.Group();
       salavatHill.position.set(0, 0, 39.5);
       salavatHill.rotation.y = Math.PI;
-      const greenMound = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 13.5, 4.2, 24), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 }));
+      const greenMound = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 13.5, 4.2, 24), new THREE.MeshStandardMaterial({ color: 0x064e3b, roughness: 0.88 }));
       greenMound.position.y = 2.1;
       const graniteBase1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.2, 8.8), new THREE.MeshStandardMaterial({ color: 0x991b1b, bumpMap: roadBump, bumpScale: 0.06, roughness: 0.4 }));
       graniteBase1.position.y = 5.1;
@@ -1014,14 +1014,16 @@
       // === ВНУТРЕННИЙ 3D-ЗАЛ МЕЧЕТИ «АР-РАХИМ» (x = -220, z = 0) С КОВРАМИ И ЧИТАЕМЫМИ СТЕНДАМИ ===
       const mosqueHall = new THREE.Group();
       mosqueHall.position.set(-220, 0, 0);
-      const mhFloor = new THREE.Mesh(new THREE.BoxGeometry(24, 0.2, 26), stoneMatNY); mhFloor.position.y = 0.05;
-      const mhDome = new THREE.Mesh(new THREE.SphereGeometry(14, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xfef9c3, side: THREE.BackSide, roughness: 0.4 }));
-      const mhWalls = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 7.5, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0xfaf9f5, side: THREE.BackSide, roughness: 0.45 }));
+      const mhFloor = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 0.25, 32), stoneMatNY); mhFloor.position.y = 0.05;
+      const mhDome = new THREE.Mesh(new THREE.SphereGeometry(13.8, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xfef3c7, side: THREE.DoubleSide, roughness: 0.45 }));
+      mhDome.position.y = 7.4;
+      const mhWalls = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 7.5, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0xe7e5e4, side: THREE.DoubleSide, roughness: 0.5 }));
       mhWalls.position.y = 3.75;
       // Золотой михраб и люстра под куполом
       const mihrab = new THREE.Mesh(new THREE.BoxGeometry(3.4, 5.2, 0.6), brassMatNY); mihrab.position.set(0, 2.6, -12.6);
       const chandelier = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.14, 10, 28), brassMatNY); chandelier.rotation.x = Math.PI / 2; chandelier.position.set(0, 7.2, 0);
       mosqueHall.add(mhFloor, mhDome, mhWalls, mihrab, chandelier, new THREE.HemisphereLight(0xfef9c3, 0x78350f, 1.45));
+
       // Восточные узорчатые ковры на полу мечети
       const makeCarpetTex = () => {
         const c = document.createElement('canvas'); c.width = 256; c.height = 512;
@@ -1059,16 +1061,17 @@
         { x: 8.5, z: -5.5, rot: -0.45, title: '3. Соборная мечеть «Ар-Рахим» и единство РФ', head: 'СОБОРНАЯ МЕЧЕТЬ «АР-РАХИМ» В УФЕ', lines: ['• Один из крупнейших храмов России', '  и символ духовного наследия Уфы.', '• Вместе с православными храмами мечеть', '  олицетворяет мир и согласие народов.', '• Нажмите «ДЕЙСТВИЕ» перед стендом,', '  чтобы прочитать подробную главу.'], full: 'Сегодня в России действуют тысячи мечетей и исламских университетов. Соборная мечеть «Ар-Рахим» в Уфе является символом мира, добрососедства и духовного согласия народов Республики Башкортостан и всей России.' }
       ];
       window._mosqueBoards.forEach(mb => {
-        const board = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.2), new THREE.MeshBasicMaterial({ map: makeReadableBoard(mb.head, mb.lines), side: THREE.DoubleSide }));
-        board.position.set(mb.x, 2.35, mb.z); board.rotation.y = mb.rot;
-        const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 2.3, 10), brassMatNY);
-        stand.position.set(mb.x, 1.15, mb.z);
-        mosqueHall.add(board, stand);
+        const board = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.1, 0.14), new THREE.MeshBasicMaterial({ map: makeReadableBoard(mb.head, mb.lines) }));
+        board.position.set(mb.x, 2.25, mb.z); board.rotation.y = mb.rot;
+        mosqueHall.add(board);
       });
-      const mhExitSign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), new THREE.MeshBasicMaterial({ map: makeSignTex('ВЫХОД НА ПЛОЩАДЬ УФЫ', 'ШАГНИТЕ К ДВЕРИ ВЫХОДА'), side: THREE.DoubleSide }));
-      mhExitSign.position.set(0, 3.2, 11.2);
-      mosqueHall.add(mhExitSign);
+      const mhExitFrame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.8, 0.45), brassMatNY); mhExitFrame.position.set(0, 1.9, 12.6);
+      const mhExitDoor = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.4, 0.52), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); mhExitDoor.position.set(0, 1.75, 12.6);
+      const mhExitSign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.2), new THREE.MeshBasicMaterial({ map: makeSignTex('ВЫХОД НА ПЛОЩАДЬ УФЫ', 'ШАГНИТЕ В ДВЕРЬ ВЫХОДА'), side: THREE.DoubleSide }));
+      mhExitSign.position.set(0, 4.55, 12.2); mhExitSign.rotation.y = Math.PI;
+      mosqueHall.add(mhExitFrame, mhExitDoor, mhExitSign);
       scene.add(mosqueHall);
+
 
       // === СОБОР РОЖДЕСТВА БОГОРОДИЦЫ (УФА • СВОБОДНЫЙ ОБХОД СО ВСЕХ СТОРОН x = 29, z = 36) ===
       const churchGrp = new THREE.Group();
@@ -1102,10 +1105,12 @@
       // === ВНУТРЕННИЙ 3D-ЗАЛ СОБОРА РОЖДЕСТВА БОГОРОДИЦЫ (x = 220, z = 0) СО СВЕЧАМИ И СТЕНДАМИ ===
       const churchHall = new THREE.Group();
       churchHall.position.set(220, 0, 0);
-      const chFloor = new THREE.Mesh(new THREE.BoxGeometry(24, 0.2, 26), stoneMatNY); chFloor.position.y = 0.05;
-      const chDome = new THREE.Mesh(new THREE.SphereGeometry(14, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, side: THREE.BackSide, roughness: 0.4 }));
-      const chWalls = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 7.5, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0xfaf9f5, side: THREE.BackSide, roughness: 0.45 }));
+      const chFloor = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 0.25, 32), stoneMatNY); chFloor.position.y = 0.05;
+      const chDome = new THREE.Mesh(new THREE.SphereGeometry(13.8, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xbae6fd, side: THREE.DoubleSide, roughness: 0.45 }));
+      chDome.position.y = 7.4;
+      const chWalls = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 7.5, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0xf5f5f4, side: THREE.DoubleSide, roughness: 0.5 }));
       chWalls.position.y = 3.75;
+
       // Золотой алтарный иконостас
       const iconostasis = new THREE.Mesh(new THREE.BoxGeometry(8.5, 5.6, 0.5), brassMatNY); iconostasis.position.set(0, 2.8, -11.5);
       const iconCenter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.8, 0.56), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 })); iconCenter.position.set(0, 2.6, -11.45);
@@ -1131,26 +1136,60 @@
         { x: 8.5, z: -4.5, rot: -0.45, title: '3. Мир и добрососедство народов РФ', head: 'СОГЛАСИЕ КОНФЕССИЙ В РОССИИ', lines: ['• Веками православные соборы и мечети', '  стоят рядом на земле Башкортостана.', '• Взаимоуважение традиций укрепляет', '  единство и мир всех народов России.', '• Нажмите «ДЕЙСТВИЕ» перед стендом,', '  чтобы прочитать подробный рассказ.'], full: 'Веками православные храмы и мечети стоят рядом на земле Башкортостана, укрепляя взаимоуважение, семейные ценности, милосердие и общую историю народов России.' }
       ];
       window._churchBoards.forEach(cb => {
-        const board = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.2), new THREE.MeshBasicMaterial({ map: makeReadableBoard(cb.head, cb.lines), side: THREE.DoubleSide }));
-        board.position.set(cb.x, 2.35, cb.z); board.rotation.y = cb.rot;
-        const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 2.3, 10), brassMatNY);
-        stand.position.set(cb.x, 1.15, cb.z);
-        churchHall.add(board, stand);
+        const board = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.1, 0.14), new THREE.MeshBasicMaterial({ map: makeReadableBoard(cb.head, cb.lines) }));
+        board.position.set(cb.x, 2.25, cb.z); board.rotation.y = cb.rot;
+        churchHall.add(board);
       });
-      const chExitSign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), new THREE.MeshBasicMaterial({ map: makeSignTex('ВЫХОД НА ПЛОЩАДЬ УФЫ', 'ШАГНИТЕ К ДВЕРИ ВЫХОДА'), side: THREE.DoubleSide }));
-      chExitSign.position.set(0, 3.2, 11.2);
-      churchHall.add(chExitSign);
+      const chExitFrame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.8, 0.45), brassMatNY); chExitFrame.position.set(0, 1.9, 12.6);
+      const chExitDoor = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.4, 0.52), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); chExitDoor.position.set(0, 1.75, 12.6);
+      const chExitSign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.2), new THREE.MeshBasicMaterial({ map: makeSignTex('ВЫХОД НА ПЛОЩАДЬ УФЫ', 'ШАГНИТЕ В ДВЕРЬ ВЫХОДА'), side: THREE.DoubleSide }));
+      chExitSign.position.set(0, 4.55, 12.2); chExitSign.rotation.y = Math.PI;
+      churchHall.add(chExitFrame, chExitDoor, chExitSign);
       scene.add(churchHall);
-      // Имам в зелёном кафтане и белом тюрбаном внутри мечети «Ар-Рахим» (x = -217.2, z = -3.5)
+
+      const addFaceAndHands = (grp, sleeveCol, beardLen) => {
+        const skinM = new THREE.MeshStandardMaterial({ color: 0xfde6d8, roughness: 0.45 });
+        const slvM = new THREE.MeshStandardMaterial({ color: sleeveCol, roughness: 0.55 });
+        const greyHairM = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.75 });
+        const eyeW = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const eyeP = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+        [-0.07, 0.07].forEach(ex => {
+          const w = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), eyeW); w.position.set(ex, 1.74, 0.175);
+          const p = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), eyeP); p.position.set(ex, 1.74, 0.195);
+          const brow = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.016, 0.02), greyHairM); brow.position.set(ex, 1.79, 0.185);
+          grp.add(w, p, brow);
+        });
+        // Седые усы и окладистая седая борода
+        const mustache = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.026, 0.04), greyHairM);
+        mustache.position.set(0, 1.65, 0.19);
+        const beard = new THREE.Mesh(new THREE.ConeGeometry(0.12, beardLen || 0.28, 12), greyHairM);
+        beard.rotation.x = Math.PI;
+        beard.position.set(0, 1.62 - (beardLen || 0.28) * 0.45, 0.14);
+        grp.add(mustache, beard);
+        [-0.33, 0.33].forEach(ax => {
+          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.58, 12), slvM);
+          arm.position.set(ax, 1.18, 0.06); arm.rotation.x = -0.22; arm.rotation.z = ax < 0 ? 0.12 : -0.12;
+          const hand = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), skinM);
+          hand.position.set(ax * 1.08, 0.88, 0.13);
+          grp.add(arm, hand);
+        });
+      };
+      // Имам в зелёном кафтане, накидке с золотой каймой и белом тюрбане внутри мечети «Ар-Рахим»
       const imamMesh = new THREE.Group();
       const imRobe = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.42, 1.48, 16), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.55 })); imRobe.position.y = 0.76;
+      const imCloak = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.5, 1.38, 18, 1, true, Math.PI * 0.65, Math.PI * 1.7), new THREE.MeshStandardMaterial({ color: 0x166534, side: THREE.DoubleSide, roughness: 0.5 }));
+      imCloak.position.set(0, 0.82, -0.02);
+      const imTrimL = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.38, 0.04), brassMatNY); imTrimL.position.set(-0.26, 0.82, 0.24); imTrimL.rotation.z = 0.09;
+      const imTrimR = imTrimL.clone(); imTrimR.position.x = 0.26; imTrimR.rotation.z = -0.09;
       const imBelt = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.035, 8, 20), brassMatNY); imBelt.rotation.x = Math.PI / 2; imBelt.position.y = 1.02;
       const imHead = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfde6d8, roughness: 0.45 })); imHead.position.y = 1.72;
       const imTurban = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.095, 12, 20), new THREE.MeshBasicMaterial({ color: 0xffffff })); imTurban.rotation.x = Math.PI / 2; imTurban.position.y = 1.88;
       const imCap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.16, 14), new THREE.MeshBasicMaterial({ color: 0xffffff })); imCap.position.y = 1.94;
-      imamMesh.add(imRobe, imBelt, imHead, imTurban, imCap);
+      imamMesh.add(imRobe, imCloak, imTrimL, imTrimR, imBelt, imHead, imTurban, imCap);
+      addFaceAndHands(imamMesh, 0x15803d, 0.26);
       imamMesh.position.set(-217.2, 0.15, -3.5);
       scene.add(imamMesh);
+
       // Священник в чёрной рясе, камилавке и с золотым крестом на груди внутри Собора Богородицы (x = 222.8, z = -3.5)
       const priestMesh = new THREE.Group();
       const prRobe = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.44, 1.5, 16), new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.6 })); prRobe.position.y = 0.76;
@@ -1159,8 +1198,10 @@
       const prCrossV = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.28, 0.04), brassMatNY); prCrossV.position.set(0, 1.24, 0.29);
       const prCrossH = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.04), brassMatNY); prCrossH.position.set(0, 1.3, 0.29);
       priestMesh.add(prRobe, prHead, prHat, prCrossV, prCrossH);
+      addFaceAndHands(priestMesh, 0x09090b, 0.32);
       priestMesh.position.set(222.8, 0.15, -3.5);
       scene.add(priestMesh);
+
       window._templeNpcs = [
         { name: 'Имам мечети «Ар-Рахим»', mesh: imamMesh, x: -217.2, z: -3.5, room: 'mosque', line: 'Салям аллейкум! мир вам! добро пожаловать!' },
         { name: 'Священник Собора Богородицы', mesh: priestMesh, x: 222.8, z: -3.5, room: 'church', line: 'Мир вам, да пребудем все мы с Господом!' }
@@ -3238,19 +3279,8 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
                 } else if (!nearZone) {
                   window._lastAutoZone = '';
                 }
-              } else if (window._inMosque) {
-                const nearB = (window._mosqueBoards || []).find(b => Math.hypot((player.x + 220) - b.x, player.z - b.z) < 3.3);
-                const zKey = nearB ? nearB.title : '';
-                if (zKey && window._lastAutoZone !== zKey) {
-                  window._lastAutoZone = zKey; window._autoTrigCd = 50; openVnCard(nearB.title, nearB.full, [{ label: 'Продолжить осмотр зала' }]);
-                } else if (!zKey) window._lastAutoZone = '';
-              } else if (window._inChurch) {
-                const nearC = (window._churchBoards || []).find(b => Math.hypot((player.x - 220) - b.x, player.z - b.z) < 3.3);
-                const zKey = nearC ? nearC.title : '';
-                if (zKey && window._lastAutoZone !== zKey) {
-                  window._lastAutoZone = zKey; window._autoTrigCd = 50; openVnCard(nearC.title, nearC.full, [{ label: 'Продолжить осмотр храма' }]);
-                } else if (!zKey) window._lastAutoZone = '';
               }
+
             }
           }
           if (window._autoTrigCd > 0) window._autoTrigCd--;
