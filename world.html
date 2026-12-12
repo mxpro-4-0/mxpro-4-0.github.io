@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                       
+<html lang="ru">                                        
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -652,10 +652,11 @@
         if (!window._treeInstances || !window._treeInstances.length) return;
         const cnt = window._treeInstances.length;
         const trunkInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.28, 2.4, 8), new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 }), cnt);
-        const crownInst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.65, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65 }), cnt);
+        const crownInst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.65, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), cnt);
         const dummy = new THREE.Object3D();
-        const colSakura = new THREE.Color(0xf9a8d4), colGreen = new THREE.Color(0x22c55e);
-        const pineMat = new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.85 });
+        const colSakura = new THREE.Color(0xf472b6), colGreen = new THREE.Color(0x16a34a);
+        const pineMat = new THREE.MeshLambertMaterial({ color: 0x0d7a3e });
+
         const pineGeo1 = new THREE.ConeGeometry(1.45, 2.1, 10);
         const pineGeo2 = new THREE.ConeGeometry(1.1, 1.8, 10);
         const pineGeo3 = new THREE.ConeGeometry(0.72, 1.4, 10);
@@ -918,7 +919,7 @@
       const salavatHill = new THREE.Group();
       salavatHill.position.set(0, 0, 39.5);
       salavatHill.rotation.y = Math.PI;
-      const greenMound = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 13.5, 4.2, 24), new THREE.MeshStandardMaterial({ color: 0x064e3b, roughness: 0.88 }));
+      const greenMound = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 13.5, 4.2, 24), new THREE.MeshLambertMaterial({ color: 0x0a4f1c }));
       greenMound.position.y = 2.1;
       const graniteBase1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.2, 8.8), new THREE.MeshStandardMaterial({ color: 0x991b1b, bumpMap: roadBump, bumpScale: 0.06, roughness: 0.4 }));
       graniteBase1.position.y = 5.1;
@@ -1017,42 +1018,44 @@
       const makeMosqueWallTex = () => {
         const c = document.createElement('canvas'); c.width = 512; c.height = 256;
         const g = c.getContext('2d');
-        g.fillStyle = '#d6c7b2'; g.fillRect(0, 0, 512, 256);
-        g.fillStyle = '#065f46'; g.fillRect(0, 175, 512, 81);
-        g.fillStyle = '#d97706'; g.fillRect(0, 170, 512, 8);
+        g.fillStyle = '#8c7a65'; g.fillRect(0, 0, 512, 256);
+        g.fillStyle = '#064e3b'; g.fillRect(0, 175, 512, 81);
+        g.fillStyle = '#b45309'; g.fillRect(0, 170, 512, 6);
         for (let x = 32; x < 512; x += 64) {
-          g.strokeStyle = '#047857'; g.lineWidth = 5;
+          g.strokeStyle = '#065f46'; g.lineWidth = 4;
           g.beginPath(); g.arc(x, 95, 22, Math.PI, 0); g.lineTo(x + 22, 165); g.lineTo(x - 22, 165); g.closePath(); g.stroke();
         }
         const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(6, 1);
         return tx;
       };
-      const mhFloor = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 0.2, 32), new THREE.MeshLambertMaterial({ color: 0x78350f })); mhFloor.position.y = 0.05;
-      const mhDome = new THREE.Mesh(new THREE.SphereGeometry(13.8, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x064e3b, side: THREE.BackSide }));
+      const mhFloor = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 0.2, 32), new THREE.MeshLambertMaterial({ color: 0x5c4033 })); mhFloor.position.y = 0.05;
+      const mhDome = new THREE.Mesh(new THREE.SphereGeometry(13.8, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x064e3b, side: THREE.BackSide }));
       mhDome.position.y = 7.4;
-      const mhWalls = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 7.5, 32, 1, true), new THREE.MeshBasicMaterial({ map: makeMosqueWallTex(), side: THREE.BackSide }));
+      const mhWalls = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 7.5, 32, 1, true), new THREE.MeshLambertMaterial({ map: makeMosqueWallTex(), side: THREE.BackSide }));
       mhWalls.position.y = 3.75;
-      const mihrab = new THREE.Mesh(new THREE.BoxGeometry(3.4, 5.2, 0.6), new THREE.MeshLambertMaterial({ color: 0xd97706 })); mihrab.position.set(0, 2.6, -12.6);
-      const chandelier = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.14, 10, 28), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); chandelier.rotation.x = Math.PI / 2; chandelier.position.set(0, 7.2, 0);
-      mosqueHall.add(mhFloor, mhDome, mhWalls, mihrab, chandelier, new THREE.HemisphereLight(0xfef3c7, 0x451a03, 1.35));
+      const mihrab = new THREE.Mesh(new THREE.BoxGeometry(3.8, 5.4, 0.6), new THREE.MeshLambertMaterial({ color: 0x064e3b })); mihrab.position.set(0, 2.7, -12.6);
+      const mihrabFrame = new THREE.Mesh(new THREE.BoxGeometry(4.1, 5.6, 0.45), new THREE.MeshLambertMaterial({ color: 0xb45309 })); mihrabFrame.position.set(0, 2.8, -12.72);
+      const chandelier = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.12, 10, 28), new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.7, roughness: 0.3 })); chandelier.rotation.x = Math.PI / 2; chandelier.position.set(0, 7.2, 0);
+      mosqueHall.add(mhFloor, mhDome, mhWalls, mihrabFrame, mihrab, chandelier, new THREE.HemisphereLight(0xfde68a, 0x292524, 1.15));
       const makeCarpetTex = () => {
         const c = document.createElement('canvas'); c.width = 256; c.height = 512;
         const g = c.getContext('2d');
-        g.fillStyle = '#991b1b'; g.fillRect(0, 0, 256, 512);
-        g.strokeStyle = '#facc15'; g.lineWidth = 14; g.strokeRect(14, 14, 228, 484);
-        g.strokeStyle = '#fef3c7'; g.lineWidth = 6; g.strokeRect(32, 32, 192, 448);
+        g.fillStyle = '#6b141a'; g.fillRect(0, 0, 256, 512);
+        g.strokeStyle = '#b45309'; g.lineWidth = 12; g.strokeRect(14, 14, 228, 484);
+        g.strokeStyle = '#d6c7b2'; g.lineWidth = 4; g.strokeRect(32, 32, 192, 448);
         for (let y = 70; y < 440; y += 72) {
-          g.fillStyle = '#15803d'; g.beginPath(); g.moveTo(128, y); g.lineTo(176, y + 32); g.lineTo(128, y + 64); g.lineTo(80, y + 32); g.closePath(); g.fill();
-          g.strokeStyle = '#facc15'; g.lineWidth = 4; g.stroke();
+          g.fillStyle = '#065f46'; g.beginPath(); g.moveTo(128, y); g.lineTo(176, y + 32); g.lineTo(128, y + 64); g.lineTo(80, y + 32); g.closePath(); g.fill();
+          g.strokeStyle = '#b45309'; g.lineWidth = 3; g.stroke();
         }
         return new THREE.CanvasTexture(c);
       };
       const carpetTex = makeCarpetTex();
       [-4.8, 0, 4.8].forEach(cx => {
-        const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 16.5), new THREE.MeshBasicMaterial({ map: carpetTex }));
+        const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 16.5), new THREE.MeshLambertMaterial({ map: carpetTex }));
         rug.rotation.x = -Math.PI / 2; rug.position.set(cx, 0.18, -1.5);
         mosqueHall.add(rug);
       });
+
 
       // Крупные, чёткие и удобочитаемые стенды истории ислама в России (крупный шрифт на контрастном фоне)
       const makeReadableBoard = (head, lines) => {
@@ -1076,12 +1079,22 @@
         board.position.set(mb.x, 2.25, mb.z); board.rotation.y = mb.rot;
         mosqueHall.add(board);
       });
-      const mhExitFrame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.8, 0.45), brassMatNY); mhExitFrame.position.set(0, 1.9, 12.6);
-      const mhExitDoor = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.4, 0.52), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); mhExitDoor.position.set(0, 1.75, 12.6);
-      const mhExitSign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.2), new THREE.MeshBasicMaterial({ map: makeSignTex('ВЫХОД НА ПЛОЩАДЬ УФЫ', 'ШАГНИТЕ В ДВЕРЬ ВЫХОДА'), side: THREE.DoubleSide }));
-      mhExitSign.position.set(0, 4.55, 12.2); mhExitSign.rotation.y = Math.PI;
-      mosqueHall.add(mhExitFrame, mhExitDoor, mhExitSign);
+      const buildTempleExitDoor = (grp) => {
+        const archPillarL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 3.6, 0.5), stoneMatNY); archPillarL.position.set(-1.55, 1.8, 12.7);
+        const archPillarR = archPillarL.clone(); archPillarR.position.x = 1.55;
+        const archTop = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.24, 10, 24, Math.PI), brassMatNY); archTop.position.set(0, 3.55, 12.7);
+        const woodDoorMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.55 });
+        const leafL = new THREE.Mesh(new THREE.BoxGeometry(1.32, 3.45, 0.22), woodDoorMat); leafL.position.set(-0.68, 1.72, 12.75);
+        const leafR = leafL.clone(); leafR.position.x = 0.68;
+        const handleL = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 8, 16), brassMatNY); handleL.position.set(-0.18, 1.55, 12.6);
+        const handleR = handleL.clone(); handleR.position.x = 0.18;
+        const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('ВЫХОД НА ПЛОЩАДЬ УФЫ', 'ПОДОЙДИТЕ К ДВЕРИ'), side: THREE.DoubleSide }));
+        sign.position.set(0, 5.45, 12.5); sign.rotation.y = Math.PI;
+        grp.add(archPillarL, archPillarR, archTop, leafL, leafR, handleL, handleR, sign);
+      };
+      buildTempleExitDoor(mosqueHall);
       scene.add(mosqueHall);
+
 
 
       // === СОБОР РОЖДЕСТВА БОГОРОДИЦЫ (УФА • СВОБОДНЫЙ ОБХОД СО ВСЕХ СТОРОН x = 29, z = 36) ===
@@ -1175,12 +1188,9 @@
         board.position.set(cb.x, 2.25, cb.z); board.rotation.y = cb.rot;
         churchHall.add(board);
       });
-      const chExitFrame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.8, 0.45), brassMatNY); chExitFrame.position.set(0, 1.9, 12.6);
-      const chExitDoor = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.4, 0.52), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); chExitDoor.position.set(0, 1.75, 12.6);
-      const chExitSign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.2), new THREE.MeshBasicMaterial({ map: makeSignTex('ВЫХОД НА ПЛОЩАДЬ УФЫ', 'ШАГНИТЕ В ДВЕРЬ ВЫХОДА'), side: THREE.DoubleSide }));
-      chExitSign.position.set(0, 4.55, 12.2); chExitSign.rotation.y = Math.PI;
-      churchHall.add(chExitFrame, chExitDoor, chExitSign);
+      buildTempleExitDoor(churchHall);
       scene.add(churchHall);
+
 
       const addFaceAndHands = (grp, sleeveCol, beardLen) => {
         const skinM = new THREE.MeshStandardMaterial({ color: 0xfde6d8, roughness: 0.45 });
@@ -1222,8 +1232,9 @@
       const imCap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.16, 14), new THREE.MeshBasicMaterial({ color: 0xffffff })); imCap.position.y = 1.94;
       imamMesh.add(imRobe, imCloak, imTrimL, imTrimR, imBelt, imHead, imTurban, imCap);
       addFaceAndHands(imamMesh, 0x15803d, 0.26);
-      imamMesh.position.set(-217.2, 0.15, -3.5);
+      imamMesh.position.set(-220.0, 0.15, -10.2);
       scene.add(imamMesh);
+
 
       // Священник в чёрной рясе, камилавке и с золотым крестом на груди внутри Собора Богородицы (x = 222.8, z = -3.5)
       const priestMesh = new THREE.Group();
@@ -1238,7 +1249,7 @@
       scene.add(priestMesh);
 
       window._templeNpcs = [
-        { name: 'Имам мечети «Ар-Рахим»', mesh: imamMesh, x: -217.2, z: -3.5, room: 'mosque', line: 'Салям аллейкум! мир вам! добро пожаловать!' },
+        { name: 'Имам мечети «Ар-Рахим»', mesh: imamMesh, x: -220.0, z: -10.2, room: 'mosque', line: 'Салям аллейкум! мир вам! добро пожаловать!' },
         { name: 'Священник Собора Богородицы', mesh: priestMesh, x: 222.8, z: -3.5, room: 'church', line: 'Мир вам, да пребудем все мы с Господом!' }
       ];
 
@@ -3218,17 +3229,16 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             if (window._heroSkinAura) window._heroSkinAura.clear();
             player.x = 0; player.z = -208; player.y = 0.08; updHud();
           // 8. Вход в Соборную мечеть «Ар-Рахим» (x = -29, z = 36) и выход обратно на площадь
-          } else if (!window._inMosque && !window._inChurch && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x + 29, player.z - 36) < 11.5) {
-            window._liftCd = 80; window._inMosque = true; player.x = -220; player.z = 8.5; player.y = 0.08; updHud();
-          } else if (window._inMosque && Math.hypot(player.x + 220, player.z - 11.0) < 3.2) {
-            window._liftCd = 80; window._inMosque = false; player.x = -20; player.z = 27; player.y = 0; updHud();
+          } else if (!window._inMosque && !window._inChurch && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x + 29, player.z - 36) < 10.2) {
+            window._liftCd = 90; window._inMosque = true; player.x = -220; player.z = 5.5; player.y = 0.08; updHud();
+          } else if (window._inMosque && Math.hypot(player.x + 220, player.z - 12.6) < 1.8) {
+            window._liftCd = 90; window._inMosque = false; player.x = -19; player.z = 22.0; player.y = 0; updHud();
           // 9. Вход в Собор Рождества Богородицы (x = 29, z = 36) и выход обратно на площадь
-          } else if (!window._inChurch && !window._inMosque && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x - 29, player.z - 36) < 11.5) {
-            window._liftCd = 80; window._inChurch = true; player.x = 220; player.z = 8.5; player.y = 0.08; updHud();
+          } else if (!window._inChurch && !window._inMosque && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x - 29, player.z - 36) < 10.2) {
+            window._liftCd = 90; window._inChurch = true; player.x = 220; player.z = 5.5; player.y = 0.08; updHud();
+          } else if (window._inChurch && Math.hypot(player.x - 220, player.z - 12.6) < 1.8) {
+            window._liftCd = 90; window._inChurch = false; player.x = 19; player.z = 22.0; player.y = 0; updHud();
 
-
-          } else if (window._inChurch && Math.hypot(player.x - 220, player.z - 11.0) < 3.2) {
-            window._liftCd = 80; window._inChurch = false; player.x = 20; player.z = 27; player.y = 0; updHud();
           // 10. Автоматическая посадка на дирижабль «Агидель» с южного края террасы (z > 3.6) и сход обратно
           } else if (onRoof && player.z > 3.6 && Math.abs(player.x + 22) < 2.4 && window._airship) {
             window._liftCd = 90; onRoof = false; window._onAirship = true;
@@ -3326,9 +3336,8 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
                 window._autoTrigCd = 60; triggerAction();
               } else if (!lootboxOpened && Math.hypot(player.x - 3.6, player.z + 5.8) < 2.2) {
                 window._autoTrigCd = 60; triggerAction();
-              } else if (!window._onTrain && window._trainObj && Math.hypot(player.x - 42.5, player.z - window._trainObj.z) < 4.5 && Math.abs(player.x - 44.5) < 3.2) {
-                window._autoTrigCd = 90; triggerAction();
               } else if (!inHall && !onRoof && !window._inMosque && !window._inChurch && !window._inPlanetarium && !window._onPlanet) {
+
                 let nearZone = '';
                 if (Math.hypot(player.x - 8.5, player.z + 14.5) < 4.4) nearZone = 'map_rb';
                 else if (Math.hypot(player.x, player.z + 7.6) < 2.3) nearZone = 'faq';
