@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                
+<html lang="ru">                 
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -248,18 +248,19 @@
     function makeRoadTex() {
       const c = document.createElement('canvas'); c.width = 512; c.height = 512;
       const g = c.getContext('2d');
-      // Гладкая светлая гранитная плитка в духе Макото Синкая с мягкими световыми бликами
-      g.fillStyle = '#293241'; g.fillRect(0, 0, 512, 512);
-      const tileCols = ['#334155', '#3b495e', '#2e3a4d', '#415066'];
-      for (let y = 0; y < 512; y += 32) {
-        const off = (y / 32) % 2 ? 16 : 0;
-        for (let x = -16; x < 512; x += 32) {
+      // Матовая серо-голубая гранитная плитка с мягкими тонами
+      g.fillStyle = '#52637a'; g.fillRect(0, 0, 512, 512);
+      const tileCols = ['#64748b', '#708299', '#5b6c82', '#7c8ea6'];
+      for (let y = 0; y < 512; y += 64) {
+        const off = (y / 64) % 2 ? 32 : 0;
+        for (let x = -32; x < 512; x += 64) {
           g.fillStyle = tileCols[Math.abs((x * 3 + y * 5) % tileCols.length)];
-          g.fillRect(x + off + 1, y + 1, 30, 30);
-          g.fillStyle = 'rgba(186,230,253,0.07)';
-          g.fillRect(x + off + 2, y + 2, 28, 3);
+          g.fillRect(x + off + 2, y + 2, 60, 60);
+          g.fillStyle = 'rgba(224,242,254,0.08)';
+          g.fillRect(x + off + 3, y + 3, 58, 4);
         }
       }
+
       // Зеркальные дождевые блики неба и заката на плитке
       const puddle1 = g.createRadialGradient(110, 120, 4, 110, 120, 46);
       puddle1.addColorStop(0, 'rgba(56,189,248,0.22)'); puddle1.addColorStop(1, 'rgba(56,189,248,0)');
@@ -576,9 +577,11 @@
       window._treeInstances = [];
 
 
-      const roadTexBig = makeRoadTex(); roadTexBig.repeat.set(10, 10);
-      const roadBump = makeBumpTex();
-      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ map: roadTexBig, bumpMap: roadBump, bumpScale: 0.08, roughness: 0.68 }));
+      const roadTexBig = makeRoadTex(); roadTexBig.repeat.set(8, 8);
+      roadTexBig.anisotropy = 4;
+      const roadBump = makeBumpTex(); roadBump.repeat.set(8, 8);
+      const plaza = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ map: roadTexBig, bumpMap: roadBump, bumpScale: 0.025, roughness: 0.94, metalness: 0.02 }));
+
       plaza.rotation.x = -Math.PI / 2; scene.add(plaza);
       // Зелёный Сквер Площади имени Ленина за домами (z = -56)
 
@@ -1407,17 +1410,22 @@
 
       flushInstancedTrees();
 
-      // Стеклянно-золотая дверь скоростного лифта у ресторана «Башкирский батыр» (x = -16.6, z = 4.2)
+      // Стеклянно-золотая дверь скоростного лифта у ресторана «Башкирский батыр» с утолщённой объёмной рамкой без мерцания
       const groundLift = new THREE.Group();
-      groundLift.position.set(-16.6, 0, 4.2);
+      groundLift.position.set(-16.55, 0, 4.2);
       groundLift.rotation.y = Math.PI / 2;
-      const glFrame = new THREE.Mesh(new THREE.BoxGeometry(2.1, 3.1, 0.24), brassMatNY); glFrame.position.y = 1.55;
-      const glGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 2.75), glassRailMat); glGlass.position.set(0, 1.45, 0.14);
-      const glSeam = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.75, 0.28), ironMatNY); glSeam.position.y = 1.45;
-      const glSign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.55), new THREE.MeshBasicMaterial({ map: makeSignTex('ЛИФТ НА 50 ЭТАЖ', 'СМОТРОВАЯ ТЕРРАСА', '#090D16', '#FACC15'), side: THREE.DoubleSide }));
-      glSign.position.set(0, 3.55, 0.12);
-      groundLift.add(glFrame, glGlass, glSeam, glSign);
+      const glBack = new THREE.Mesh(new THREE.BoxGeometry(2.3, 3.25, 0.16), ironMatNY); glBack.position.set(0, 1.62, 0.08);
+      const glGlass = new THREE.Mesh(new THREE.BoxGeometry(1.82, 2.86, 0.08), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, metalness: 0.75, roughness: 0.15 })); glGlass.position.set(0, 1.52, 0.22);
+      const glPostL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.35, 0.36), brassMatNY); glPostL.position.set(-1.05, 1.67, 0.2);
+      const glPostR = glPostL.clone(); glPostR.position.x = 1.05;
+      const glLint = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.32, 0.42), brassMatNY); glLint.position.set(0, 3.35, 0.22);
+      const glSill = new THREE.Mesh(new THREE.BoxGeometry(2.48, 0.14, 0.4), brassMatNY); glSill.position.set(0, 0.07, 0.2);
+      const glSeam = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.88, 0.14), brassMatNY); glSeam.position.set(0, 1.52, 0.25);
+      const glSign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('ЛИФТ НА 50 ЭТАЖ', 'СМОТРОВАЯ ТЕРРАСА'), side: THREE.DoubleSide }));
+      glSign.position.set(0, 4.02, 0.24);
+      groundLift.add(glBack, glGlass, glPostL, glPostR, glLint, glSill, glSeam, glSign);
       scene.add(groundLift);
+
       // Летняя веранда ресторана «Башкирский батыр» на чистом гранитном тротуаре
       const cafeGuests = [];
 
