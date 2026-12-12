@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                  
+<html lang="ru">                                   
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -400,18 +400,54 @@
       const box = document.getElementById('npc-speech');
       if (box) { box.style.display = 'block'; box.innerHTML = '<b>Диагностика MX-Оазис:</b> ' + msg + ' (стр. ' + line + ')'; }
     };
+    let _activeRenderer = null, _activeScene = null;
+    function parseScenarioConfig() {
+      const raw = (document.getElementById('book-text')?.value || '').trim();
+      const low = raw.toLowerCase();
+      let mode = 'day';
+      if (/ноч|неон|дожд|искр|кибер/.test(low)) mode = 'neon';
+      else if (/зим|снег|мороз|ель/.test(low)) mode = 'snow';
+      else if (/закат|вечер|море|сакур/.test(low)) mode = 'sunset';
+
+      const customNpcs = [];
+      const rx = /([А-ЯЁ][а-яё]+)\s+[^«»]{0,40}«([^«»]+)»/g;
+      let m;
+      while ((m = rx.exec(raw)) !== null && customNpcs.length < 3) {
+        customNpcs.push({ name: m[1], line: m[2] });
+      }
+      return { mode, customNpcs };
+    }
+
     function buildWorld() {
       if (animId) { cancelAnimationFrame(animId); animId = null; }
+      if (_activeRenderer) {
+        _activeRenderer.dispose();
+        _activeRenderer = null;
+      }
+      if (_activeScene) {
+        _activeScene.traverse(o => {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) {
+            if (Array.isArray(o.material)) o.material.forEach(m => m.dispose());
+            else o.material.dispose();
+          }
+        });
+        _activeScene = null;
+      }
       if (!playerGender) {
         document.getElementById('ui-world').style.display = 'block';
         document.getElementById('char-modal').style.display = 'flex';
         return;
       }
+      const cfg = parseScenarioConfig();
+      biome = cfg.mode;
+      isNight = (cfg.mode === 'neon');
+
       document.getElementById('ui-book').style.display = 'none';
       const wBox = document.getElementById('ui-world'); wBox.style.display = 'block';
       wBox.querySelectorAll('canvas').forEach(c => c.remove());
-
       const scene = new THREE.Scene();
+      _activeScene = scene;
       scene.fog = new THREE.FogExp2(0x060913, 0.011);
       if (!window.THREE) {
         alert('Не удалось загрузить 3D-движок Three.js. Проверьте интернет и обновите страницу.');
@@ -427,12 +463,14 @@
       } catch (e) {
         ren = new THREE.WebGLRenderer();
       }
+      _activeRenderer = ren;
       ren.setClearColor(0x0b1026, 1);
       ren.setSize(vw, vh);
       ren.setPixelRatio(isMobileDev ? 1 : Math.min(1.25, window.devicePixelRatio || 1));
       ren.domElement.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:1;';
       wBox.appendChild(ren.domElement);
       window._renderSnapshot = () => { ren.render(scene, cam); return ren.domElement; };
+
 
 
       scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x3b2f4a, 1.25));
@@ -2202,9 +2240,30 @@
 
       npcs.forEach(n => { if (!n.isCop) { n.mesh.position.set(n.x, 0, n.z); scene.add(n.mesh); } });
 
+      cfg.customNpcs.forEach((cn, idx) => {
+        const sx = -4.5 + idx * 4.5, sz = 4.5;
+        const cMesh = make3DNpc(idx % 2 === 0 ? 'Suit.gltf' : 'Punk.gltf', 1.08, false);
+        cMesh.position.set(sx, 0, sz);
+        scene.add(cMesh);
+        npcs.push({ name: cn.name + ' (Сценарий)', mesh: cMesh, x: sx, z: sz, lines: [cn.line] });
+      });
 
+      const pCount = isMobileDev ? 140 : 260;
+      const pGeo = new THREE.BufferGeometry();
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 90;
+        pPos[i * 3 + 1] = Math.random() * 28;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 90;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pCol = biome === 'snow' ? 0xffffff : (biome === 'sunset' ? 0xf9a8d4 : (biome === 'neon' ? 0xfef08a : 0x7dd3fc));
+      const weatherPts = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: pCol, size: biome === 'snow' ? 0.28 : 0.22, transparent: true, opacity: 0.85 }));
+      scene.add(weatherPts);
+      window._weatherPts = weatherPts;
 
       let camYaw = 0, camPitch = 0.22, dragCam = false, lx = 0, ly = 0, sxTouch = 0, syTouch = 0, screenWalk = false, copSpoken = false;
+
       window._syncViewportSize = () => {
         const w = window.innerWidth, h = window.innerHeight;
         cam.aspect = w / h;
@@ -2517,10 +2576,19 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         if (inArena && Math.floor(t / 60) !== Math.floor((t - 16) / 60)) drawArenaRadar();
 
         mixers.forEach(mx => mx.update(0.016));
-
-
         spaceGroup.rotation.y = t * 0.000008;
         dayGroup.rotation.y = t * 0.00001;
+        if (window._weatherPts && !inArena) {
+          const arr = window._weatherPts.geometry.attributes.position.array;
+          const fallSpd = biome === 'snow' ? 0.045 : 0.025;
+          for (let i = 0; i < arr.length; i += 3) {
+            arr[i + 1] -= fallSpd;
+            arr[i] += Math.sin(t * 0.001 + i) * 0.012;
+            if (arr[i + 1] < 0.2) arr[i + 1] = 28;
+          }
+          window._weatherPts.geometry.attributes.position.needsUpdate = true;
+        }
+
 
         if (Math.floor(t / 40) !== Math.floor((t - 16) / 40)) {
           infoCtx.fillStyle = '#0284C7'; infoCtx.fillRect(0, 0, 1024, 160);
@@ -3965,9 +4033,10 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
     jz.addEventListener('touchstart', e => { jDrag = true; const t = e.touches.item(0); setJoy(t.clientX, t.clientY); }, { passive: true });
     jz.addEventListener('touchmove', e => { if (!jDrag) return; const t = e.touches.item(0); setJoy(t.clientX, t.clientY); }, { passive: true });
     jz.addEventListener('touchend', stopJoy);
-    jz.onmousedown = e => { jDrag = true; setJoy(e.clientX, e.clientY); };
-    onmousemove = e => { if (jDrag) setJoy(e.clientX, e.clientY); };
-    onmouseup = stopJoy;
+    jz.addEventListener('mousedown', e => { e.stopPropagation(); jDrag = true; setJoy(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', e => { if (jDrag) setJoy(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', stopJoy);
+
     function openPortals() {
       const resetState = () => { exitArena(); toggleRoof(false); window._inMosque = false; window._inChurch = false; window._onTrain = false; window._onAirship = false; window._onPlanet = false; window._inPlanetarium = false; inHall = false; if (window._heroSkinAura) window._heroSkinAura.clear(); };
 
