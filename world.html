@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                 
+<html lang="ru">                  
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -248,9 +248,10 @@
     function makeRoadTex() {
       const c = document.createElement('canvas'); c.width = 512; c.height = 512;
       const g = c.getContext('2d');
-      // Матовая серо-голубая гранитная плитка с мягкими тонами
-      g.fillStyle = '#52637a'; g.fillRect(0, 0, 512, 512);
-      const tileCols = ['#64748b', '#708299', '#5b6c82', '#7c8ea6'];
+      // Насыщенная матовая серо-голубая гранитная плитка
+      g.fillStyle = '#334155'; g.fillRect(0, 0, 512, 512);
+      const tileCols = ['#3e4e63', '#475970', '#38475c', '#50637c'];
+
       for (let y = 0; y < 512; y += 64) {
         const off = (y / 64) % 2 ? 32 : 0;
         for (let x = -32; x < 512; x += 64) {
@@ -1412,7 +1413,8 @@
 
       // Стеклянно-золотая дверь скоростного лифта у ресторана «Башкирский батыр» с утолщённой объёмной рамкой без мерцания
       const groundLift = new THREE.Group();
-      groundLift.position.set(-16.55, 0, 4.2);
+      groundLift.position.set(-16.15, 0, 4.2);
+
       groundLift.rotation.y = Math.PI / 2;
       const glBack = new THREE.Mesh(new THREE.BoxGeometry(2.3, 3.25, 0.16), ironMatNY); glBack.position.set(0, 1.62, 0.08);
       const glGlass = new THREE.Mesh(new THREE.BoxGeometry(1.82, 2.86, 0.08), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, metalness: 0.75, roughness: 0.15 })); glGlass.position.set(0, 1.52, 0.22);
