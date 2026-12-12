@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                             
+<html lang="ru">                              
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -33,9 +33,10 @@
     .hud-top { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; justify-content:space-between; align-items:center; pointer-events:none; }
     .pill { background:rgba(20,20,19,0.72); border:1px solid rgba(255,255,255,0.25); color:#FAF9F5; padding:7px 12px; border-radius:999px; font-size:12px; font-weight:700; pointer-events:auto; cursor:pointer; }
     #npc-speech { position:fixed; top:56px; left:12px; right:12px; z-index:10; max-width:440px; margin:0 auto; background:rgba(250,249,245,0.95); color:#141413; border-left:4px solid #D97757; border-radius:12px; padding:10px 14px; font-size:13px; line-height:1.4; box-shadow:0 8px 24px rgba(0,0,0,0.25); display:none; }
-    #joy-zone { position:fixed; bottom:calc(18px + env(safe-area-inset-bottom)); left:calc(18px + env(safe-area-inset-left)); width:104px; height:104px; border-radius:50%; background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.45); z-index:10; touch-action:none; }
+    #joy-zone { position:fixed; bottom:calc(18px + env(safe-area-inset-bottom)); right:calc(18px + env(safe-area-inset-right)); left:auto; width:104px; height:104px; border-radius:50%; background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.45); z-index:10; touch-action:none; }
     #joy-stick { position:absolute; top:32px; left:32px; width:40px; height:40px; border-radius:50%; background:#D97757; box-shadow:0 2px 8px rgba(0,0,0,0.3); }
-    #act-btn { position:fixed; bottom:calc(24px + env(safe-area-inset-bottom)); right:calc(18px + env(safe-area-inset-right)); width:78px; height:78px; border-radius:50%; border:2px solid #FFF; background:#D97757; color:#FFF; font-size:12px; font-weight:800; z-index:10; cursor:pointer; box-shadow:0 4px 16px rgba(217,119,87,0.5); }
+    #act-btn { position:fixed; bottom:calc(24px + env(safe-area-inset-bottom)); left:calc(18px + env(safe-area-inset-left)); right:auto; width:78px; height:78px; border-radius:50%; border:2px solid #FFF; background:#D97757; color:#FFF; font-size:12px; font-weight:800; z-index:10; cursor:pointer; box-shadow:0 4px 16px rgba(217,119,87,0.5); }
+
     #vn-modal { position:fixed; inset:0; z-index:30; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; padding:16px; }
     .vn-card { width:100%; max-width:420px; max-height:86vh; overflow-y:auto; background:#FAF9F5; color:#141413; border-radius:18px; padding:18px; border-top:4px solid #D97757; box-shadow:0 16px 40px rgba(0,0,0,0.45); }
     .vn-title { font-size:16px; font-weight:800; margin-bottom:8px; color:#141413; }
@@ -2276,8 +2277,7 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         }
 
         tsMat.map = novelArts[Math.floor(t / 4500) % novelArts.length];
-        const isDesktop = !('ontouchstart' in window);
-        if (isDesktop && !inArena && Math.abs(move.x) > 0.08) {
+        if (!window._drivingCar && Math.abs(move.x) > 0.08) {
           camYaw -= move.x * 0.045;
         }
         const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw), rgtX = Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
@@ -2285,25 +2285,26 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         const sprintMult = window._isSprinting ? (inArena ? 1.45 : 2.1) : 1.0;
         const boostMult = (window._fragBoost > 0 ? 1.24 : 1.0) * sprintMult;
         const moveSpd = (inArena ? (0.185 + getHeroUpgrades().spd * 0.018) : (0.125 + getHeroUpgrades().spd * 0.01)) * boostMult;
-
-        const strafeAmt = (isDesktop && !inArena) ? 0 : move.x;
+        const strafeAmt = inArena ? move.x * 0.45 : 0;
         const stepDx = (rgtX * strafeAmt - fwdX * move.z) * moveSpd;
         const stepDz = (rgtZ * strafeAmt - fwdZ * move.z) * moveSpd;
 
-        window._baseGroundY = window._onAirship && window._airship ? (window._airship.position.y + 0.25) : (onRoof ? 28 : 0);
-        // Движение автомобилей по кольцу проспектов с объездом игрока
-        (window._traffic || []).forEach(tr => {
 
+        window._baseGroundY = window._onAirship && window._airship ? (window._airship.position.y + 0.25) : (onRoof ? 28 : 0);
+        // Движение автомобилей по кольцу проспектов с объездом игрока и соблюдением дистанции между машинами
+        (window._traffic || []).forEach(tr => {
           if (window._drivingCar === tr) return;
           const nextAng = tr.ang + tr.spd;
           const tx = Math.cos(nextAng) * 11.2, tz = Math.sin(nextAng) * 20.5;
           const distPl = Math.hypot(tx - player.x, tz - player.z);
-          if (distPl > 3.6) {
+          const hitOtherCar = (window._traffic || []).some(other => other !== tr && Math.hypot(tx - other.x, tz - other.z) < 5.8);
+          if (distPl > 3.6 && !hitOtherCar) {
             tr.m.rotation.y = Math.atan2(tx - tr.x, tz - tr.z);
             tr.x = tx; tr.z = tz; tr.ang = nextAng;
             tr.m.position.set(tr.x, 0, tr.z);
           }
         });
+
         if (window._drivingCar) {
           const car = window._drivingCar;
           const driveSpd = -move.z * 0.34;
@@ -2895,9 +2896,9 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           tip.textContent = 'Поверните телефон горизонтально для полного обзора арены';
           document.getElementById('ui-world').appendChild(tip);
         }
+        jzEl.style.left = 'auto'; jzEl.style.right = '24px';
+        actEl.style.right = 'auto'; actEl.style.left = '24px';
         if (active) {
-          jzEl.style.left = 'auto'; jzEl.style.right = '24px';
-          actEl.style.right = 'auto'; actEl.style.left = '24px';
           if (chatEl) chatEl.style.display = 'none';
           try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
           try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
@@ -2906,11 +2907,9 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           tip.style.display = innerHeight > innerWidth ? 'block' : 'none';
         } else {
           cam.fov = 62;
-
           if (window._syncViewportSize) { window._syncViewportSize(); setTimeout(window._syncViewportSize, 180); }
-          jzEl.style.right = 'auto'; jzEl.style.left = '24px';
-          actEl.style.left = 'auto'; actEl.style.right = '24px';
           if (chatEl) chatEl.style.display = 'flex';
+
           tip.style.display = 'none';
           try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
         }
