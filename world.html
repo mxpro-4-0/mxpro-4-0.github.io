@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                              
+<html lang="ru">                               
 <head>   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -690,17 +690,21 @@
 
       const buildingBoxes = [];
       const propColliders = [];
-      const stoneMatNY = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.65 });
+      const stoneMatNY = new THREE.MeshStandardMaterial({ color: 0xf5f5f4, roughness: 0.48, metalness: 0.08 });
       const ironMatNY = new THREE.MeshStandardMaterial({ color: 0x1c1917, metalness: 0.75, roughness: 0.35 });
-      const brassMatNY = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.8, roughness: 0.25 });
+      const brassMatNY = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 });
       towers.forEach(([bx, bz, ruT, jpT, col, bh, bw, style, kind, addr, arch], i) => {
         buildingBoxes.push({ x: bx, z: bz, half: bw / 2 + 0.7 });
         const tex = makeTowerTex(i, style, col);
         const bGroup = new THREE.Group();
         bGroup.position.set(bx, 0, bz);
-        const core = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), new THREE.MeshLambertMaterial({ map: tex }));
+        const core = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), new THREE.MeshStandardMaterial({ map: tex, color: 0xfef9c3, roughness: 0.55 }));
         core.position.y = bh / 2;
-        bGroup.add(core);
+        // Белокаменная аркада Гостиного двора Уфы по нижнему ярусу фасада
+        const arcadeBelt = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.45, 0.45, bw + 0.45), stoneMatNY);
+        arcadeBelt.position.y = 4.15;
+        bGroup.add(core, arcadeBelt);
+
         // Объёмные каменные карнизы с лепниной на крыше и по этажам
         const corniceMain = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.95, 0.55, bw + 0.95), stoneMatNY);
         corniceMain.position.y = bh + 0.25;
@@ -903,50 +907,170 @@
       graniteBase1.position.y = 5.1;
       const graniteBase2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.8, 7.2), new THREE.MeshStandardMaterial({ color: 0xb91c1c, bumpMap: roadBump, bumpScale: 0.06, roughness: 0.35 }));
       graniteBase2.position.y = 8.0;
-      const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x292524, metalness: 0.82, roughness: 0.28 });
+      const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x3b2f2f, emissive: 0x1c1917, emissiveIntensity: 0.2, metalness: 0.88, roughness: 0.22 });
       const statue = new THREE.Group();
       statue.position.set(0, 10.0, 0);
-      // Вставший на дыбы боевой конь (наклон корпуса 38 градусов)
-      const hTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.78, 2.9, 14), bronzeMat);
-      hTorso.position.set(0, 2.15, 0.2); hTorso.rotation.x = -0.68;
-      const hNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.58, 1.65, 12), bronzeMat);
-      hNeck.position.set(0, 3.55, 1.25); hNeck.rotation.x = -0.25;
-      const hHead = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.15, 10), bronzeMat);
-      hHead.position.set(0, 4.15, 1.75); hHead.rotation.x = 1.85;
-      const hTail = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.3, 10), bronzeMat);
-      hTail.position.set(0, 1.05, -1.25); hTail.rotation.x = 0.35;
-      [[-0.45, 1.1, -0.75, 0.25], [0.45, 1.1, -0.75, 0.25]].forEach(([lx, ly, lz, rx]) => {
-        const backLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 2.2, 10), bronzeMat);
-        backLeg.position.set(lx, ly, lz); backLeg.rotation.x = rx; statue.add(backLeg);
+      // Плавный анатомический изгиб крупа, груди и шеи коня на кривой Безье
+      const horseSpine = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 1.35, -1.15),
+        new THREE.Vector3(0, 2.25, -0.15),
+        new THREE.Vector3(0, 3.15, 0.85),
+        new THREE.Vector3(0, 4.05, 1.45)
+      ]);
+      const hBody = new THREE.Mesh(new THREE.TubeGeometry(horseSpine, 24, 0.68, 16, false), bronzeMat);
+      hBody.scale.set(0.86, 1.08, 1.0);
+      const hChest = new THREE.Mesh(new THREE.SphereGeometry(0.76, 18, 16), bronzeMat); hChest.position.set(0, 2.85, 0.78);
+      const hCroup = new THREE.Mesh(new THREE.SphereGeometry(0.74, 18, 16), bronzeMat); hCroup.position.set(0, 1.55, -0.95);
+      const hHead = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.15, 14), bronzeMat); hHead.position.set(0, 4.18, 1.85); hHead.rotation.x = 1.92;
+      // Развевающийся скульптурный хвост коня
+      const tailCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 1.65, -1.45),
+        new THREE.Vector3(0, 1.05, -2.15),
+        new THREE.Vector3(0, 0.25, -2.45)
+      ]);
+      const hTail = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 16, 0.24, 12, false), bronzeMat);
+      // Опорные задние и вскинутые передние ноги коня с копытами
+      [[-0.44, 0], [0.44, 0]].forEach(([lx]) => {
+        const bLegCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(lx, 1.5, -0.95), new THREE.Vector3(lx, 0.75, -1.15), new THREE.Vector3(lx, 0.0, -0.85)]);
+        statue.add(new THREE.Mesh(new THREE.TubeGeometry(bLegCurve, 12, 0.16, 10, false), bronzeMat));
       });
-      [[-0.42, 2.65, 1.35, -1.25], [0.42, 2.45, 1.45, -0.95]].forEach(([lx, ly, lz, rx]) => {
-        const frontLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.11, 1.75, 10), bronzeMat);
-        frontLeg.position.set(lx, ly, lz); frontLeg.rotation.x = rx; statue.add(frontLeg);
+      [[-0.42, 0.2], [0.42, -0.1]].forEach(([lx, dz]) => {
+        const fLegCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(lx, 2.85, 0.85), new THREE.Vector3(lx, 3.15, 1.55 + dz), new THREE.Vector3(lx, 2.45, 1.95 + dz)]);
+        statue.add(new THREE.Mesh(new THREE.TubeGeometry(fLegCurve, 12, 0.14, 10, false), bronzeMat));
       });
-      // Всадник Салават Юлаев в башкирской шапке (буре) с занесённой правой рукой с камчой
-      const sCoat = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.56, 1.75, 12), bronzeMat);
-      sCoat.position.set(0, 3.45, 0.05);
-      const sHead = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), bronzeMat);
-      sHead.position.set(0, 4.55, 0.1);
-      const sHat = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.35, 0.36, 12), bronzeMat);
-      sHat.position.set(0, 4.85, 0.1);
-      const sArmUp = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.45, 10), bronzeMat);
-      sArmUp.position.set(0.62, 4.65, 0.25); sArmUp.rotation.z = -0.55; sArmUp.rotation.x = -0.35;
-      const whip = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.6, 8), bronzeMat);
-      whip.position.set(1.15, 5.25, 0.55); whip.rotation.z = -0.85;
-      const sabre = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 1.55), bronzeMat);
-      sabre.position.set(-0.55, 2.85, -0.2); sabre.rotation.x = 0.45;
+      // Скульптурный силуэт Салавата Юлаева с развевающимся кафтаном и занесённой камчой
+      const sCoatPts = [new THREE.Vector2(0.01, 0), new THREE.Vector2(0.62, 0.1), new THREE.Vector2(0.46, 0.9), new THREE.Vector2(0.48, 1.65), new THREE.Vector2(0.22, 1.85)];
+      const sCoat = new THREE.Mesh(new THREE.LatheGeometry(sCoatPts, 18), bronzeMat); sCoat.position.set(0, 2.75, 0.02);
+      const sHead = new THREE.Mesh(new THREE.SphereGeometry(0.31, 16, 16), bronzeMat); sHead.position.set(0, 4.72, 0.08);
+      const sHat = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.35, 0.38, 16), bronzeMat); sHat.position.set(0, 5.02, 0.08);
+      const armCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0.38, 4.25, 0.1), new THREE.Vector3(0.75, 4.85, 0.35), new THREE.Vector3(0.95, 5.45, 0.55)]);
+      const sArmUp = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 14, 0.12, 10, false), bronzeMat);
+      const whip = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.05, 1.65, 8), bronzeMat); whip.position.set(1.25, 5.75, 0.72); whip.rotation.z = -0.65;
+      const sabre = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 1.65), bronzeMat); sabre.position.set(-0.55, 3.05, -0.2); sabre.rotation.x = 0.45;
       const spotLightRing = new THREE.Mesh(new THREE.RingGeometry(4.5, 5.2, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide }));
       spotLightRing.rotation.x = -Math.PI / 2; spotLightRing.position.y = 9.95;
-      statue.add(hTorso, hNeck, hHead, hTail, sCoat, sHead, sHat, sArmUp, whip, sabre);
+      statue.add(hBody, hChest, hCroup, hHead, hTail, sCoat, sHead, sHat, sArmUp, whip, sabre);
+
       salavatHill.add(greenMound, graniteBase1, graniteBase2, spotLightRing, statue);
       scene.add(salavatHill);
       window._salavatHill = { x: 0, z: 39.5, r: 13.8 };
+      // === СОБОРНАЯ МЕЧЕТЬ «АР-РАХИМ» (УФА • ЛЕВЫЙ ЮЖНЫЙ КРАЙ ПЛОЩАДИ x = -26, z = 34) ===
+      const mosqueGrp = new THREE.Group();
+      mosqueGrp.position.set(-26, 0, 34);
+      mosqueGrp.rotation.y = Math.PI * 0.78;
+      const mBase = new THREE.Mesh(new THREE.BoxGeometry(11.5, 5.2, 11.5), stoneMatNY); mBase.position.y = 2.6;
+      const mDrum = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.4, 2.2, 24), stoneMatNY); mDrum.position.y = 6.3;
+      const mDome = new THREE.Mesh(new THREE.SphereGeometry(4.35, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2), brassMatNY); mDome.position.y = 7.4;
+      const mSpire = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 2.2, 8), brassMatNY); mSpire.position.y = 12.6;
+      // 4 высоких минарета по углам мечети «Ар-Рахим» с золотыми куполами
+      [[-5.6, -5.6], [5.6, -5.6], [-5.6, 5.6], [5.6, 5.6]].forEach(([mx, mz]) => {
+        const minShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 15.5, 16), stoneMatNY); minShaft.position.set(mx, 7.75, mz);
+        const minBalc = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.12, 8, 20), brassMatNY); minBalc.rotation.x = Math.PI / 2; minBalc.position.set(mx, 11.5, mz);
+        const minTop = new THREE.Mesh(new THREE.ConeGeometry(0.72, 2.4, 16), brassMatNY); minTop.position.set(mx, 16.7, mz);
+        mosqueGrp.add(minShaft, minBalc, minTop);
+      });
+      const mDoor = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.4, 0.4), brassMatNY); mDoor.position.set(0, 1.7, 5.8);
+      const mSign = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 1.25), new THREE.MeshBasicMaterial({ map: makeSignTex('МЕЧЕТЬ «АР-РАХИМ»', 'УФА • ИСТОРИЯ ИСЛАМА В РОССИИ'), side: THREE.DoubleSide }));
+      mSign.position.set(0, 4.4, 6.05);
+      mosqueGrp.add(mBase, mDrum, mDome, mSpire, mDoor, mSign);
+      scene.add(mosqueGrp);
+      propColliders.push({ x: -26, z: 34, hx: 6.2, hz: 6.2 });
+      // === СОБОР РОЖДЕСТВА БОГОРОДИЦЫ (УФА • ПРАВЫЙ ЮЖНЫЙ КРАЙ ПЛОЩАДИ x = 26, z = 34) ===
+      const churchGrp = new THREE.Group();
+      churchGrp.position.set(26, 0, 34);
+      churchGrp.rotation.y = -Math.PI * 0.78;
+      const cBase = new THREE.Mesh(new THREE.BoxGeometry(10.5, 5.4, 11.5), stoneMatNY); cBase.position.y = 2.7;
+      const turquoiseMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.45, roughness: 0.3 });
+      const cDrum = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 2.6, 20), stoneMatNY); cDrum.position.y = 6.7;
+      const cDome = new THREE.Mesh(new THREE.SphereGeometry(3.45, 24, 16), turquoiseMat); cDome.scale.set(1, 1.18, 1); cDome.position.y = 8.4;
+      const cGoldTop = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.8, 12), brassMatNY); cGoldTop.position.y = 11.8;
+      // 4 малые бирюзовые главки по углам храма + высокая колокольня над входом
+      [[-3.8, -3.8], [3.8, -3.8], [-3.8, 3.8], [3.8, 3.8]].forEach(([cx, cz]) => {
+        const smDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.9, 1.6, 14), stoneMatNY); smDrum.position.set(cx, 6.2, cz);
+        const smDome = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 12), turquoiseMat); smDome.scale.set(1, 1.25, 1); smDome.position.set(cx, 7.2, cz);
+        const smSpire = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.1, 8), brassMatNY); smSpire.position.set(cx, 8.6, cz);
+        churchGrp.add(smDrum, smDome, smSpire);
+      });
+      const bellTower = new THREE.Mesh(new THREE.BoxGeometry(3.2, 11.5, 3.2), stoneMatNY); bellTower.position.set(0, 5.75, 5.2);
+      const bellRoof = new THREE.Mesh(new THREE.ConeGeometry(2.3, 4.2, 4), turquoiseMat); bellRoof.rotation.y = Math.PI / 4; bellRoof.position.set(0, 13.5, 5.2);
+      const bellSpire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 2.0, 8), brassMatNY); bellSpire.position.set(0, 16.2, 5.2);
+      const cDoor = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, 0.4), brassMatNY); cDoor.position.set(0, 1.6, 6.85);
+      const cSign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.25), new THREE.MeshBasicMaterial({ map: makeSignTex('СОБОР БОГОРОДИЦЫ', 'УФА • ИСТОРИЯ ХРИСТИАНСТВА НА РУСИ'), side: THREE.DoubleSide }));
+      cSign.position.set(0, 4.4, 7.05);
+      churchGrp.add(cBase, cDrum, cDome, cGoldTop, bellTower, bellRoof, bellSpire, cDoor, cSign);
+      scene.add(churchGrp);
+      propColliders.push({ x: 26, z: 34, hx: 5.8, hz: 6.4 });
+      // === ЖЕЛЕЗНОДОРОЖНЫЙ ВОКЗАЛ «УФА» НА ВОСТОЧНОМ КРАЮ (x = 41, z = 0) И РЕЛЬСОВЫЙ ПУТЬ ===
+      const stationGrp = new THREE.Group();
+      stationGrp.position.set(41, 0, 0);
+      const stHall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 16.0), stoneMatNY); stHall.position.set(1.5, 3.1, 0);
+      const stPlatform = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.35, 22.0), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 })); stPlatform.position.set(-1.8, 0.175, 0);
+      const stCanopy = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 20.0), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.6 })); stCanopy.position.set(-1.8, 4.1, 0);
+      const stSign = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 1.35), new THREE.MeshBasicMaterial({ map: makeSignTex('ВОКЗАЛ «УФА»', 'ЭКСПРЕСС: ШИХАНЫ • ВОДОПАДЫ • ШУЛЬГАН-ТАШ'), side: THREE.DoubleSide }));
+      stSign.position.set(-0.65, 5.2, 0); stSign.rotation.y = -Math.PI / 2;
+      stationGrp.add(stHall, stPlatform, stCanopy, stSign);
+      scene.add(stationGrp);
+      propColliders.push({ x: 42.5, z: 0, hx: 2.2, hz: 8.2 });
+      // Стальные рельсы и деревянные шпалы вдоль восточного края (x = 37.2, z от -68 до +44)
+      const railSteelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
+      [-0.65, 0.65].forEach(rx => {
+        const railLine = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 112), railSteelMat);
+        railLine.position.set(37.2 + rx, 0.12, -12);
+        scene.add(railLine);
+      });
+      // Движущийся 3D-электропоезд «Башкортостан» (локомотив + пассажирский вагон)
+      const trainGrp = new THREE.Group();
+      const trBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.7, 11.5), new THREE.MeshStandardMaterial({ color: 0xfaf9f5, metalness: 0.35, roughness: 0.25 })); trBody.position.y = 1.65;
+      const trStripe = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.55, 11.55), new THREE.MeshBasicMaterial({ color: 0x16a34a })); trStripe.position.y = 1.45;
+      const trBlue = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.25, 11.55), new THREE.MeshBasicMaterial({ color: 0x0284c7 })); trBlue.position.y = 1.85;
+      const trRoof = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.3, 11.2), new THREE.MeshStandardMaterial({ color: 0x334155 })); trRoof.position.y = 3.1;
+      const trLabel = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('ПОЕЗД «БАШКОРТОСТАН»', 'НАЖМИТЕ «В ПОЕЗД» НА ПЕРРОНЕ'), side: THREE.DoubleSide }));
+      trLabel.position.set(-1.16, 2.35, 0); trLabel.rotation.y = -Math.PI / 2;
+      trainGrp.add(trBody, trStripe, trBlue, trRoof, trLabel);
+      trainGrp.position.set(37.2, 0, -12);
+      scene.add(trainGrp);
+      window._trainObj = { m: trainGrp, z: -12, dir: 1, waitTimer: 90 };
+      // === БОЛЬШАЯ РЕЛЬЕФНАЯ 3D-КАРТА РЕСПУБЛИКИ БАШКОРТОСТАН (x = 8.5, z = -14.5) ===
+      const rbMapGrp = new THREE.Group();
+      rbMapGrp.position.set(8.5, 0, -14.5);
+      rbMapGrp.rotation.y = -0.38;
+      const mapPedestal = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.85, 5.2), stoneMatNY); mapPedestal.position.y = 0.425;
+      const mapTrim = new THREE.Mesh(new THREE.BoxGeometry(6.75, 0.14, 5.35), brassMatNY); mapTrim.position.y = 0.88;
+      const mapPlate = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.12, 4.8), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 })); mapPlate.position.y = 0.96;
+      // Река Белая (Агидель) на 3D-карте Башкортостана
+      const belayaCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(1.2, 1.04, 1.8), new THREE.Vector3(-0.2, 1.04, 0.6),
+        new THREE.Vector3(-0.6, 1.04, -0.4), new THREE.Vector3(-2.1, 1.04, -1.6)
+      ]);
+      const belayaMesh = new THREE.Mesh(new THREE.TubeGeometry(belayaCurve, 18, 0.11, 8, false), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      // Рельефные вершины Уральских гор и Шихан на карте
+      [[1.6, -0.5, 0.55], [1.8, 0.4, 0.48], [1.2, 1.2, 0.42], [-0.3, 0.8, 0.34], [0.8, 1.5, 0.38]].forEach(([mx, mz, mh]) => {
+        const peak = new THREE.Mesh(new THREE.ConeGeometry(0.45, mh, 7), new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.85 }));
+        peak.position.set(mx, 1.02 + mh / 2, mz);
+        rbMapGrp.add(peak);
+      });
+      // Светящиеся маячки главных памятных мест Башкортостана
+      [
+        [-0.6, -0.4, 0xfacc15], // Уфа
+        [-0.3, 0.8, 0x38bdf8],  // Торатау и Шиханы
+        [0.8, 1.5, 0xf97316],   // Пещера Шульган-Таш
+        [1.1, 0.1, 0x7dd3fc],   // Водопад Атыш
+        [1.8, -0.5, 0x22c55e]   // Гора Иремель
+      ].forEach(([px, pz, pCol]) => {
+        const pin = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshBasicMaterial({ color: pCol }));
+        pin.position.set(px, 1.38, pz);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 6), brassMatNY);
+        stem.position.set(px, 1.18, pz);
+        rbMapGrp.add(pin, stem);
+      });
+      const mapSign = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 1.25), new THREE.MeshBasicMaterial({ map: makeSignTex('КАРТА БАШКОРТОСТАНА 3D', 'ПАМЯТНЫЕ МЕСТА И МУЗЕИ РЕСПУБЛИКИ'), side: THREE.DoubleSide }));
+      mapSign.position.set(0, 2.75, -1.8);
+      rbMapGrp.add(mapPedestal, mapTrim, mapPlate, belayaMesh, mapSign);
+      scene.add(rbMapGrp);
+      propColliders.push({ x: 8.5, z: -14.5, hx: 3.4, hz: 2.8 });
 
 
 
-
-      // === МОДЕРНИЗИРОВАННЫЙ МРАМОРНЫЙ ПОРТАЛ ЗАЛА РАТНОЙ СЛАВЫ В СКВЕРЕ ЛЕНИНА (x = -16, z = -56) ===
       const battlePortal = new THREE.Group();
       battlePortal.position.set(-16, 0, -56);
       battlePortal.rotation.y = 0.35;
@@ -2275,6 +2399,24 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             player.y = window._airship.position.y + 0.25;
           }
         }
+        if (window._trainObj) {
+          const tr = window._trainObj;
+          if (tr.waitTimer > 0) {
+            tr.waitTimer--;
+          } else {
+            const prevZ = tr.z;
+            tr.z += tr.dir * 0.14;
+            if (Math.abs(tr.z) < 0.25) { tr.z = 0; tr.waitTimer = 180; }
+            if (tr.z > 36) { tr.z = 36; tr.dir = -1; tr.waitTimer = 120; }
+            if (tr.z < -62) { tr.z = -62; tr.dir = 1; tr.waitTimer = 120; }
+            tr.m.position.z = tr.z;
+            if (window._onTrain) {
+              player.z += (tr.z - prevZ);
+              player.x = 37.2; player.y = 0.65;
+            }
+          }
+        }
+
 
         tsMat.map = novelArts[Math.floor(t / 4500) % novelArts.length];
         if (!window._drivingCar && Math.abs(move.x) > 0.08) {
@@ -2798,9 +2940,14 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
               }
             } else if (window._drivingCar) {
               actBtnEl.textContent = 'ВЫЙТИ';
+            } else if (window._onTrain) {
+              actBtnEl.textContent = 'СТАНЦИИ';
+            } else if (window._trainObj && Math.hypot(player.x - 37.2, player.z - window._trainObj.z) < 6.5) {
+              actBtnEl.textContent = 'В ПОЕЗД';
             } else if (window._onAirship) {
               actBtnEl.textContent = 'СОЙТИ';
             } else if (onRoof) {
+
               actBtnEl.textContent = 'ДИРИЖАБЛЬ';
             } else if ((window._traffic || []).some(tr => Math.hypot(tr.x - player.x, tr.z - player.z) < 3.4)) {
               actBtnEl.textContent = 'В АВТО';
@@ -2808,11 +2955,14 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
               actBtnEl.textContent = 'ОСКОЛОК';
             } else if (Math.hypot(player.x - 3.6, player.z + 5.8) < 3.2) {
               actBtnEl.textContent = 'СУНДУК';
+            } else if (Math.hypot(player.x - 8.5, player.z + 14.5) < 5.4) {
+              actBtnEl.textContent = 'КАРТА РБ';
             } else if (Math.hypot(player.x, player.z + 8.0) < 4.2) {
               actBtnEl.textContent = 'FAQ';
             } else {
               actBtnEl.textContent = 'ДЕЙСТВИЕ';
             }
+
           }
           const nearIdx = (!onRoof && !inArena && !inHall) ? npcs.findIndex(n => Math.hypot(n.x - player.x, n.z - player.z) < 4.2) : -1;
           const nearW = (!onRoof && !inArena && !inHall) ? walkers.find(w => Math.hypot(w.m.position.x - player.x, w.m.position.z - player.z) < 2.6) : null;
@@ -3393,6 +3543,35 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         return;
       }
 
+      if (window._onTrain || (window._trainObj && Math.hypot(player.x - 37.2, player.z - window._trainObj.z) < 6.5)) {
+        if (!window._onTrain) {
+          window._onTrain = true;
+          player.x = 37.2; player.z = window._trainObj.z; player.y = 0.65;
+          updHud();
+        }
+        openVnCard('Экспресс «Башкортостан» • Маршрут по святыням и природе РБ', 'Вы в вагоне поезда! Выберите станцию, чтобы выйти на перрон, осмотреть памятник природы или пройти квест хранителя:', [
+          { label: '🏔 Станция 1: Гора Торатау и Шиханы (Древний коралловый риф)', fn: () => {
+            openVnCard('Станция «Гора Торатау и Шиханы»', 'Перед вами одинокая гора-останец Торатау (высота 402 м) — памятник пермского моря возрастом более 285 миллионов лет.\n\nЗагадка проводника: Из останков каких организмов образовались Башкирские Шиханы?', [
+              { label: 'Из древних кораллов и моллюсков тёплого моря', fn: () => { addBlueSparks(100); openVnCard('Верно! (+100 Синих Искр)', 'Вы поднялись на вершину Торатау! Отсюда открывается панорама Стерлитамакских шихан и долины реки Белой.', [{ label: 'Вернуться в поезд', fn: triggerAction }]); } },
+              { label: 'Из вулканической лавы', fn: () => openVnCard('Попробуйте ещё раз', 'Шиханы — не вулканы, а древние рифы пермского океана!', [{ label: 'Ответить снова', fn: triggerAction }]) }
+            ]);
+          }},
+          { label: '💧 Станция 2: Водопад Атыш и водопад Гадельша', fn: () => {
+            openVnCard('Станция «Водопады Башкортостана»', 'Уникальный водопад Атыш вырывается прямо из грота в отвесной скале Южного Урала!\n\nВопрос маршрута: Что означает слово «Атыш» в переводе с башкирского языка?', [
+              { label: '«Выстрел» / «Бьющий, стреляющий из скалы»', fn: () => { addBlueSparks(100); openVnCard('Верно! (+100 Синих Искр)', 'Именно так! Вода с шумом выстреливает из карстовой пещеры с высоты 4,5 метра в бирюзовое озеро.', [{ label: 'Вернуться в поезд', fn: triggerAction }]); } },
+              { label: '«Тихое озеро»', fn: () => openVnCard('Не совсем так', 'Подсказка: вода вырывается из скалы как выстрел!', [{ label: 'Ответить снова', fn: triggerAction }]) }
+            ]);
+          }},
+          { label: '🦣 Станция 3: Пещера Шульган-Таш (Капова пещера • Квест входа)', fn: () => {
+            openVnCard('Станция «Заповедник Шульган-Таш» • Квест у входа', 'Чтобы войти в Зал Рисунков Каповой пещеры, ответьте на вопрос хранителя заповедника:\n\nСколько лет древним наскальным рисункам мамонтов и носорогов в пещере Шульган-Таш?', [
+              { label: 'Около 17–19 тысяч лет (эпоха палеолита)', fn: () => { addBlueSparks(150); openVnCard('Вход открыт! Зал Хаоса и Зал Рисунков (+150 Искр)', 'Вы прошли вглубь пещеры Шульган-Таш! В свете фонарей на сводах видны подлинные рисунки первобытных художников: мамонты, шерстистый носорог, дикие лошади и загадочные трапеции.', [{ label: 'Вернуться в поезд', fn: triggerAction }]); } },
+              { label: 'Около 500 лет', fn: () => openVnCard('Доступ закрыт', 'Эти рисунки намного древнее — они созданы в эпоху верхнего палеолита!', [{ label: 'Попробовать снова', fn: triggerAction }]) }
+            ]);
+          }},
+          { label: '🚉 Сойти на перрон Вокзала «Уфа»', fn: () => { window._onTrain = false; player.x = 39.2; player.z = 0; player.y = 0; updHud(); } }
+        ]);
+        return;
+      }
       if (window._onAirship) {
         openVnCard('Дирижабль «Агидель» (Высота 34 м)', 'Вы на борту смотровой гондолы над Нео-Уфой и рекой Белой. Куда перенестись?', [
           { label: ' Сойти на террасу 50-го этажа', fn: () => { window._onAirship = false; toggleRoof(true); } },
@@ -3438,9 +3617,37 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         return;
       }
 
+      if (Math.hypot(player.x - 8.5, player.z + 14.5) < 5.4) {
+        openVnCard('Интерактивная 3D-карта Республики Башкортостан', 'Выберите памятное место или святыню республики, чтобы узнать историю или отправиться туда:', [
+          { label: '🕌 Уфа: Соборная мечеть «Ар-Рахим»', fn: () => { player.x = -20; player.z = 29; player.y = 0; updHud(); } },
+          { label: '⛪ Уфа: Собор Рождества Богородицы', fn: () => { player.x = 20; player.z = 29; player.y = 0; updHud(); } },
+          { label: '🐎 Уфа: Монумент Салавату Юлаеву на холме', fn: () => { player.x = 0; player.z = 24.5; player.y = 0; updHud(); } },
+          { label: '🚂 Вокзал «Уфа» → Поезд к Шиханам, Атышу и Шульган-Таш', fn: () => { player.x = 38.8; player.z = 0; player.y = 0; updHud(); } },
+          { label: '🔭 Уфимский Планетарий и Зал Ратной Славы', fn: () => { player.x = -6; player.z = -51; player.y = 0; updHud(); } }
+        ]);
+        return;
+      }
+      if (Math.hypot(player.x + 26, player.z - 34) < 8.8) {
+        openVnCard('Соборная мечеть «Ар-Рахим» • Зал истории ислама в России', 'Добро пожаловать в просветительский зал соборной мечети «Ар-Рахим» (Уфа). Выберите главу экспозиции:', [
+          { label: '1. Принятие ислама в Волжской Булгарии (922 год)', fn: () => openVnCard('922 год • Волжская Булгария', 'В 922 году при хане Алмуше ислам был официально принят как государственная религия Волжской Булгарии, в состав которой входили и земли исторического Башкортостана. Это дало мощный импульс развитию письменности, науки и торговли в Поволжье и на Урале.', [{ label: 'Назад в зал мечети', fn: triggerAction }]) },
+          { label: '2. Оренбургское магометанское духовное собрание в Уфе (1788 г.)', fn: () => openVnCard('1788 год • Уфа — духовный центр', 'Указом императрицы Екатерины II в 1788 году в Уфе было учреждено Оренбургское магометанское духовное собрание — первый официальный институт управления делами мусульман России, сделавший Уфу признанным центром исламского просвещения.', [{ label: 'Назад в зал мечети', fn: triggerAction }]) },
+          { label: '3. Современный вклад мусульман в единство России', fn: () => openVnCard('Единство и согласие народов РФ', 'Сегодня в России действуют тысячи мечетей и исламских университетов. Соборная мечеть «Ар-Рахим» в Уфе является символом мира, добрососедства и духовного наследия народов Башкортостана.', [{ label: 'Назад в зал мечети', fn: triggerAction }]) },
+          { label: 'Выйти на площадь' }
+        ]);
+        return;
+      }
+      if (Math.hypot(player.x - 26, player.z - 34) < 8.8) {
+        openVnCard('Собор Рождества Богородицы • История христианства на Руси', 'Добро пожаловать в просветительский зал кафедрального собора Уфы. Выберите главу экспозиции:', [
+          { label: '1. Крещение Руси князем Владимиром (988 год)', fn: () => openVnCard('988 год • Крещение Руси', 'В 988 году святой равноапостольный князь Владимир принял христианство в Херсонесе и крестил жителей Киева в водах Днепра. Это событие объединило славянские племена, принесло на Русь кириллическую письменность, каменное зодчество и летописание.', [{ label: 'Назад в зал собора', fn: triggerAction }]) },
+          { label: '2. Православие на Южном Урале и в Уфе (с 1574 года)', fn: () => openVnCard('1574 год • Основание Уфы и первые храмы', 'С основанием Уфимской крепости в 1574 году началось строительство первых деревянных и каменных храмов на Южном Урале. Величественный кафедральный собор Рождества Богородицы в Уфе стал духовным памятником, объединяющим поколения жителей Башкортостана.', [{ label: 'Назад в зал собора', fn: triggerAction }]) },
+          { label: '3. Мир и добрососедство конфессий России', fn: () => openVnCard('Духовное единство России', 'Веками православные храмы и мечети стоят рядом на земле Башкортостана, укрепляя взаимоуважение, семейные ценности и общую историю народов России.', [{ label: 'Назад в зал собора', fn: triggerAction }]) },
+          { label: 'Выйти на площадь' }
+        ]);
+        return;
+      }
       if (Math.hypot(player.x, player.z + 53.5) < 4.2) {
         openVnCard('Уфимский Планетарий (Площадь им. Ленина)', 'Добро пожаловать в Звёздный Зал! Внутри вас ждёт вращающаяся Солнечная система, Млечный Путь, интерактивные стенды и порталы для высадки на Луну, Марс и Титан в скафандре космонавта.', [
-          { label: '🚀 Войти в Звёздный Зал Планетария', fn: () => { window._inPlanetarium = true; window._onPlanet = false; player.x = 0; player.z = -206; player.y = 0.08; updHud(); } },
+          { label: ' Войти в Звёздный Зал Планетария', fn: () => { window._inPlanetarium = true; window._onPlanet = false; player.x = 0; player.z = -206; player.y = 0.08; updHud(); } },
           { label: 'Остаться в сквере' }
         ]);
         return;
