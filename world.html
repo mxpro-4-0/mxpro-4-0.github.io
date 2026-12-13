@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                      
+<html lang="ru">                                                       
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -947,31 +947,41 @@
       graniteBase1.position.y = 5.1;
       const graniteBase2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.8, 7.2), new THREE.MeshStandardMaterial({ color: 0xb91c1c, bumpMap: roadBump, bumpScale: 0.06, roughness: 0.35 }));
       graniteBase2.position.y = 8.0;
-      const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x45634b, metalness: 0.65, roughness: 0.38 });
-      const statue = new THREE.Group(); statue.position.set(0, 10.0, 0);
-      const bPlate = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.32, 6.2), bronzeMat); bPlate.position.set(0, 0.15, 0.2);
-      const tubeS = (pts, r, seg = 16) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), seg, r, 10, false), bronzeMat);
-      const horseBody = new THREE.Mesh(new THREE.SphereGeometry(1.18, 20, 16), bronzeMat); horseBody.scale.set(0.86, 0.96, 2.05); horseBody.position.set(0, 2.55, -0.1);
-      const horseNeck = tubeS([[0, 2.8, 1.55], [0, 4.1, 2.25], [0, 5.25, 2.55], [0, 5.35, 2.05]], 0.62);
-      const horseHead = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.45, 14), bronzeMat); horseHead.rotation.x = Math.PI + 0.32; horseHead.position.set(0, 4.65, 2.05);
-      const horseTail = tubeS([[0, 2.85, -2.25], [0, 3.15, -3.15], [0, 2.05, -3.45], [0, 0.65, -3.25]], 0.32);
-      const tailKnot = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), bronzeMat); tailKnot.position.set(0, 1.85, -3.42);
-      const legBL = tubeS([[-0.58, 2.4, -1.65], [-0.62, 1.35, -2.15], [-0.62, 0.3, -1.95]], 0.21);
-      const legBR = tubeS([[0.58, 2.4, -1.45], [0.62, 1.35, -1.85], [0.62, 0.3, -1.65]], 0.21);
-      const legFL = tubeS([[-0.56, 2.3, 1.45], [-0.58, 1.25, 2.25], [-0.58, 0.3, 2.75]], 0.19);
-      const legFR = tubeS([[0.56, 2.3, 1.45], [0.6, 1.75, 2.25], [0.6, 1.05, 1.75]], 0.19);
-      const salTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.44, 1.85, 14), bronzeMat); salTorso.position.set(0, 4.15, -0.15); salTorso.rotation.set(0.08, 0.45, -0.06);
-      const salHead = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 14), bronzeMat); salHead.position.set(-0.05, 5.35, -0.08);
-      const salHat = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.78, 14), bronzeMat); salHat.position.set(-0.05, 5.88, -0.08);
-      const foxTail1 = tubeS([[-0.02, 5.5, -0.38], [-0.18, 5.1, -1.05], [-0.35, 4.5, -1.65]], 0.13, 12);
-      const foxTail2 = tubeS([[0.06, 5.45, -0.38], [0.12, 4.95, -1.02], [0.05, 4.25, -1.55]], 0.13, 12);
-      const salArmR = tubeS([[-0.48, 4.75, -0.05], [-0.95, 5.65, 0.15], [-1.18, 6.55, 0.25]], 0.15, 12);
-      const salWhip = tubeS([[-1.18, 6.55, 0.25], [-1.45, 5.95, 0.05], [-1.22, 5.25, -0.25], [-1.38, 4.65, -0.45]], 0.04, 14);
-      const salArmL = tubeS([[0.45, 4.65, -0.05], [0.42, 4.45, 0.85], [0.22, 4.55, 1.55]], 0.14, 12);
-      const salSabre = tubeS([[0.48, 3.55, -0.25], [0.56, 2.85, -1.05], [0.52, 2.35, -1.85]], 0.06, 12);
+      const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x3b5941, metalness: 0.62, roughness: 0.36 });
+      const statue = new THREE.Group(); statue.position.set(0, 9.95, 0);
+      const bPlate = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.34, 6.2), bronzeMat); bPlate.position.set(0, 0.17, 0.15);
+      const sculptMesh = (pts, depth, bev, xOff) => {
+        const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) sh.quadraticCurveTo(pts[i][0], pts[i][1], pts[i][2], pts[i][3]);
+        const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 5 });
+        geo.rotateY(Math.PI / 2); const m = new THREE.Mesh(geo, bronzeMat); m.position.x = xOff - depth / 2; return m;
+      };
+      const horseSilhouette = sculptMesh([
+        [-2.1, 2.3], [-1.3, 3.15, -0.2, 2.85], [0.9, 2.6, 1.55, 3.25], [2.15, 4.15, 2.55, 5.25],
+        [2.75, 5.75, 2.35, 5.95], [2.15, 6.15, 2.05, 5.75], [1.75, 5.25, 1.55, 4.35], [1.75, 4.05, 2.05, 4.25],
+        [2.15, 4.45, 1.85, 4.95], [1.45, 4.45, 1.25, 3.35], [0.85, 2.05, -0.35, 1.95], [-1.45, 1.95, -2.1, 2.3]
+      ], 0.92, 0.34, 0);
+      const riderSilhouette = sculptMesh([
+        [-0.55, 2.85], [-0.45, 4.25, -0.35, 5.05], [-0.95, 4.65, -1.75, 4.15], [-1.35, 4.65, -0.45, 5.35],
+        [-0.25, 6.05, -0.05, 6.35], [0.15, 6.05, 0.25, 5.35], [0.35, 4.55, 0.45, 3.55], [0.15, 2.85, -0.55, 2.85]
+      ], 0.62, 0.22, -0.05);
+      const tailSilhouette = sculptMesh([
+        [-2.05, 2.65], [-2.95, 3.05, -3.35, 2.15], [-3.45, 1.45, -3.25, 0.55],
+        [-2.95, 0.65, -2.95, 1.55], [-2.75, 2.25, -2.05, 2.35]
+      ], 0.36, 0.16, 0);
+      const tubeS = (pts, r) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 16, r, 10, false), bronzeMat);
+      const legBL = tubeS([[-0.56, 2.35, -1.65], [-0.6, 1.3, -2.15], [-0.6, 0.3, -1.95]], 0.21);
+      const legBR = tubeS([[0.56, 2.35, -1.45], [0.6, 1.3, -1.85], [0.6, 0.3, -1.65]], 0.21);
+      const legFL = tubeS([[-0.54, 2.25, 1.45], [-0.56, 1.25, 2.25], [-0.56, 0.3, 2.75]], 0.19);
+      const legFR = tubeS([[0.54, 2.25, 1.45], [0.58, 1.75, 2.25], [0.58, 1.05, 1.75]], 0.19);
+      const armR = tubeS([[-0.45, 4.75, -0.05], [-0.92, 5.65, 0.15], [-1.15, 6.55, 0.25]], 0.15);
+      const whip = tubeS([[-1.15, 6.55, 0.25], [-1.42, 5.95, 0.05], [-1.18, 5.25, -0.25], [-1.35, 4.65, -0.45]], 0.045);
+      const armL = tubeS([[0.42, 4.65, -0.05], [0.4, 4.45, 0.85], [0.2, 4.55, 1.55]], 0.14);
+      const sabre = tubeS([[0.46, 3.55, -0.25], [0.54, 2.85, -1.05], [0.5, 2.35, -1.85]], 0.06);
       const spotLightRing = new THREE.Mesh(new THREE.RingGeometry(4.5, 5.2, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide }));
       spotLightRing.rotation.x = -Math.PI / 2; spotLightRing.position.y = 9.95;
-      statue.add(bPlate, horseBody, horseNeck, horseHead, horseTail, tailKnot, legBL, legBR, legFL, legFR, salTorso, salHead, salHat, foxTail1, foxTail2, salArmR, salWhip, salArmL, salSabre);
+      statue.add(bPlate, horseSilhouette, riderSilhouette, tailSilhouette, legBL, legBR, legFL, legFR, armR, whip, armL, sabre);
+
 
 
 
