@@ -1,7 +1,7 @@
 <!DOCTYPE html>     
 <html lang="ru">                                                                      
 <head>    
-  <meta charset="UTF-8" />  
+  <meta charset="UTF-8" />   
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="description" content="MX-Оазис 3D — отечественный браузерный 3D-мегаполис Нео-Уфа, интерактивный Планетарий Солнечной системы и исторические реконструкции ратной славы России без установки." />
@@ -1048,6 +1048,21 @@
         window.buildPlanetsModule(scene, roadBump, makeSignTex, makeSpaceTex, brassMatNY, stoneMatNY, glassRailMat, ironMatNY, propColliders);
       }
       const pSky = window._planetSkyBodies && window._planetSkyBodies.pSky;
+      // Живые посетители Планетария (взрослые и дети с руками и ногами) вокруг Солнечной системы
+      window._planetariumPeople = [
+        ['SciFi.gltf', 1.08, -4.5, -214, 4.2, 0.004],
+        ['Punk.gltf',  1.05,  4.5, -214, 4.5, 0.0038],
+        ['Suit.gltf',  0.74, -3.2, -212, 3.6, 0.0045],
+        ['Worker.gltf', 0.72, 3.2, -212, 3.8, 0.0042],
+        ['Leela.gltf', 0.34,  0.0, -211, 5.0, 0.0035]
+      ].map(([f, sc, wx, wz, rad, spd], idx) => {
+        const pm = make3DNpc(f, sc, true);
+        pm.scale.setScalar(sc);
+        pm.position.set(wx, 0.08, wz);
+        scene.add(pm);
+        return { m: pm, cx: 0, cz: -222, r: rad, ang: idx * 1.25, spd };
+      });
+
 
       // === ЗАЛ ЧЕМПИОНОВ: МУЗЕЙ 10 СКИНОВ И ОРУЖИЯ ПЕРЕД 4 ПОРТАЛАМИ СЛОЖНОСТИ (x = -120, z = 120) ===
       const hallGroup = new THREE.Group();
@@ -2020,9 +2035,10 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           return Math.hypot(nx + 220, nz) < 11.8;
         }
         if (window._inPlanetarium) {
-          if ((window._planetariumWalkers || []).some(pw => Math.hypot(pw.m.position.x - nx, (-220 + pw.m.position.z) - nz) < 0.85)) return false;
+          if ((window._planetariumPeople || []).some(pw => Math.hypot(pw.m.position.x - nx, pw.m.position.z - nz) < 0.85)) return false;
           return Math.hypot(nx, nz + 220) < 19.5;
         }
+
 
 
         if (window._onPlanet) {
@@ -2462,17 +2478,15 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
               sp.m.rotation.y += 0.015;
             });
           }
-          if (window._inPlanetarium && window._planetariumWalkers) {
-            window._planetariumWalkers.forEach((pw, idx) => {
-              pw.ang += pw.spd;
-              const nx = pw.cx + Math.cos(pw.ang) * pw.r, nz = pw.cz + Math.sin(pw.ang) * pw.r;
-              pw.m.rotation.y = Math.atan2(nx - pw.m.position.x, nz - pw.m.position.z);
-              pw.m.position.set(nx, 0.08, nz);
-              const sw = Math.sin(t * 0.006 + idx) * 0.35;
-              pw.legL.rotation.x = sw; pw.legR.rotation.x = -sw;
-              pw.armL.rotation.x = -sw * 0.7; pw.armR.rotation.x = sw * 0.7;
+          if (window._inPlanetarium && window._planetariumPeople) {
+            window._planetariumPeople.forEach(pp => {
+              pp.ang += pp.spd;
+              const nx = pp.cx + Math.cos(pp.ang) * pp.r, nz = pp.cz + Math.sin(pp.ang) * pp.r;
+              pp.m.rotation.y = Math.atan2(nx - pp.m.position.x, nz - pp.m.position.z);
+              pp.m.position.set(nx, 0.08, nz);
             });
           }
+
 
           if (window._onPlanet && window._planetSkyBodies) {
             const sb = window._planetSkyBodies;
