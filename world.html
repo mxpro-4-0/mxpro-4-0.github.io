@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                          
+<html lang="ru">                                           
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -119,6 +119,10 @@
           <tr><td style="padding:10px;border:1px solid #CBD5E1;">Центр клиентских сервисов</td><td style="padding:10px;border:1px solid #CBD5E1;">21 000</td><td style="padding:10px;border:1px solid #CBD5E1;">20 580</td><td style="padding:10px;border:1px solid #CBD5E1;color:#B45309;font-weight:700;">98.0%</td></tr>
         </table>
       </div>
+    </div>
+    <div id="portal-flash" style="display:none;position:fixed;inset:0;z-index:28;background:radial-gradient(circle, rgba(56,189,248,0.92) 0%, rgba(15,23,42,0.98) 100%);color:#FAF9F5;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;pointer-events:none;transition:opacity 0.4s;">
+      <div style="font-size:13px;font-weight:800;letter-spacing:0.12em;color:#FACC15;text-transform:uppercase;margin-bottom:8px;">ЭКСПРЕСС «БАШКОРТОСТАН»</div>
+      <div id="portal-flash-title" style="font-size:24px;font-weight:900;">Прибытие на станцию...</div>
     </div>
     <div id="npc-speech"></div>
     <div id="quake-announcer" style="display:none;position:fixed;top:92px;left:50%;transform:translateX(-50%);z-index:22;background:rgba(9,13,22,0.92);border:2px solid #F97316;color:#FEF08A;padding:10px 22px;border-radius:14px;font-size:17px;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;box-shadow:0 0 28px rgba(249,115,22,0.65);pointer-events:none;text-align:center;"></div>
@@ -1287,49 +1291,233 @@
         railLine.position.set(42.5 + rx, 0.22, -2);
         scene.add(railLine);
       });
-      // Панорамный тёмно-зелёный 3D-электропоезд «Башкортостан» с прозрачными окнами и салоном
+      // Плотный детализированный тёмно-зелёный 3D-электропоезд «Башкортостан» с креслами и кабиной
       const trainGrp = new THREE.Group();
       const trGreenMat = new THREE.MeshLambertMaterial({ color: 0x14532d });
-      const trFloor = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.25, 11.5), new THREE.MeshLambertMaterial({ color: 0x1e293b })); trFloor.position.y = 0.5;
-      const trLowerWall = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.85, 11.5), trGreenMat); trLowerWall.position.y = 1.05;
-      const trStripe = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.22, 11.55), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); trStripe.position.y = 1.15;
-      // Прозрачные панорамные окна салона (героя отлично видно внутри)
-      const trGlass = new THREE.Mesh(new THREE.BoxGeometry(2.14, 1.35, 10.8), new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
-      trGlass.position.y = 2.15;
-      // Тёмно-зелёные оконные стойки и торцы вагона
-      [-5.5, -2.7, 0, 2.7, 5.5].forEach(pz => {
-        const postL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, 0.28), trGreenMat); postL.position.set(-1.05, 2.15, pz);
-        const postR = postL.clone(); postR.position.x = 1.05;
+      const trDarkMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+      const trFloor = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.42, 12.2), trDarkMat); trFloor.position.y = 0.48;
+      const trUnder = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.35, 11.4), new THREE.MeshLambertMaterial({ color: 0x1e293b })); trUnder.position.y = 0.22;
+      // Утолщённые борта вагона (0.22 м) с жёлтой полосой — исключают проваливание текстур
+      const trSideL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.92, 12.2), trGreenMat); trSideL.position.set(-1.19, 1.12, 0);
+      const trSideR = trSideL.clone(); trSideR.position.x = 1.19;
+      const trStripeL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.22, 12.24), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); trStripeL.position.set(-1.19, 1.18, 0);
+      const trStripeR = trStripeL.clone(); trStripeR.position.x = 1.19;
+      // Пассажирские кресла внутри салона
+      const seatMat = new THREE.MeshLambertMaterial({ color: 0x991b1b });
+      [-3.8, -1.9, 1.9, 3.8].forEach(sz => {
+        [-0.68, 0.68].forEach(sx => {
+          const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.45, 0.65), seatMat); seat.position.set(sx, 0.9, sz);
+          const back = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.58, 0.14), seatMat); back.position.set(sx, 1.32, sz - 0.25);
+          trainGrp.add(seat, back);
+        });
+      });
+      // Широкие панорамные окна и массивные стойки
+      const trGlassL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.32, 11.2), new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.2, depthWrite: false }));
+      trGlassL.position.set(-1.18, 2.22, 0);
+      const trGlassR = trGlassL.clone(); trGlassR.position.x = 1.18;
+      [-5.8, -3.0, -0.4, 2.2, 5.8].forEach(pz => {
+        const postL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.42, 0.36), trGreenMat); postL.position.set(-1.18, 2.22, pz);
+        const postR = postL.clone(); postR.position.x = 1.18;
         trainGrp.add(postL, postR);
       });
-      [-5.65, 5.65].forEach(ez => {
-        const endW = new THREE.Mesh(new THREE.BoxGeometry(2.22, 2.4, 0.2), trGreenMat); endW.position.set(0, 1.8, ez);
-        trainGrp.add(endW);
+      // Кабина машиниста спереди и сзади с лобовым стеклом и прожектором
+      [-6.0, 6.0].forEach(ez => {
+        const nose = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.65, 0.35), trGreenMat); nose.position.set(0, 1.75, ez);
+        const headLight = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        headLight.position.set(0, 1.35, ez + (ez > 0 ? 0.18 : -0.18));
+        trainGrp.add(nose, headLight);
       });
-      const trRoof = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.28, 11.6), new THREE.MeshLambertMaterial({ color: 0x1e293b })); trRoof.position.y = 3.0;
+      const trRoof = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.32, 12.4), new THREE.MeshLambertMaterial({ color: 0x1e293b })); trRoof.position.y = 3.05;
       const trLabel = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.72), new THREE.MeshBasicMaterial({ map: makeSignTex('ПОЕЗД «БАШКОРТОСТАН»', 'ПОСАДКА ПО КНОПКЕ «В ПОЕЗД»'), side: THREE.DoubleSide }));
-      trLabel.position.set(-1.16, 3.45, 0); trLabel.rotation.y = -Math.PI / 2;
-      trainGrp.add(trFloor, trLowerWall, trStripe, trGlass, trRoof, trLabel);
-
+      trLabel.position.set(-1.36, 3.55, 0); trLabel.rotation.y = -Math.PI / 2;
+      trainGrp.add(trFloor, trUnder, trSideL, trSideR, trStripeL, trStripeR, trGlassL, trGlassR, trRoof, trLabel);
       trainGrp.position.set(42.5, 0, 0);
       scene.add(trainGrp);
-      // 3 реальные 3D-станции вдоль железной дороги (Торатау, Водопад Атыш, Шульган-Таш)
-      window._trainStops = [
-        { z: -48, name: 'СТАНЦИЯ «ГОРА ТОРАТАУ»' },
-        { z: 0,   name: 'ВОКЗАЛ «УФА»' },
-        { z: 46,  name: 'СТАНЦИЯ «ШУЛЬГАН-ТАШ»' }
-      ];
-      window._trainStops.forEach(st => {
-        if (st.z === 0) return;
-        const pGrp = new THREE.Group(); pGrp.position.set(45.5, 0, st.z);
-        const plat = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.45, 13.5), new THREE.MeshLambertMaterial({ color: 0x57534e })); plat.position.y = 0.225;
-        const roof = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.2, 12.0), new THREE.MeshLambertMaterial({ color: 0x14532d })); roof.position.y = 3.6;
-        const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.15), new THREE.MeshBasicMaterial({ map: makeSignTex(st.name, 'ПЕРРОН • ВЫХОД ИЗ ВАГОНА'), side: THREE.DoubleSide }));
-        sign.position.set(-1.55, 2.75, 0); sign.rotation.y = -Math.PI / 2;
-        pGrp.add(plat, roof, sign);
-        scene.add(pGrp);
+
+      // === АРОЧНЫЙ ЖЕЛЕЗНОДОРОЖНЫЙ МОСТ ЧЕРЕЗ РЕКУ БЕЛУЮ (x = 42.5, z от 65 до 115) ===
+      const bridgeGrp = new THREE.Group();
+      bridgeGrp.position.set(42.5, 0, 90);
+      const brDeck = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.45, 52), new THREE.MeshLambertMaterial({ color: 0x334155 })); brDeck.position.y = 0.05;
+      const steelMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
+      [-2.0, 2.0].forEach(bx => {
+        const archCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(bx, 0.2, -24), new THREE.Vector3(bx, 6.2, -12),
+          new THREE.Vector3(bx, 8.2, 0),   new THREE.Vector3(bx, 6.2, 12), new THREE.Vector3(bx, 0.2, 24)
+        ]);
+        bridgeGrp.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve, 24, 0.26, 8, false), steelMat));
+        for (let vz = -20; vz <= 20; vz += 4) {
+          const h = 8.0 * Math.cos((vz / 25) * (Math.PI / 2));
+          const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, Math.max(0.5, h), 6), steelMat);
+          strut.position.set(bx, h / 2, vz);
+          bridgeGrp.add(strut);
+        }
       });
-      window._trainObj = { m: trainGrp, z: 0, dir: 1, waitTimer: 240, lastStopZ: 0 };
+      [-18, 0, 18].forEach(pz => {
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.2, 2.2), new THREE.MeshLambertMaterial({ color: 0x57534e }));
+        pier.position.set(0, -1.4, pz);
+        bridgeGrp.add(pier);
+      });
+      scene.add(bridgeGrp);
+
+      // Вспомогательная функция создания светящегося железнодорожного тоннеля-портала
+      function makeRailPortal(px, pz, label1, label2, colHex) {
+        const pg = new THREE.Group(); pg.position.set(px, 0, pz);
+        const archOuter = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.55, 10, 24, Math.PI), new THREE.MeshLambertMaterial({ color: 0x44403c }));
+        archOuter.position.y = 2.4;
+        const pillarL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.6, 1.4), new THREE.MeshLambertMaterial({ color: 0x44403c })); pillarL.position.set(-2.8, 1.3, 0);
+        const pillarR = pillarL.clone(); pillarR.position.x = 2.8;
+        const glowRing = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.14, 8, 28, Math.PI), new THREE.MeshBasicMaterial({ color: colHex }));
+        glowRing.position.y = 2.4;
+        const vortex = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.4), new THREE.MeshBasicMaterial({ color: colHex, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+        vortex.position.y = 2.2;
+        const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.2), new THREE.MeshBasicMaterial({ map: makeSignTex(label1, label2), side: THREE.DoubleSide }));
+        sign.position.set(0, 6.2, 0);
+        pg.add(archOuter, pillarL, pillarR, glowRing, vortex, sign);
+        scene.add(pg);
+        return pg;
+      }
+      // Порталы на линии Уфы: после моста через Белую (z = 116 -> в Шиханы) и на севере (z = -62 -> из Шульган-Таш)
+      makeRailPortal(42.5, 116, 'ПОРТАЛ: БАШКИРСКИЕ ШИХАНЫ', 'ТОРАТАУ • 285 МЛН ЛЕТ', 0x38bdf8);
+      makeRailPortal(42.5, -62, 'ПОРТАЛ: ШУЛЬГАН-ТАШ', 'КАПОВА ПЕЩЕРА • ПАЛЕОЛИТ', 0xfacc15);
+
+      window._trainSector = 'ufa';
+      window._trainObj = { m: trainGrp, x: 42.5, z: 0, dir: 1, waitTimer: 260, stoppedAtStation: true };
+
+      function buildRemoteStation(sx, stTitle, stSub, p1T, p1S, p2T, p2S) {
+        const g = new THREE.Group();
+        const track = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 184), new THREE.MeshLambertMaterial({ color: 0x44403c }));
+        track.position.set(sx, 0.07, 27);
+        [-0.65, 0.65].forEach(rx => {
+          const r = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 184), railSteelMat);
+          r.position.set(sx + rx, 0.22, 27); g.add(r);
+        });
+        const plat = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.42, 16), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+        plat.position.set(sx + 2.9, 0.21, 0);
+        const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.22, 14), new THREE.MeshLambertMaterial({ color: 0x14532d }));
+        canopy.position.set(sx + 2.9, 3.8, 0);
+        const stBoard = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 1.3), new THREE.MeshBasicMaterial({ map: makeSignTex(stTitle, stSub), side: THREE.DoubleSide }));
+        stBoard.position.set(sx + 1.15, 2.9, 0); stBoard.rotation.y = -Math.PI / 2;
+        g.add(track, plat, canopy, stBoard);
+        makeRailPortal(sx, -62, p1T, p1S, 0x38bdf8);
+        makeRailPortal(sx, 116, p2T, p2S, 0xfacc15);
+        scene.add(g);
+        return g;
+      }
+      const makeLimeTex = () => {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const g = c.getContext('2d'); g.fillStyle = '#9ca3af'; g.fillRect(0, 0, 256, 256);
+        for (let y = 0; y < 256; y += 16) {
+          g.fillStyle = y % 32 === 0 ? '#78716c' : '#a8a29e'; g.fillRect(0, y, 256, 10);
+          g.fillStyle = 'rgba(22,101,52,0.45)';
+          for (let x = (y * 7) % 32; x < 256; x += 36) g.fillRect(x, y + 6, 20, 7);
+        }
+        const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(4, 2);
+        return tx;
+      };
+      const limeTex = makeLimeTex();
+      const shihanWorld = buildRemoteStation(400, 'СТАНЦИЯ «ГОРА ТОРАТАУ»', 'БАШКИРСКИЕ ШИХАНЫ • ГЕОПАРК ЮНЕСКО', 'ПРИБЫТИЕ ИЗ УФЫ', 'ПОРТАЛ РЕКИ БЕЛОЙ', 'ОТПРАВЛЕНИЕ: ШУЛЬГАН-ТАШ', 'КАПОВА ПЕЩЕРА');
+      const shihanGround = new THREE.Mesh(new THREE.PlaneGeometry(140, 190), new THREE.MeshLambertMaterial({ color: 0x3f6212 }));
+      shihanGround.rotation.x = -Math.PI / 2; shihanGround.position.set(435, 0.04, 25);
+      const toratauGrp = new THREE.Group(); toratauGrp.position.set(444, 0, -14);
+      const tFoot = new THREE.Mesh(new THREE.CylinderGeometry(32, 42, 3.2, 22), new THREE.MeshLambertMaterial({ color: 0x15803d })); tFoot.position.y = 1.6;
+      const tBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 34, 14, 18), new THREE.MeshLambertMaterial({ map: limeTex })); tBase.scale.set(1.25, 1, 0.92); tBase.position.y = 7;
+      const tMid = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 16.5, 13, 16), new THREE.MeshLambertMaterial({ map: limeTex })); tMid.scale.set(1.18, 1, 0.88); tMid.position.set(-1.5, 19.5, 0.8);
+      const tTop = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 8.8, 7.5, 14), new THREE.MeshLambertMaterial({ color: 0xd6d3d1, map: limeTex })); tTop.position.set(-2.2, 29.2, 1.2);
+      toratauGrp.add(tFoot, tBase, tMid, tTop);
+      shihanWorld.add(shihanGround, toratauGrp);
+
+      function makeShihanExhibitTex(kind) {
+        const c = document.createElement('canvas'); c.width = 768; c.height = 512;
+        const g = c.getContext('2d');
+        g.fillStyle = '#0f172a'; g.fillRect(0, 0, 768, 512);
+        g.strokeStyle = '#38bdf8'; g.lineWidth = 10; g.strokeRect(10, 10, 748, 492);
+        g.fillStyle = '#facc15'; g.font = 'bold 30px system-ui'; g.textAlign = 'center';
+        if (kind === 'fossils') {
+          g.fillText('НАХОДКИ ПЕРМСКОГО МОРЯ (285 МЛН ЛЕТ НАЗАД)', 384, 58);
+          g.strokeStyle = '#fde047'; g.lineWidth = 6; g.beginPath();
+          for (let a = 0; a < 22; a += 0.2) {
+            const r = a * 3.6, px = 175 + Math.cos(a) * r, py = 230 + Math.sin(a) * r;
+            if (a === 0) g.moveTo(px, py); else g.lineTo(px, py);
+          }
+          g.stroke();
+          g.strokeStyle = '#fb7185'; g.lineWidth = 8;
+          [[400, 300, 400, 170], [400, 240, 355, 190], [400, 220, 445, 175]].forEach(([x1, y1, x2, y2]) => {
+            g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+          });
+          g.strokeStyle = '#34d399'; g.lineWidth = 6;
+          g.beginPath(); g.moveTo(600, 305); g.lineTo(600, 215); g.stroke();
+          [-24, -12, 0, 12, 24].forEach(dx => { g.beginPath(); g.moveTo(600, 215); g.lineTo(600 + dx, 160); g.stroke(); });
+          g.fillStyle = '#faf9f5'; g.font = '600 22px system-ui';
+          g.fillText('Аммонит', 175, 345); g.fillText('Кораллы рифа', 400, 345); g.fillText('Морская лилия', 600, 345);
+          g.textAlign = 'left'; g.font = '500 22px system-ui';
+          g.fillText('• Шиханы — это окаменевшие барьерные рифы Уральского океана.', 38, 405);
+          g.fillText('• В известняке Торатау находят брахиопод, мшанок и трилобитов.', 38, 445);
+        } else {
+          g.fillText('БАШКИРСКИЕ ШИХАНЫ: ТОРАТАУ, ЮРАКТАУ И КУШТАУ', 384, 58);
+          g.textAlign = 'left'; g.font = '600 23px system-ui'; g.fillStyle = '#faf9f5';
+          [
+            '• Расположение: Ишимбайский и Стерлитамакский районы РБ,',
+            '  в 130 км к югу от Уфы на правом берегу реки Белой.',
+            '• Торатау (высота 402 м) — священный шихан и геопарк ЮНЕСКО.'
+          ].forEach((ln, i) => g.fillText(ln, 38, 140 + i * 64));
+        }
+        return new THREE.CanvasTexture(c);
+      }
+      [{ x: 410, z: -6, rot: -0.45, tex: makeShihanExhibitTex('info') }, { x: 410, z: 6, rot: -0.35, tex: makeShihanExhibitTex('fossils') }].forEach(ex => {
+        const brd = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.4, 0.16), new THREE.MeshBasicMaterial({ map: ex.tex }));
+        brd.position.set(ex.x, 2.25, ex.z); brd.rotation.y = ex.rot; shihanWorld.add(brd);
+      });
+
+      const shulganWorld = buildRemoteStation(-400, 'СТАНЦИЯ «ШУЛЬГАН-ТАШ»', 'КАПОВА ПЕЩЕРА • НАСКАЛЬНАЯ ЖИВОПИСЬ ПАЛЕОЛИТА', 'ПРИБЫТИЕ ИЗ ШИХАН', 'ПОРТАЛ ЮЖНОГО УРАЛА', 'ОТПРАВЛЕНИЕ В УФУ', 'МОСТ ЧЕРЕЗ РЕКУ БЕЛУЮ');
+      const shulganGround = new THREE.Mesh(new THREE.PlaneGeometry(140, 190), new THREE.MeshLambertMaterial({ color: 0x14532d }));
+      shulganGround.rotation.x = -Math.PI / 2; shulganGround.position.set(-365, 0.04, 25);
+      shulganWorld.add(shulganGround);
+
+      const cliffMat = new THREE.MeshLambertMaterial({ color: 0x57534e, map: limeTex });
+      const caveCliff = new THREE.Group(); caveCliff.position.set(-366, 0, 0);
+      const cliffL = new THREE.Mesh(new THREE.BoxGeometry(24, 24, 18), cliffMat); cliffL.position.set(0, 12, -14.5);
+      const cliffR = new THREE.Mesh(new THREE.BoxGeometry(24, 24, 18), cliffMat); cliffR.position.set(0, 12, 14.5);
+      const cliffTop = new THREE.Mesh(new THREE.BoxGeometry(24, 12, 46), cliffMat); cliffTop.position.set(0, 19.5, 0);
+      const cliffBack = new THREE.Mesh(new THREE.BoxGeometry(3, 16, 16), new THREE.MeshLambertMaterial({ color: 0x1c1917 })); cliffBack.position.set(11.5, 8, 0);
+      const caveFloor = new THREE.Mesh(new THREE.PlaneGeometry(24, 13), new THREE.MeshLambertMaterial({ color: 0x292524 }));
+      caveFloor.rotation.x = -Math.PI / 2; caveFloor.position.set(0, 0.08, 0);
+      const shulganBrook = new THREE.Mesh(new THREE.PlaneGeometry(34, 2.2), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
+      shulganBrook.rotation.x = -Math.PI / 2; shulganBrook.position.set(-14, 0.07, 4.2);
+      const caveSign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.3), new THREE.MeshBasicMaterial({ map: makeSignTex('КАПОВА ПЕЩЕРА (ШУЛЬГАН-ТАШ)', 'ВХОДИТЕ В ГРОТ • РИСУНКИ ВОЗРАСТОМ 18 000 ЛЕТ'), side: THREE.DoubleSide }));
+      caveSign.position.set(-12.2, 12.2, 0); caveSign.rotation.y = -Math.PI / 2;
+      caveCliff.add(cliffL, cliffR, cliffTop, cliffBack, caveFloor, shulganBrook, caveSign);
+      const makeCaveArtTex = () => {
+        const c = document.createElement('canvas'); c.width = 768; c.height = 512;
+        const g = c.getContext('2d'); g.fillStyle = '#44403c'; g.fillRect(0, 0, 768, 512);
+        g.fillStyle = '#fef08a'; g.font = 'bold 26px system-ui'; g.textAlign = 'center';
+        g.fillText('ЗАЛ РИСУНКОВ КАПОВОЙ ПЕЩЕРЫ (ОХРА • ПАЛЕОЛИТ)', 384, 44);
+        g.strokeStyle = '#dc2626'; g.lineWidth = 8; g.beginPath();
+        g.arc(170, 210, 52, Math.PI, 0); g.arc(235, 195, 34, Math.PI, 0.2);
+        g.quadraticCurveTo(285, 235, 265, 295); g.stroke();
+        g.beginPath(); g.moveTo(255, 225); g.quadraticCurveTo(310, 240, 315, 200); g.stroke();
+        [130, 155, 205, 228].forEach(lx => { g.beginPath(); g.moveTo(lx, 215); g.lineTo(lx, 290); g.stroke(); });
+        g.strokeStyle = '#ef4444'; g.lineWidth = 7; g.beginPath();
+        g.moveTo(390, 165); g.lineTo(450, 165); g.lineTo(475, 275); g.lineTo(365, 275); g.closePath(); g.stroke();
+        g.beginPath(); g.ellipse(610, 225, 58, 34, 0, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(665, 210); g.lineTo(710, 175); g.stroke();
+        g.fillStyle = '#faf9f5'; g.font = '600 20px system-ui';
+        g.fillText('Мамонт (18 тыс. лет)', 195, 335); g.fillText('Капова трапеция', 420, 335); g.fillText('Шерстистый носорог', 615, 335);
+        g.textAlign = 'left'; g.fillText('• Открыты А. В. Рюминым в 1959 г. в Бурзянском районе РБ (более 200 рисунков).', 38, 415);
+        return new THREE.CanvasTexture(c);
+      };
+      const caveArtPanel = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.2, 6.8), new THREE.MeshBasicMaterial({ map: makeCaveArtTex() }));
+      caveArtPanel.position.set(9.2, 2.6, 0);
+      [-3.5, 3.5].forEach(fz => {
+        const torch = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+        torch.position.set(8.6, 3.8, fz); caveCliff.add(torch);
+      });
+      caveCliff.add(caveArtPanel);
+      shulganWorld.add(caveCliff);
+
+
+
+
+
 
 
       // === БОЛЬШАЯ РЕЛЬЕФНАЯ 3D-КАРТА РЕСПУБЛИКИ БАШКОРТОСТАН (x = 8.5, z = -14.5) ===
@@ -2493,9 +2681,15 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         updHud();
       };
       function canStep(nx, nz) {
+        if (nx > 395 && nx < 475 && Math.abs(nz) < 65) return Math.hypot(nx - 444, nz + 14) > 15.5;
+        if (nx < -350 && nx > -405 && Math.abs(nz) < 65) {
+          if (nx > -378 && Math.abs(nz) > 5.4 && Math.abs(nz) < 23) return false;
+          return nx > -357.5;
+        }
         if (window._inChurch) {
           return Math.hypot(nx - 220, nz) < 11.8;
         }
+
         if (window._inMosque) {
           return Math.hypot(nx + 220, nz) < 11.8;
         }
@@ -2767,31 +2961,49 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         }
         if (window._trainObj) {
           const tr = window._trainObj;
+          const triggerPortalFlash = (titleTxt, nextSector, nextX, nextZ) => {
+            window._trainSector = nextSector;
+            tr.x = nextX; tr.z = nextZ; tr.stoppedAtStation = false;
+            tr.m.position.set(tr.x, 0, tr.z);
+            if (window._onTrain) {
+              player.x = tr.x; player.z = tr.z; player.y = 0.72;
+              const fl = document.getElementById('portal-flash');
+              const ft = document.getElementById('portal-flash-title');
+              if (fl && ft) {
+                ft.textContent = titleTxt;
+                fl.style.display = 'flex';
+                setTimeout(() => { fl.style.display = 'none'; }, 1400);
+              }
+            }
+          };
           if (tr.waitTimer > 0) {
             tr.waitTimer--;
           } else {
             const prevZ = tr.z;
-            tr.z += tr.dir * 0.18;
-            const stopHit = (window._trainStops || []).find(s => Math.abs(tr.z - s.z) < 0.25 && tr.lastStopZ !== s.z);
-            if (stopHit) {
-              tr.z = stopHit.z;
-              tr.lastStopZ = stopHit.z;
-              tr.waitTimer = 420;
-              if (stopHit.z >= 46) tr.dir = -1;
-              if (stopHit.z <= -48) tr.dir = 1;
+            tr.z += 0.22;
+            // Остановка на центральной станции каждого сектора (z = 0) на 8 секунд
+            if (Math.abs(tr.z) < 0.3 && !tr.stoppedAtStation) {
+              tr.z = 0;
+              tr.stoppedAtStation = true;
+              tr.waitTimer = 480;
             }
-            if (Math.abs(tr.z - tr.lastStopZ) > 4.0) tr.lastStopZ = 999;
-            tr.m.position.z = tr.z;
-            if (window._onTrain) {
-              player.z += (tr.z - prevZ);
+            // Автоматический въезд поезда в портал при достижении z >= 115 (Уфа -> Шиханы -> Шульган-Таш -> Уфа)
+            if (tr.z >= 115) {
+              if (window._trainSector === 'ufa') triggerPortalFlash('Прибытие: Гора Торатау (Башкирские Шиханы)', 'shihan', 400, -58);
+              else if (window._trainSector === 'shihan') triggerPortalFlash('Прибытие: Заповедник и Капова пещера (Шульган-Таш)', 'shulgan', -400, -58);
+              else triggerPortalFlash('Возвращение в Уфу через мост над Белой', 'ufa', 42.5, -58);
+            } else {
+              tr.m.position.set(tr.x, 0, tr.z);
+              if (window._onTrain) player.z += (tr.z - prevZ);
             }
           }
           if (window._onTrain) {
-            player.x = 42.5;
-            player.z = Math.max(tr.z - 4.2, Math.min(tr.z + 4.2, player.z));
-            player.y = 0.65;
+            player.x = tr.x;
+            player.z = Math.max(tr.z - 4.4, Math.min(tr.z + 4.4, player.z));
+            player.y = 0.72;
           }
         }
+
 
 
 
@@ -3295,10 +3507,14 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         const shakeY = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
 
         if (camShake > 0) camShake = Math.max(0, camShake - 0.025);
-        const camDist = window._onTrain ? 1.85 : (inArena ? 3.5 : 4.2);
-        const camHeight = window._onTrain ? 1.75 : (inArena ? 2.15 : 2.05);
+        const camDist = window._onTrain ? 1.35 : (inArena ? 3.5 : 4.2);
+        const camHeight = window._onTrain ? 1.65 : (inArena ? 2.15 : 2.05);
         let cxPos = player.x + Math.sin(camYaw) * camDist + shakeX;
         let czPos = player.z + Math.cos(camYaw) * camDist;
+        if (window._onTrain && window._trainObj) {
+          cxPos = Math.max(window._trainObj.x - 0.95, Math.min(window._trainObj.x + 0.95, cxPos));
+        }
+
 
         if (inArena) {
           cxPos = Math.max(99.5, Math.min(140.5, cxPos));
@@ -3358,9 +3574,10 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             } else if (window._onTrain) {
               actBtnEl.style.display = 'block';
               actBtnEl.textContent = 'ВЫЙТИ';
-            } else if (window._trainObj && Math.hypot(player.x - 42.5, player.z - window._trainObj.z) < 5.5) {
+            } else if (window._trainObj && Math.hypot(player.x - window._trainObj.x, player.z - window._trainObj.z) < 5.8) {
               actBtnEl.style.display = 'block';
               actBtnEl.textContent = 'В ПОЕЗД';
+
             } else if (window._drivingCar) {
               actBtnEl.style.display = 'block';
               actBtnEl.textContent = 'ВЫЙТИ';
@@ -3981,20 +4198,21 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         return;
       }
 
-      if (window._onTrain) {
+      if (window._onTrain && window._trainObj) {
         window._onTrain = false;
-        player.x = 44.8; player.y = 0.35;
+        player.x = window._trainObj.x + 2.4; player.y = 0.35;
         document.getElementById('act-btn').style.display = 'none';
         updHud();
         return;
       }
-      if (window._trainObj && Math.hypot(player.x - 42.5, player.z - window._trainObj.z) < 5.5) {
+      if (window._trainObj && Math.hypot(player.x - window._trainObj.x, player.z - window._trainObj.z) < 5.8) {
         window._onTrain = true;
-        player.x = 42.5; player.z = window._trainObj.z; player.y = 0.65;
+        player.x = window._trainObj.x; player.z = window._trainObj.z; player.y = 0.72;
         document.getElementById('act-btn').textContent = 'ВЫЙТИ';
         updHud();
         return;
       }
+
 
 
       if (onRoof) {
@@ -4192,7 +4410,9 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         { name: ' Площадь Создателей (Фонтан «Курай» и Карта Башкортостана 3D)', fn: () => { resetState(); player.x = 0; player.z = 6.5; player.y = 0; updHud(); } },
         { name: ' Уфа: Соборная мечеть «Ар-Рахим»', fn: () => { resetState(); player.x = -20; player.z = 29; player.y = 0; updHud(); } },
         { name: ' Уфа: Собор Рождества Богородицы', fn: () => { resetState(); player.x = 20; player.z = 29; player.y = 0; updHud(); } },
-        { name: ' Вокзал «Уфа» → Поезд к Шиханам, Атышу и Шульган-Таш', fn: () => { resetState(); player.x = 38.8; player.z = 0; player.y = 0; updHud(); } },
+        { name: ' Вокзал «Уфа» → Поезд через мост Белой (Шиханы и Шульган-Таш)', fn: () => { resetState(); player.x = 44.8; player.z = 0; player.y = 0.35; updHud(); } },
+        { name: ' Башкирские Шиханы: Гора Торатау и музей пермского моря', fn: () => { resetState(); player.x = 403.2; player.z = 0; player.y = 0.35; updHud(); } },
+        { name: ' Заповедник Шульган-Таш: Капова пещера и рисунки палеолита', fn: () => { resetState(); player.x = -396.8; player.z = 0; player.y = 0.35; updHud(); } },
         { name: ' Сквер Площади им. Ленина и Уфимский Планетарий', fn: () => { resetState(); player.x = 0; player.z = -51; player.y = 0; updHud(); } },
         { name: 'пр. Октября • Ресторан «Башкирский батыр»', fn: () => { resetState(); player.x = -8.5; player.z = 0; player.y = 0; updHud(); } },
         { name: 'Крыша небоскрёба (Высота 60м • Фото)', fn: () => { resetState(); toggleRoof(true); } },
