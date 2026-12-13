@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                                     
+<html lang="ru">                                                                      
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -2457,6 +2457,18 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
               sp.m.rotation.y += 0.015;
             });
           }
+          if (window._inPlanetarium && window._planetariumWalkers) {
+            window._planetariumWalkers.forEach((pw, idx) => {
+              pw.ang += pw.spd;
+              const nx = pw.cx + Math.cos(pw.ang) * pw.r, nz = pw.cz + Math.sin(pw.ang) * pw.r;
+              pw.m.rotation.y = Math.atan2(nx - pw.m.position.x, nz - pw.m.position.z);
+              pw.m.position.set(nx, 0.08, nz);
+              const sw = Math.sin(t * 0.006 + idx) * 0.35;
+              pw.legL.rotation.x = sw; pw.legR.rotation.x = -sw;
+              pw.armL.rotation.x = -sw * 0.7; pw.armR.rotation.x = sw * 0.7;
+            });
+          }
+
           if (window._onPlanet && window._planetSkyBodies) {
             const sb = window._planetSkyBodies;
             if (sb.moon && sb.moon.children[0]) sb.moon.children[0].rotation.y += 0.0035;
