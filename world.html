@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                                   
+<html lang="ru">                                                                    
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1980,7 +1980,9 @@
         inArena = false;
         heroSkinAura.clear();
         attachGlbModel(heroMesh, playerGender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true, false);
+        heroMesh.add(heroSkinAura);
         setArenaControlsLayout(false);
+
         heroGunHolder.clear();
         heroHpSprite.visible = false;
         arenaEnemies.forEach(e => scene.remove(e.m)); arenaEnemies = [];
@@ -2756,10 +2758,11 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
               if (Math.abs(blx) > 19.0 || Math.abs(blz) > 19.0) return false;
               if (arenaCovers.some(([cx, cz, cw, ch, cd]) => Math.abs(blx - cx) < cw / 2 + 1.45 && Math.abs(blz - cz) < cd / 2 + 1.45)) return false;
               if (window._izmailMode) {
-                if (en.m.position.y > 3.5) return Math.abs(blx) < 15.8 && blz >= -12.2 && blz <= -9.6 && Math.hypot(blx, blz + 15.0) >= 3.2;
-                if (Math.abs(blx) < 18.2 && blz >= -14.2 && blz <= -8.0) return false;
+                if (en.m.position.y > 3.5) return Math.abs(blx) < 15.8 && blz >= -12.4 && blz <= -9.2 && Math.hypot(blx, blz + 15.0) >= 3.1;
+                return Math.abs(blx) < 18.5 && blz >= -5.5 && blz <= 17.5;
               }
-              return canStep(bx, bz);
+              return true;
+
             };
 
 
@@ -3177,8 +3180,10 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         if (!skinCfg) return;
         const isHeroTarget = (grp === heroMesh);
         attachGlbModel(grp, skinCfg.file || 'Suit.gltf', 1.08, isHeroTarget, true);
+        if (isHeroTarget) grp.add(heroSkinAura);
         const uLayer = isHeroTarget ? heroSkinAura : grp;
         // Яркий суконный мундир / куртка поверх корпуса
+
         const coatMat = new THREE.MeshStandardMaterial({ color: skinCfg.coatCol || 0x16a34a, roughness: 0.45 });
         const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.54, 16), coatMat);
         coat.scale.set(1.14, 1, 0.8); coat.position.y = 1.18;
@@ -3290,8 +3295,9 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             : { file: 'Suit.gltf', coatCol: 0x16a34a, beltCol: 0xef4444, collarCol: 0xef4444, hat: 'tricorne' });
         const enSkin = team === 'humans' ? (enemySkinByMap[mapId] || enemySkinByMap.poltava) : ruEnemySkin;
         const spawnCoords = mapId === 'izmail'
-          ? [[-12, -10.5], [-4.5, -10.5], [4.5, -10.5], [12, -10.5], [-7, 0], [7, 0]]
+          ? [[-12.6, -10.2], [-4.8, -10.2], [4.8, -10.2], [12.6, -10.2], [-9.5, -2.5], [9.5, -2.5]]
           : [[-14, -13], [0, -14], [14, -13], [-14, 3], [14, 3], [0, -6.5]];
+
         spawnCoords.forEach(([ox, oz], idx) => {
           const em = new THREE.Group();
           applyArenaSkin(enSkin, em);
