@@ -1,5 +1,5 @@
 <!DOCTYPE html>    
-<html lang="ru">                                                   
+<html lang="ru">                                                    
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -483,11 +483,11 @@
 
 
 
-      scene.add(new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.85));
-      const dL = new THREE.DirectionalLight(0xfef3c7, 0.95);
-
+      scene.add(new THREE.HemisphereLight(0x94a3b8, 0x1e293b, 0.42));
+      const dL = new THREE.DirectionalLight(0xfde68a, 0.35);
       dL.position.set(22, 42, 24);
       scene.add(dL);
+
 
       // Лёгкий рендер без тяжёлых карт рельефа для мгновенного старта на смартфоне
 
@@ -544,8 +544,9 @@
         dayGroup.visible = dayMode;
         scene.fog.color.setHex(dayMode ? 0xbae6fd : 0x060913);
         scene.fog.density = dayMode ? 0.0042 : 0.011;
-        dL.color.setHex(dayMode ? 0xfef3c7 : 0x38bdf8);
-        dL.intensity = dayMode ? 1.05 : 0.95;
+        dL.color.setHex(dayMode ? 0xfde68a : 0x38bdf8);
+        dL.intensity = dayMode ? 0.38 : 0.32;
+
       };
 
       window._setSkyMode(!isNight);
@@ -1294,9 +1295,10 @@
       const kassaTex = makeVintageKassaTex(), noSmokeTex = makeNoSmokeTex();
       window._springButtons = []; window._stationClocks = [];
       function decorateStationProps(grp, wallX, faceRot) {
-        // Окошко «КАССА» с полукруглой надписью
-        const kassa = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.7, 1.5), new THREE.MeshBasicMaterial({ map: kassaTex }));
-        kassa.position.set(wallX, 1.75, -2.2); kassa.rotation.y = faceRot;
+        // Окошко «КАССА» прилеплено плоской стороной прямо к фасаду стены вокзала
+        const kassa = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.7, 1.5), new THREE.MeshBasicMaterial({ map: kassaTex }));
+        kassa.position.set(wallX - 0.04, 1.75, -2.2);
+
         // Деревянная вокзальная скамейка на перроне
         const bSeat = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.1, 2.2), new THREE.MeshLambertMaterial({ color: 0x78350f })); bSeat.position.set(wallX + (faceRot < 0 ? -0.9 : 0.9), 0.72, 2.2);
         const bBack = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 2.2), new THREE.MeshLambertMaterial({ color: 0x78350f })); bBack.position.set(wallX + (faceRot < 0 ? -0.6 : 0.6), 1.0, 2.2);
@@ -1552,13 +1554,14 @@
       };
       const limeTex = makeLimeTex();
       const shihanWorld = buildRemoteStation(400, 'СТАНЦИЯ «ГОРА ТОРАТАУ»', 'БАШКИРСКИЕ ШИХАНЫ • ГЕОПАРК ЮНЕСКО', 'ПРИБЫТИЕ ИЗ УФЫ', 'ПОРТАЛ РЕКИ БЕЛОЙ', 'ОТПРАВЛЕНИЕ: ШУЛЬГАН-ТАШ', 'КАПОВА ПЕЩЕРА');
-      const shihanGround = new THREE.Mesh(new THREE.PlaneGeometry(140, 190), new THREE.MeshLambertMaterial({ color: 0x3f6212 }));
-      shihanGround.rotation.x = -Math.PI / 2; shihanGround.position.set(435, 0.04, 25);
-      const toratauGrp = new THREE.Group(); toratauGrp.position.set(444, 0, -14);
-      const tFoot = new THREE.Mesh(new THREE.CylinderGeometry(32, 42, 3.2, 22), new THREE.MeshLambertMaterial({ color: 0x15803d })); tFoot.position.y = 1.6;
-      const tBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 34, 14, 18), new THREE.MeshLambertMaterial({ map: limeTex })); tBase.scale.set(1.25, 1, 0.92); tBase.position.y = 7;
-      const tMid = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 16.5, 13, 16), new THREE.MeshLambertMaterial({ map: limeTex })); tMid.scale.set(1.18, 1, 0.88); tMid.position.set(-1.5, 19.5, 0.8);
-      const tTop = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 8.8, 7.5, 14), new THREE.MeshLambertMaterial({ color: 0xd6d3d1, map: limeTex })); tTop.position.set(-2.2, 29.2, 1.2);
+      const shihanGround = new THREE.Mesh(new THREE.PlaneGeometry(160, 190), new THREE.MeshBasicMaterial({ color: 0x2d4a1e }));
+      shihanGround.rotation.x = -Math.PI / 2; shihanGround.position.set(445, 0.04, 25);
+      const toratauGrp = new THREE.Group(); toratauGrp.position.set(468, 0, -14);
+      const tFoot = new THREE.Mesh(new THREE.CylinderGeometry(32, 42, 3.2, 22), new THREE.MeshBasicMaterial({ color: 0x1e3f20 })); tFoot.position.y = 1.6;
+      const tBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 34, 14, 18), new THREE.MeshBasicMaterial({ color: 0x57534e, map: limeTex })); tBase.scale.set(1.25, 1, 0.92); tBase.position.y = 7;
+      const tMid = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 16.5, 13, 16), new THREE.MeshBasicMaterial({ color: 0x44403c, map: limeTex })); tMid.scale.set(1.18, 1, 0.88); tMid.position.set(-1.5, 19.5, 0.8);
+      const tTop = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 8.8, 7.5, 14), new THREE.MeshBasicMaterial({ color: 0x57534e, map: limeTex })); tTop.position.set(-2.2, 29.2, 1.2);
+
       toratauGrp.add(tFoot, tBase, tMid, tTop);
       shihanWorld.add(shihanGround, toratauGrp);
 
@@ -1605,23 +1608,30 @@
       });
 
       const shulganWorld = buildRemoteStation(-400, 'СТАНЦИЯ «ШУЛЬГАН-ТАШ»', 'КАПОВА ПЕЩЕРА • НАСКАЛЬНАЯ ЖИВОПИСЬ ПАЛЕОЛИТА', 'ПРИБЫТИЕ ИЗ ШИХАН', 'ПОРТАЛ ЮЖНОГО УРАЛА', 'ОТПРАВЛЕНИЕ В УФУ', 'МОСТ ЧЕРЕЗ РЕКУ БЕЛУЮ');
-      const shulganGround = new THREE.Mesh(new THREE.PlaneGeometry(140, 190), new THREE.MeshLambertMaterial({ color: 0x14532d }));
+      const shulganGround = new THREE.Mesh(new THREE.PlaneGeometry(160, 190), new THREE.MeshBasicMaterial({ color: 0x143d22 }));
       shulganGround.rotation.x = -Math.PI / 2; shulganGround.position.set(-365, 0.04, 25);
       shulganWorld.add(shulganGround);
-
-      const cliffMat = new THREE.MeshLambertMaterial({ color: 0x57534e, map: limeTex });
+      const cliffMat = new THREE.MeshBasicMaterial({ color: 0x44403c, map: limeTex });
+      const caveDarkMat = new THREE.MeshBasicMaterial({ color: 0x1c1917 });
       const caveCliff = new THREE.Group(); caveCliff.position.set(-366, 0, 0);
-      const cliffL = new THREE.Mesh(new THREE.BoxGeometry(24, 24, 18), cliffMat); cliffL.position.set(0, 12, -14.5);
-      const cliffR = new THREE.Mesh(new THREE.BoxGeometry(24, 24, 18), cliffMat); cliffR.position.set(0, 12, 14.5);
-      const cliffTop = new THREE.Mesh(new THREE.BoxGeometry(24, 12, 46), cliffMat); cliffTop.position.set(0, 19.5, 0);
-      const cliffBack = new THREE.Mesh(new THREE.BoxGeometry(3, 16, 16), new THREE.MeshLambertMaterial({ color: 0x1c1917 })); cliffBack.position.set(11.5, 8, 0);
-      const caveFloor = new THREE.Mesh(new THREE.PlaneGeometry(24, 13), new THREE.MeshLambertMaterial({ color: 0x292524 }));
-      caveFloor.rotation.x = -Math.PI / 2; caveFloor.position.set(0, 0.08, 0);
-      const shulganBrook = new THREE.Mesh(new THREE.PlaneGeometry(34, 2.2), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
-      shulganBrook.rotation.x = -Math.PI / 2; shulganBrook.position.set(-14, 0.07, 4.2);
-      const caveSign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.3), new THREE.MeshBasicMaterial({ map: makeSignTex('КАПОВА ПЕЩЕРА (ШУЛЬГАН-ТАШ)', 'ВХОДИТЕ В ГРОТ • РИСУНКИ ВОЗРАСТОМ 18 000 ЛЕТ'), side: THREE.DoubleSide }));
-      caveSign.position.set(-12.2, 12.2, 0); caveSign.rotation.y = -Math.PI / 2;
-      caveCliff.add(cliffL, cliffR, cliffTop, cliffBack, caveFloor, shulganBrook, caveSign);
+      // Входной грот (x: -12..+8, z: -5..+5) + закрытый поворот в Зал Рисунков (x: +2..+14, z: -5..-22) — выход не виден!
+      const cliffL = new THREE.Mesh(new THREE.BoxGeometry(22, 24, 18), cliffMat); cliffL.position.set(-2, 12, -14.2);
+      const cliffR = new THREE.Mesh(new THREE.BoxGeometry(32, 24, 24), cliffMat); cliffR.position.set(3, 12, 17.2);
+      const cliffTop = new THREE.Mesh(new THREE.BoxGeometry(34, 14, 52), cliffMat); cliffTop.position.set(3, 19.5, -5);
+      const cliffBack = new THREE.Mesh(new THREE.BoxGeometry(5, 22, 34), cliffMat); cliffBack.position.set(17.5, 11, -8);
+      const cliffTurn = new THREE.Mesh(new THREE.BoxGeometry(16, 22, 6), cliffMat); cliffTurn.position.set(9, 11, -24.5);
+      const rampFloor = new THREE.Mesh(new THREE.BoxGeometry(22, 0.4, 11), caveDarkMat);
+      rampFloor.position.set(-1, -1.65, 0); rampFloor.rotation.z = -0.17;
+      const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(15, 0.4, 18), caveDarkMat); hallFloor.position.set(8.5, -3.55, -13);
+      const caveSign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.3), new THREE.MeshBasicMaterial({ map: makeSignTex('КАПОВА ПЕЩЕРА (ШУЛЬГАН-ТАШ)', 'СПУСКАЙТЕСЬ ВГЛУБЬ ГРОТА К РИСУНКАМ'), side: THREE.DoubleSide }));
+      caveSign.position.set(-13.2, 11.8, 0); caveSign.rotation.y = -Math.PI / 2;
+      // Сталактиты на сводах пещеры
+      [[-4, -2], [2, 2], [6, -6], [10, -11], [7, -16], [11, -18]].forEach(([sx, sz], idx) => {
+        const stal = new THREE.Mesh(new THREE.ConeGeometry(0.35 + (idx % 2) * 0.15, 2.2 + (idx % 3) * 0.6, 8), new THREE.MeshBasicMaterial({ color: 0x78716c }));
+        stal.rotation.x = Math.PI; stal.position.set(sx, 11.4, sz); caveCliff.add(stal);
+      });
+      caveCliff.add(cliffL, cliffR, cliffTop, cliffBack, cliffTurn, rampFloor, hallFloor, caveSign);
+
       const makeCaveArtTex = () => {
         const c = document.createElement('canvas'); c.width = 768; c.height = 512;
         const g = c.getContext('2d'); g.fillStyle = '#44403c'; g.fillRect(0, 0, 768, 512);
@@ -1641,13 +1651,16 @@
         g.textAlign = 'left'; g.fillText('• Открыты А. В. Рюминым в 1959 г. в Бурзянском районе РБ (более 200 рисунков).', 38, 415);
         return new THREE.CanvasTexture(c);
       };
-      const caveArtPanel = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.2, 6.8), new THREE.MeshBasicMaterial({ map: makeCaveArtTex() }));
-      caveArtPanel.position.set(9.2, 2.6, 0);
-      [-3.5, 3.5].forEach(fz => {
+      const caveArtPanel = new THREE.Mesh(new THREE.BoxGeometry(0.25, 3.8, 6.2), new THREE.MeshBasicMaterial({ map: makeCaveArtTex() }));
+      caveArtPanel.position.set(14.5, -1.1, -13.5);
+      const caveStoryPanel = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.4, 0.25), new THREE.MeshBasicMaterial({ map: makeReadableBoard('ТАЙНЫ КАПОВОЙ ПЕЩЕРЫ', ['• Протяжённость ходов — более 3 км.', '• Названа в честь героя башкирского эпоса', '  Шульгена, ушедшего под землю.', '• Внутри протекает подземная река Шульган,', '  образующая Голубое озеро у входа.']) }));
+      caveStoryPanel.position.set(8.5, -1.1, -21.0);
+      [-10, -17].forEach(fz => {
         const torch = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
-        torch.position.set(8.6, 3.8, fz); caveCliff.add(torch);
+        torch.position.set(13.8, 0.5, fz); caveCliff.add(torch);
       });
-      caveCliff.add(caveArtPanel);
+      caveCliff.add(caveArtPanel, caveStoryPanel);
+
       shulganWorld.add(caveCliff);
       }
       // === БОЛЬШАЯ ВЕРТИКАЛЬНАЯ КАРТА РЕСПУБЛИКИ БАШКОРТОСТАН (x = 16, z = 48) ===
@@ -2841,17 +2854,23 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         updHud();
       };
       function canStep(nx, nz) {
-        if (nx > 395 && nx < 475 && Math.abs(nz) < 65) {
+        if (nx > 395 && nx < 495 && Math.abs(nz) < 65) {
           if (nx < 401.2) return false;
-          if (Math.hypot(nx - 444, nz + 14) <= 28.0) return false;
+          if (Math.hypot(nx - 468, nz + 14) <= 42.5) return false;
           if (Math.abs(nx - 410) < 2.6 && (Math.abs(nz + 6) < 1.4 || Math.abs(nz - 6) < 1.4)) return false;
           return true;
         }
-        if (nx < -350 && nx > -405 && Math.abs(nz) < 65) {
-          if (nx < -398.8 || nx > -357.5) return false;
-          if (nx > -378.5 && Math.abs(nz) > 5.2 && Math.abs(nz) < 24.0) return false;
+
+        if (nx < -348 && nx > -405 && Math.abs(nz) < 65) {
+          if (nx < -398.8 || nx > -352.5) return false;
+          if (nx > -378.5) {
+            const inEntry = (nx <= -358.5 && Math.abs(nz) < 4.4);
+            const inHall = (nx >= -363.5 && nx <= -352.5 && nz <= 4.4 && nz >= -20.2);
+            if (!inEntry && !inHall) return false;
+          }
           return true;
         }
+
         if (window._inChurch) {
 
           return Math.hypot(nx - 220, nz) < 11.8;
@@ -3212,10 +3231,9 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             }
           }
           if (window._onTrain) {
-            player.x = tr.x;
-            player.z = Math.max(tr.z - 4.4, Math.min(tr.z + 4.4, player.z));
-            player.y = 0.72;
+            player.x = tr.x; player.z = tr.z; player.y = 0.72; playerVy = 0; jumpCount = 0;
           }
+
         }
 
 
@@ -3238,7 +3256,8 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         const stepDz = (rgtZ * strafeAmt - fwdZ * move.z) * moveSpd;
 
 
-        window._baseGroundY = window._onAirship && window._airship ? (window._airship.position.y + 0.25) : (onRoof ? 28 : 0);
+        const caveDepthY = (player.x < -350 && player.x > -378) ? Math.max(-3.35, -((player.x + 378) * 0.17)) : 0;
+        window._baseGroundY = window._onAirship && window._airship ? (window._airship.position.y + 0.25) : (onRoof ? 28 : caveDepthY);
         // Движение автомобилей по кольцу проспектов с объездом игрока и соблюдением дистанции между машинами
         (window._traffic || []).forEach(tr => {
           if (window._drivingCar === tr) return;
@@ -3735,8 +3754,20 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         if (inArena) {
           cxPos = Math.max(99.5, Math.min(140.5, cxPos));
           czPos = Math.max(99.5, Math.min(140.5, czPos));
+        } else if (player.x < -350 && player.x > -378.5) {
+          cxPos = Math.max(-378.0, Math.min(-352.8, cxPos));
+          czPos = Math.max(-20.0, Math.min(4.2, czPos));
+        } else if (window._inMosque) {
+          const dM = Math.hypot(cxPos + 220, czPos);
+          if (dM > 12.2) { cxPos = -220 + (cxPos + 220) * (12.2 / dM); czPos = czPos * (12.2 / dM); }
+        } else if (window._inChurch) {
+          const dC = Math.hypot(cxPos - 220, czPos);
+          if (dC > 12.2) { cxPos = 220 + (cxPos - 220) * (12.2 / dC); czPos = czPos * (12.2 / dC); }
+        } else if (!onRoof && !inHall && !window._inPlanetarium && !window._onPlanet && !window._onAirship && !canStep(cxPos, czPos)) {
+          cxPos = player.x + Math.sin(camYaw) * 1.1; czPos = player.z + Math.cos(camYaw) * 1.1;
         }
         cam.position.set(cxPos, player.y + camHeight + camPitch * 3.2 + shakeY, czPos);
+
         cam.lookAt(player.x - Math.sin(camYaw) * 10, player.y + 1.55 - camPitch * 4.5, player.z - Math.cos(camYaw) * 10);
 
 
