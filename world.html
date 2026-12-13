@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                                 
+<html lang="ru">                                                  
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -145,6 +145,7 @@
       <button id="chat-send" onclick="sendBubbleChat()">Сказать</button>
     </div>
     <button id="act-btn" ontouchstart="event.preventDefault();triggerAction()" onclick="if(!('ontouchstart' in window))triggerAction()">ДЕЙСТВИЕ</button>
+    <style>@media (pointer: fine) and (hover: hover) { #jump-btn { display:none !important; } }</style>
     <button id="jump-btn" ontouchstart="event.preventDefault();doArenaJump()" onclick="if(!('ontouchstart' in window))doArenaJump()" style="display:block;position:fixed;bottom:48px;left:120px;height:46px;padding:0 15px;border-radius:14px;border:2px solid #38BDF8;background:rgba(15,23,42,0.88);color:#FAF9F5;font-size:12px;font-weight:800;z-index:11;cursor:pointer;box-shadow:0 4px 14px rgba(56,189,248,0.35);">ПРЫЖОК</button>
 
     <div id="weapon-wheel" style="display:none;position:fixed;bottom:24px;right:24px;width:158px;height:158px;z-index:12;pointer-events:none;">
@@ -1262,18 +1263,84 @@
       ];
 
 
-      // === ЖЕЛЕЗНОДОРОЖНЫЙ ВОКЗАЛ «УФА» (x = 46.5, z = 0) И ЖЕЛЕЗНАЯ ДОРОГА СО ШПАЛАМИ (x = 42.5) ===
-      const stationGrp = new THREE.Group();
-      stationGrp.position.set(46.5, 0, 0);
-      const stHall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 16.0), new THREE.MeshLambertMaterial({ color: 0xbcb8b1 })); stHall.position.set(1.5, 3.1, 0);
-      const stPlatform = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.35, 22.0), new THREE.MeshLambertMaterial({ color: 0x334155 })); stPlatform.position.set(-1.8, 0.175, 0);
-
-      const stCanopy = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 20.0), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.6 })); stCanopy.position.set(-1.8, 4.1, 0);
-      const stSign = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 1.35), new THREE.MeshBasicMaterial({ map: makeSignTex('ВОКЗАЛ «УФА»', 'ЭКСПРЕСС: ШИХАНЫ • ВОДОПАДЫ • ШУЛЬГАН-ТАШ'), side: THREE.DoubleSide }));
+      // === ВИНТАЖНОЕ ОФОРМЛЕНИЕ СТАНЦИЙ (ДРЕВЕСНЫЙ ПЕРРОН, ОКОШКО «КАССА», СКАМЕЙКА, ЗНАК, ОГНЕТУШИТЕЛЬ) ===
+      const woodPlatMat = new THREE.MeshLambertMaterial({ color: 0xb08968 });
+      const makeVintageKassaTex = () => {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const g = c.getContext('2d'); g.fillStyle = '#451a03'; g.fillRect(0, 0, 256, 256);
+        g.strokeStyle = '#facc15'; g.lineWidth = 8; g.strokeRect(10, 10, 236, 236);
+        g.fillStyle = '#0f172a'; g.fillRect(36, 86, 184, 140);
+        g.strokeStyle = '#94a3b8'; g.lineWidth = 3;
+        for (let x = 56; x <= 200; x += 24) { g.beginPath(); g.moveTo(x, 86); g.lineTo(x, 226); g.stroke(); }
+        g.fillStyle = '#facc15'; g.font = 'bold 28px serif'; g.textAlign = 'center';
+        'КАССА'.split('').forEach((ch, i) => {
+          const a = -0.55 + i * 0.275;
+          g.save(); g.translate(128 + Math.sin(a) * 68, 76 - Math.cos(a) * 34); g.rotate(a); g.fillText(ch, 0, 0); g.restore();
+        });
+        return new THREE.CanvasTexture(c);
+      };
+      const makeNoSmokeTex = () => {
+        const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+        const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#1e293b'; g.fillRect(30, 58, 56, 12); g.fillStyle = '#f97316'; g.fillRect(86, 58, 12, 12);
+        g.strokeStyle = '#dc2626'; g.lineWidth = 11; g.beginPath(); g.arc(64, 64, 52, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(28, 28); g.lineTo(100, 100); g.stroke();
+        return new THREE.CanvasTexture(c);
+      };
+      const kassaTex = makeVintageKassaTex(), noSmokeTex = makeNoSmokeTex();
+      window._springButtons = []; window._stationClocks = [];
+      function decorateStationProps(grp, wallX, faceRot) {
+        // Окошко «КАССА» с полукруглой надписью
+        const kassa = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.7, 1.5), new THREE.MeshBasicMaterial({ map: kassaTex }));
+        kassa.position.set(wallX, 1.75, -2.2); kassa.rotation.y = faceRot;
+        // Деревянная вокзальная скамейка на перроне
+        const bSeat = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.1, 2.2), new THREE.MeshLambertMaterial({ color: 0x78350f })); bSeat.position.set(wallX + (faceRot < 0 ? -0.9 : 0.9), 0.72, 2.2);
+        const bBack = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 2.2), new THREE.MeshLambertMaterial({ color: 0x78350f })); bBack.position.set(wallX + (faceRot < 0 ? -0.6 : 0.6), 1.0, 2.2);
+        // Знак «Курение запрещено» и красный огнетушитель рядом
+        const signNS = new THREE.Mesh(new THREE.CircleGeometry(0.32, 20), new THREE.MeshBasicMaterial({ map: noSmokeTex, side: THREE.DoubleSide }));
+        signNS.position.set(wallX, 2.15, 0.4); signNS.rotation.y = faceRot;
+        const extBody = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.56, 12), new THREE.MeshLambertMaterial({ color: 0xdc2626 }));
+        extBody.position.set(wallX + (faceRot < 0 ? -0.16 : 0.16), 1.15, 0.4);
+        const extCap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.14, 8), ironMatNY); extCap.position.set(extBody.position.x, 1.48, 0.4);
+        grp.add(kassa, bSeat, bBack, signNS, extBody, extCap);
+      }
+      const stationGrp = new THREE.Group(); stationGrp.position.set(46.5, 0, 0);
+      const stHall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 16.0), new THREE.MeshLambertMaterial({ color: 0xa89f91 })); stHall.position.set(1.5, 3.1, 0);
+      const stPlatform = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.35, 22.0), woodPlatMat); stPlatform.position.set(-1.8, 0.175, 0);
+      const stCanopy = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 20.0), new THREE.MeshLambertMaterial({ color: 0x14532d })); stCanopy.position.set(-1.8, 4.1, 0);
+      const stSign = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 1.35), new THREE.MeshBasicMaterial({ map: makeSignTex('ВОКЗАЛ «УФА»', 'ЭКСПРЕСС: ШИХАНЫ • ШУЛЬГАН-ТАШ'), side: THREE.DoubleSide }));
       stSign.position.set(-0.65, 5.2, 0); stSign.rotation.y = -Math.PI / 2;
-      stationGrp.add(stHall, stPlatform, stCanopy, stSign);
-      scene.add(stationGrp);
+      decorateStationProps(stationGrp, -0.62, -Math.PI / 2);
+      stationGrp.add(stHall, stPlatform, stCanopy, stSign); scene.add(stationGrp);
       propColliders.push({ x: 48.0, z: 0, hx: 2.2, hz: 8.2 });
+
+      function addCallPedestalAndClock(parentGrp, px, pz, clockY, clockRotY) {
+        // Тумба со стальной пружиной и большой красной кнопкой вызова поезда
+        const ped = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.85, 0.55), ironMatNY); ped.position.set(px, 0.75, pz);
+        const spring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 18), new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
+        spring.rotation.x = Math.PI / 2; spring.position.set(px, 1.24, pz);
+        const redBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.16, 18), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        redBtn.position.set(px, 1.36, pz);
+        parentGrp.add(ped, spring, redBtn);
+        window._springButtons.push({ btn: redBtn, spr: spring, baseBtnY: 1.36, press: 0 });
+        // Круглые вокзальные часы с живыми стрелками
+        const clk = new THREE.Group(); clk.position.set(px, clockY, pz); clk.rotation.y = clockRotY;
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.16, 24), ironMatNY); rim.rotation.x = Math.PI / 2;
+        const face = new THREE.Mesh(new THREE.CircleGeometry(0.54, 24), new THREE.MeshBasicMaterial({ color: 0xfef9c3, side: THREE.DoubleSide }));
+        face.position.z = 0.09;
+        const hHand = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.28, 0.04), ironMatNY); hHand.position.set(0, 0.11, 0.11);
+        const mHand = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.42, 0.04), new THREE.MeshBasicMaterial({ color: 0xdc2626 })); mHand.position.set(0, 0.16, 0.12);
+        const hPiv = new THREE.Group(); hPiv.add(hHand);
+        const mPiv = new THREE.Group(); mPiv.add(mHand);
+        clk.add(rim, face, hPiv, mPiv);
+        parentGrp.add(clk);
+        window._stationClocks.push({ h: hPiv, m: mPiv });
+      }
+      // Ставим кнопку на пружинке и живые часы на перроне Уфы и на центральной площади
+      addCallPedestalAndClock(scene, 44.6, -4.5, 3.55, -Math.PI / 2);
+      addCallPedestalAndClock(scene, -6.2, -5.8, 4.45, 0);
+
+
       // Насыпь, деревянные шпалы и стальные рельсы (x = 42.5, z от -64 до +60)
       const ballast = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.1, 124), new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.95 }));
       ballast.position.set(42.5, 0.05, -2);
@@ -1395,13 +1462,18 @@
           const r = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 184), railSteelMat);
           r.position.set(sx + rx, 0.22, 27); g.add(r);
         });
-        const plat = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.42, 16), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+        const plat = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.42, 16), woodPlatMat);
         plat.position.set(sx + 2.9, 0.21, 0);
+        const wallPav = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.6, 12), new THREE.MeshLambertMaterial({ color: 0xa89f91 }));
+        wallPav.position.set(sx + 4.4, 2.0, 0);
         const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.22, 14), new THREE.MeshLambertMaterial({ color: 0x14532d }));
         canopy.position.set(sx + 2.9, 3.8, 0);
         const stBoard = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 1.3), new THREE.MeshBasicMaterial({ map: makeSignTex(stTitle, stSub), side: THREE.DoubleSide }));
         stBoard.position.set(sx + 1.15, 2.9, 0); stBoard.rotation.y = -Math.PI / 2;
-        g.add(track, plat, canopy, stBoard);
+        decorateStationProps(g, sx + 4.15, -Math.PI / 2);
+        addCallPedestalAndClock(g, sx + 2.2, -4.5, 3.3, -Math.PI / 2);
+        g.add(track, plat, wallPav, canopy, stBoard);
+
         makeRailPortal(sx, -62, p1T, p1S, 0x38bdf8);
         makeRailPortal(sx, 116, p2T, p2S, 0xfacc15);
         scene.add(g);
@@ -2953,6 +3025,20 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         mixers.forEach(mx => mx.update(0.016));
         spaceGroup.rotation.y = t * 0.000008;
         dayGroup.rotation.y = t * 0.00001;
+        if (window._springButtons) {
+          window._springButtons.forEach(sb => {
+            if (sb.press > 0) sb.press = Math.max(0, sb.press - 0.03);
+            sb.btn.position.y = sb.baseBtnY - sb.press * 0.14;
+            sb.spr.scale.z = 1 - sb.press * 0.45;
+          });
+        }
+        if (window._stationClocks) {
+          const nowD = new Date();
+          const mAng = -((nowD.getMinutes() + nowD.getSeconds() / 60) / 60) * Math.PI * 2;
+          const hAng = -(((nowD.getHours() % 12) + nowD.getMinutes() / 60) / 12) * Math.PI * 2;
+          window._stationClocks.forEach(cl => { cl.m.rotation.z = mAng; cl.h.rotation.z = hAng; });
+        }
+
         if (window._weatherPts && !inArena) {
           const arr = window._weatherPts.geometry.attributes.position.array;
           const fallSpd = biome === 'snow' ? 0.045 : 0.025;
@@ -3613,9 +3699,10 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             } else if (window._trainObj && Math.hypot(player.x - window._trainObj.x, player.z - window._trainObj.z) < 5.8) {
               actBtnEl.style.display = 'block';
               actBtnEl.textContent = 'В ПОЕЗД';
-            } else if (window._trainObj && Math.abs(player.z) < 12 && [42.5, 400, -400].some(sx => Math.abs(player.x - (sx + 2.6)) < 3.4)) {
+            } else if (window._trainObj && Math.abs(player.z) < 18 && [42.5, 400, -400].some(sx => Math.abs(player.x - sx) < 18)) {
               actBtnEl.style.display = 'block';
               actBtnEl.textContent = 'ВЫЗВАТЬ ПОЕЗД';
+
             } else if (window._drivingCar) {
 
               actBtnEl.style.display = 'block';
@@ -4250,17 +4337,19 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         updHud();
         return;
       }
-      if (window._trainObj && Math.abs(player.z) < 12) {
-        const stX = [42.5, 400, -400].find(sx => Math.abs(player.x - (sx + 2.6)) < 3.4);
+      if (window._trainObj && Math.abs(player.z) < 18) {
+        const stX = [42.5, 400, -400].find(sx => Math.abs(player.x - sx) < 18);
         if (stX !== undefined) {
           window._trainSector = stX === 400 ? 'shihan' : (stX === -400 ? 'shulgan' : 'ufa');
           window._trainObj.x = stX; window._trainObj.z = 0;
           window._trainObj.stoppedAtStation = true; window._trainObj.waitTimer = 420;
           window._trainObj.m.position.set(stX, 0, 0);
+          (window._springButtons || []).forEach(sb => { sb.press = 1.0; });
           document.getElementById('act-btn').textContent = 'В ПОЕЗД';
           return;
         }
       }
+
 
 
 
