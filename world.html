@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                                         
+<html lang="ru">                                                                          
 <head>    
   <meta charset="UTF-8" />    
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1585,10 +1585,11 @@
 
       const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.4), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
       shard.position.set(-7.5, 1.0, 6.5); scene.add(shard);
-      var cop1 = null, mixers = window._mxMixers = [], procCharacters = window._mxChars = [], heroGunHolder = window._mxGun = new THREE.Group();
+      var cop1 = null, mixers = window._mxMixers = [], heroGunHolder = window._mxGun = new THREE.Group();
       function attachGlbModel(targetGroup, fileName, scaleVal, isHeroFlag, isWalkerFlag) {
         if (!window._mxMixers) window._mxMixers = []; if (!window._mxChars) window._mxChars = []; if (!window._mxGun) window._mxGun = new THREE.Group();
-        mixers = window._mxMixers; procCharacters = window._mxChars; heroGunHolder = window._mxGun;
+        mixers = window._mxMixers; heroGunHolder = window._mxGun;
+
 
         targetGroup.clear();
         if (fileName === 'Lootbox.gltf') {
@@ -1719,13 +1720,14 @@
         targetGroup.userData.idleAct = { play: () => { state.moving = false; }, stop: () => {} };
         targetGroup.userData.stepAct = { play: () => { state.moving = true; state.fast = false; }, stop: () => {} };
         targetGroup.userData.walkAct = { play: () => { state.moving = true; state.fast = true; }, stop: () => {} };
-        procCharacters.push(state);
+        window._mxChars.push(state);
         if (!window._procAnimHooked) {
           window._procAnimHooked = true;
           mixers.push({
             update: (dt) => {
               const nowT = performance.now() * 0.011;
-              procCharacters.forEach(c => {
+              window._mxChars.forEach(c => {
+
                 if (!c.g.parent) return;
                 const movedDist = Math.hypot(c.g.position.x - c.lastX, c.g.position.z - c.lastZ);
                 c.lastX = c.g.position.x; c.lastZ = c.g.position.z;
