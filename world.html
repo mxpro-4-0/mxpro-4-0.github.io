@@ -1,5 +1,5 @@
 <!DOCTYPE html>    
-<html lang="ru">                                                    
+<html lang="ru">                                                     
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1348,15 +1348,16 @@
       addCallPedestalAndClock(scene, 43.8, -6.5, 3.55, -Math.PI / 2);
       addCallPedestalAndClock(scene, -4.2, 4.2, 4.45, 0);
 
-      // === УФИМСКИЙ КРАСНЫЙ ТРАМВАЙ №1 (ВОКЗАЛ — ЦЕНТР) С КОНТАКТНЫМИ ПРОВОДАМИ И СТАРЫМ ЗВОНКОМ ===
+      // === УФИМСКИЙ ЯРКО-КРАСНЫЙ ТРАМВАЙ №1 (ВОКЗАЛ — ЦЕНТР) ПО ЧИСТЫМ УЛИЦАМ ===
       const tramPts = [
-        new THREE.Vector3(38.5, 0, -34), new THREE.Vector3(38.5, 0, 26),
-        new THREE.Vector3(24, 0, 28),    new THREE.Vector3(-24, 0, 28),
-        new THREE.Vector3(-28, 0, 14),   new THREE.Vector3(-28, 0, -34),
-        new THREE.Vector3(18, 0, -36)
+        new THREE.Vector3(38.2, 0, -15), new THREE.Vector3(38.2, 0, 15),
+        new THREE.Vector3(15.5, 0, 23.2), new THREE.Vector3(-14.2, 0, 23.2),
+        new THREE.Vector3(-14.5, 0, 0),  new THREE.Vector3(-14.2, 0, -21.5),
+        new THREE.Vector3(15.5, 0, -21.5)
       ];
-      const tramCurve = new THREE.CatmullRomCurve3(tramPts, true, 'catmullrom', 0.25);
-      const railM = new THREE.MeshLambertMaterial({ color: 0xcbd5e1 });
+      const tramCurve = new THREE.CatmullRomCurve3(tramPts, true, 'catmullrom', 0.3);
+      const railM = new THREE.MeshBasicMaterial({ color: 0x475569 });
+
       const wireM = new THREE.MeshBasicMaterial({ color: 0x1e293b });
       for (let i = 0; i < 160; i++) {
         const u = i / 160, p = tramCurve.getPointAt(u), tan = tramCurve.getTangentAt(u);
@@ -1377,9 +1378,10 @@
         }
       }
       const tramGrp = new THREE.Group();
-      const tmRed = new THREE.MeshLambertMaterial({ color: 0xb91c1c }), tmCream = new THREE.MeshLambertMaterial({ color: 0xfef3c7 });
+      const tmRed = new THREE.MeshBasicMaterial({ color: 0xdc2626 }), tmCream = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
       const tmBase = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 7.6), tmRed); tmBase.position.y = 0.75;
-      const tmBelt = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.25, 7.64), tmCream); tmBelt.position.y = 1.15;
+      const tmBelt = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.22, 7.64), tmCream); tmBelt.position.y = 1.15;
+
       const tmGlass = new THREE.Mesh(new THREE.BoxGeometry(2.04, 1.15, 7.1), new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.24, depthWrite: false })); tmGlass.position.y = 1.85;
       [-3.6, -1.8, 0, 1.8, 3.6].forEach(pz => {
         [-0.98, 0.98].forEach(px => { const st = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.22), tmCream); st.position.set(px, 1.85, pz); tramGrp.add(st); });
