@@ -1,7 +1,7 @@
 <!DOCTYPE html>     
 <html lang="ru">                                                                      
 <head>    
-  <meta charset="UTF-8" /> 
+  <meta charset="UTF-8" />  
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="description" content="MX-Оазис 3D — отечественный браузерный 3D-мегаполис Нео-Уфа, интерактивный Планетарий Солнечной системы и исторические реконструкции ратной славы России без установки." />
@@ -2404,7 +2404,8 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         const stepDz = (rgtZ * strafeAmt - fwdZ * move.z) * moveSpd;
 
 
-        const onPlatY = (Math.abs(player.z) < 11.2 && ((player.x >= 43.3 && player.x <= 46.1) || (player.x >= 401.2 && player.x <= 404.6) || (player.x >= -398.8 && player.x <= -395.4))) ? 0.42 : 0;
+        const onPlanetStep = (!window._inPlanetarium && !window._onPlanet && Math.hypot(player.x, player.z + 62) < 8.85) ? 0.62 : 0;
+        const onPlatY = (Math.abs(player.z) < 11.2 && ((player.x >= 43.3 && player.x <= 46.1) || (player.x >= 401.2 && player.x <= 404.6) || (player.x >= -398.8 && player.x <= -395.4))) ? 0.42 : onPlanetStep;
         const caveDepthY = (player.x < -348 && player.x > -378) ? Math.max(-3.35, Math.min(0, -((player.x + 378) * 0.172))) : onPlatY;
         window._baseGroundY = window._onAirship && window._airship ? (window._airship.position.y + 0.25) : (onRoof ? 28 : caveDepthY);
         if (!inArena && !window._onTrain && !window._onTram && !window._drivingCar && playerVy <= 0 && Math.abs(player.y - window._baseGroundY) < 0.65) {
@@ -3854,14 +3855,16 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         ]);
         return;
       }
-      if (window._onPlanet) {
-        openVnCard(`Космическая экспедиция (${String(window._onPlanet).toUpperCase()})`, 'Скафандр герметичен. Вы можете прыгать в условиях низкой гравитации или вернуться через посадочный шлюз в Уфимский Планетарий.', [
-          { label: '🛸 Вернуться в Уфимский Планетарий', fn: () => { window._onPlanet = false; window._inPlanetarium = true; if (window._heroSkinAura) window._heroSkinAura.clear(); player.x = 0; player.z = -208; player.y = 0.08; updHud(); } },
+        if (window._onPlanet) {
+          if (Math.hypot(nx - 215, nz + 226) < 2.25) return false;
+          if (!window._drivingRover) {
+            const rx = 220 + (window._planetRover ? window._planetRover.position.x : 5.5);
+            const rz = -220 + (window._planetRover ? window._planetRover.position.z : -4.0);
+            if (Math.hypot(nx - rx, nz - rz) < 2.15) return false;
+          }
+          return Math.hypot(nx - 220, nz + 220) < 38.0;
+        }
 
-          { label: 'Продолжить исследование планеты' }
-        ]);
-        return;
-      }
 
 
       if (player.x < -7.5 && Math.abs(player.z) < 6) {
