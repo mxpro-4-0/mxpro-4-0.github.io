@@ -1,4 +1,4 @@
-<!DOCTYPE html>    
+<!DOCTYPE html>     
 <html lang="ru">                                                      
 <head>    
   <meta charset="UTF-8" />
@@ -705,13 +705,14 @@
       }
 
 
-      // Зелёные деревья и ёлки только на свободных аллеях (не задевают храмы, вокзал и магазины)
+      // Зелёные деревья и ёлки только на свободных аллеях (не задевают трамвайные пути, храмы и вокзал)
       [
         [-5.5, -20.5], [5.5, -20.5], [16.5, -26],
-        [-14.5, 21.5], [14.5, 21.5], [-38, 48], [38, 48], [0, 56]
+        [-14.5, 21.5], [14.5, 21.5], [-33, 41], [33, 41], [0, 51]
       ].forEach(([dx, dz], idx) => {
         spawn3DTree(dx, dz, idx % 2 === 0);
       });
+
 
 
 
@@ -946,62 +947,32 @@
       graniteBase1.position.y = 5.1;
       const graniteBase2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.8, 7.2), new THREE.MeshStandardMaterial({ color: 0xb91c1c, bumpMap: roadBump, bumpScale: 0.06, roughness: 0.35 }));
       graniteBase2.position.y = 8.0;
-       const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x3b2f2f, emissive: 0x1c1917, emissiveIntensity: 0.25, metalness: 0.85, roughness: 0.24 });
-      const statue = new THREE.Group();
-      statue.position.set(0, 10.0, 0);
-      // Корпус вставшего на дыбы коня (подъём под углом 36°)
-      const hTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.74, 2.75, 18), bronzeMat);
-      hTorso.position.set(0, 2.2, 0.05); hTorso.rotation.x = -0.64;
-      const hChest = new THREE.Mesh(new THREE.SphereGeometry(0.74, 18, 16), bronzeMat); hChest.position.set(0, 2.95, 0.88);
-      const hCroup = new THREE.Mesh(new THREE.SphereGeometry(0.72, 18, 16), bronzeMat); hCroup.position.set(0, 1.48, -0.92);
-      // Мощная изогнутая шея и пышная грива коня
-      const hNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.58, 1.55, 16), bronzeMat);
-      hNeck.position.set(0, 3.72, 1.25); hNeck.rotation.x = -0.22;
-      const hMane = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.45, 0.42), bronzeMat);
-      hMane.position.set(0, 3.85, 0.96); hMane.rotation.x = -0.22;
-      // Выразительная скульптурная голова коня: череп, вытянутая морда, ноздри и два острых уха
-      const horseHeadGrp = new THREE.Group();
-      horseHeadGrp.position.set(0, 4.45, 1.48);
-      horseHeadGrp.rotation.x = 0.55;
-      const hSkull = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 14), bronzeMat);
-      const hSnout = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.28, 0.88, 14), bronzeMat);
-      hSnout.rotation.x = Math.PI / 2; hSnout.position.set(0, -0.06, 0.46);
-      const hMuzzle = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 12), bronzeMat);
-      hMuzzle.position.set(0, -0.08, 0.88);
-      [-0.14, 0.14].forEach(ex => {
-        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.34, 8), bronzeMat);
-        ear.position.set(ex, 0.36, -0.06); ear.rotation.x = -0.15;
-        horseHeadGrp.add(ear);
-      });
-      horseHeadGrp.add(hSkull, hSnout, hMuzzle);
-      // Развевающийся хвост коня
-      const tailCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 1.6, -1.45), new THREE.Vector3(0, 0.95, -2.1), new THREE.Vector3(0, 0.18, -2.35)
-      ]);
-      const hTail = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 14, 0.22, 10, false), bronzeMat);
-      // Опорные задние и вскинутые передние ноги коня с копытами
-      [[-0.44], [0.44]].forEach(([lx]) => {
-        const bLeg = new THREE.CatmullRomCurve3([new THREE.Vector3(lx, 1.45, -0.95), new THREE.Vector3(lx, 0.72, -1.12), new THREE.Vector3(lx, 0.0, -0.82)]);
-        statue.add(new THREE.Mesh(new THREE.TubeGeometry(bLeg, 12, 0.15, 10, false), bronzeMat));
-      });
-      [[-0.42, 0.15], [0.42, -0.15]].forEach(([lx, dz]) => {
-        const fLeg = new THREE.CatmullRomCurve3([new THREE.Vector3(lx, 2.9, 0.95), new THREE.Vector3(lx, 3.25, 1.62 + dz), new THREE.Vector3(lx, 2.55, 2.02 + dz)]);
-        statue.add(new THREE.Mesh(new THREE.TubeGeometry(fLeg, 12, 0.13, 10, false), bronzeMat));
-      });
-      // Всадник Салават Юлаев в башкирской меховой шапке (буре), кафтане, с камчой и саблей
-      const sCoatPts = [new THREE.Vector2(0.01, 0), new THREE.Vector2(0.6, 0.1), new THREE.Vector2(0.45, 0.9), new THREE.Vector2(0.48, 1.65), new THREE.Vector2(0.22, 1.85)];
-      const sCoat = new THREE.Mesh(new THREE.LatheGeometry(sCoatPts, 18), bronzeMat); sCoat.position.set(0, 2.75, 0.02);
-      const sHead = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), bronzeMat); sHead.position.set(0, 4.72, 0.08);
-      const sHat = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.35, 0.38, 16), bronzeMat); sHat.position.set(0, 5.02, 0.08);
-      const armCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0.38, 4.25, 0.1), new THREE.Vector3(0.75, 4.85, 0.35), new THREE.Vector3(0.95, 5.45, 0.55)]);
-      const sArmUp = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 14, 0.12, 10, false), bronzeMat);
-      const sArmLeft = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 1.15, 10), bronzeMat);
-      sArmLeft.position.set(-0.42, 4.05, 0.45); sArmLeft.rotation.x = -0.85;
-      const whip = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.05, 1.65, 8), bronzeMat); whip.position.set(1.25, 5.75, 0.72); whip.rotation.z = -0.65;
-      const sabre = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 1.65), bronzeMat); sabre.position.set(-0.55, 3.05, -0.2); sabre.rotation.x = 0.45;
+      const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x45634b, metalness: 0.65, roughness: 0.38 });
+      const statue = new THREE.Group(); statue.position.set(0, 10.0, 0);
+      const bPlate = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.32, 6.2), bronzeMat); bPlate.position.set(0, 0.15, 0.2);
+      const tubeS = (pts, r, seg = 16) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), seg, r, 10, false), bronzeMat);
+      const horseBody = new THREE.Mesh(new THREE.SphereGeometry(1.18, 20, 16), bronzeMat); horseBody.scale.set(0.86, 0.96, 2.05); horseBody.position.set(0, 2.55, -0.1);
+      const horseNeck = tubeS([[0, 2.8, 1.55], [0, 4.1, 2.25], [0, 5.25, 2.55], [0, 5.35, 2.05]], 0.62);
+      const horseHead = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.45, 14), bronzeMat); horseHead.rotation.x = Math.PI + 0.32; horseHead.position.set(0, 4.65, 2.05);
+      const horseTail = tubeS([[0, 2.85, -2.25], [0, 3.15, -3.15], [0, 2.05, -3.45], [0, 0.65, -3.25]], 0.32);
+      const tailKnot = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), bronzeMat); tailKnot.position.set(0, 1.85, -3.42);
+      const legBL = tubeS([[-0.58, 2.4, -1.65], [-0.62, 1.35, -2.15], [-0.62, 0.3, -1.95]], 0.21);
+      const legBR = tubeS([[0.58, 2.4, -1.45], [0.62, 1.35, -1.85], [0.62, 0.3, -1.65]], 0.21);
+      const legFL = tubeS([[-0.56, 2.3, 1.45], [-0.58, 1.25, 2.25], [-0.58, 0.3, 2.75]], 0.19);
+      const legFR = tubeS([[0.56, 2.3, 1.45], [0.6, 1.75, 2.25], [0.6, 1.05, 1.75]], 0.19);
+      const salTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.44, 1.85, 14), bronzeMat); salTorso.position.set(0, 4.15, -0.15); salTorso.rotation.set(0.08, 0.45, -0.06);
+      const salHead = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 14), bronzeMat); salHead.position.set(-0.05, 5.35, -0.08);
+      const salHat = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.78, 14), bronzeMat); salHat.position.set(-0.05, 5.88, -0.08);
+      const foxTail1 = tubeS([[-0.02, 5.5, -0.38], [-0.18, 5.1, -1.05], [-0.35, 4.5, -1.65]], 0.13, 12);
+      const foxTail2 = tubeS([[0.06, 5.45, -0.38], [0.12, 4.95, -1.02], [0.05, 4.25, -1.55]], 0.13, 12);
+      const salArmR = tubeS([[-0.48, 4.75, -0.05], [-0.95, 5.65, 0.15], [-1.18, 6.55, 0.25]], 0.15, 12);
+      const salWhip = tubeS([[-1.18, 6.55, 0.25], [-1.45, 5.95, 0.05], [-1.22, 5.25, -0.25], [-1.38, 4.65, -0.45]], 0.04, 14);
+      const salArmL = tubeS([[0.45, 4.65, -0.05], [0.42, 4.45, 0.85], [0.22, 4.55, 1.55]], 0.14, 12);
+      const salSabre = tubeS([[0.48, 3.55, -0.25], [0.56, 2.85, -1.05], [0.52, 2.35, -1.85]], 0.06, 12);
       const spotLightRing = new THREE.Mesh(new THREE.RingGeometry(4.5, 5.2, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide }));
       spotLightRing.rotation.x = -Math.PI / 2; spotLightRing.position.y = 9.95;
-      statue.add(hTorso, hChest, hCroup, hNeck, hMane, horseHeadGrp, hTail, sCoat, sHead, sHat, sArmUp, sArmLeft, whip, sabre);
+      statue.add(bPlate, horseBody, horseNeck, horseHead, horseTail, tailKnot, legBL, legBR, legFL, legFR, salTorso, salHead, salHat, foxTail1, foxTail2, salArmR, salWhip, salArmL, salSabre);
+
 
 
       salavatHill.add(greenMound, graniteBase1, graniteBase2, spotLightRing, statue);
@@ -3190,8 +3161,9 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             tm.m.position.set(nPos.x, 0, nPos.z);
             tm.m.rotation.y = Math.atan2(nTan.x, nTan.z);
             if (window._onTram) {
-              player.x = nPos.x; player.z = nPos.z; player.y = 1.25; playerVy = 0; jumpCount = 0;
+              player.x = nPos.x; player.z = nPos.z; player.y = 1.42; playerVy = 0; jumpCount = 0;
             }
+
 
           }
         }
@@ -3268,9 +3240,13 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         const stepDz = (rgtZ * strafeAmt - fwdZ * move.z) * moveSpd;
 
 
-        const caveDepthY = (player.x < -348 && player.x > -378) ? Math.max(-3.35, Math.min(0, -((player.x + 378) * 0.172))) : 0;
+        const onPlatY = (Math.abs(player.z) < 11.2 && ((player.x >= 43.3 && player.x <= 46.1) || (player.x >= 401.2 && player.x <= 404.6) || (player.x >= -398.8 && player.x <= -395.4))) ? 0.42 : 0;
+        const caveDepthY = (player.x < -348 && player.x > -378) ? Math.max(-3.35, Math.min(0, -((player.x + 378) * 0.172))) : onPlatY;
         window._baseGroundY = window._onAirship && window._airship ? (window._airship.position.y + 0.25) : (onRoof ? 28 : caveDepthY);
-        if (player.x < -348 && player.x > -378 && playerVy <= 0) player.y = caveDepthY;
+        if (!inArena && !window._onTrain && !window._onTram && !window._drivingCar && playerVy <= 0 && Math.abs(player.y - window._baseGroundY) < 0.65) {
+          player.y = window._baseGroundY;
+        }
+
 
         // Движение автомобилей по кольцу проспектов с объездом игрока и соблюдением дистанции между машинами
         (window._traffic || []).forEach(tr => {
@@ -4448,11 +4424,12 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
       }
       if (window._tramObj && Math.hypot(player.x - window._tramObj.m.position.x, player.z - window._tramObj.m.position.z) < 5.5) {
         window._onTram = true;
-        player.x = window._tramObj.m.position.x; player.z = window._tramObj.m.position.z; player.y = 1.25;
+        player.x = window._tramObj.m.position.x; player.z = window._tramObj.m.position.z; player.y = 1.42;
         document.getElementById('act-btn').textContent = 'ВЫЙТИ';
         updHud();
         return;
       }
+
 
       if (window._drivingCar) {
         const c = window._drivingCar;
