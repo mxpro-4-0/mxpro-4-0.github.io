@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                                
+<html lang="ru">                                                 
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -3014,13 +3014,13 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             tr.waitTimer--;
           } else {
             const prevZ = tr.z;
-            tr.z += 0.22;
-            // Остановка на центральной станции каждого сектора (z = 0) на 8 секунд
-            if (Math.abs(tr.z) < 0.3 && !tr.stoppedAtStation) {
+            tr.z += 0.36;
+            if (Math.abs(tr.z) < 0.45 && !tr.stoppedAtStation) {
               tr.z = 0;
               tr.stoppedAtStation = true;
-              tr.waitTimer = 480;
+              tr.waitTimer = 420;
             }
+
             // Автоматический въезд поезда в портал при достижении z >= 115 (Уфа -> Шиханы -> Шульган-Таш -> Уфа)
             if (tr.z >= 115) {
               if (window._trainSector === 'ufa') triggerPortalFlash('Прибытие: Гора Торатау (Башкирские Шиханы)', 'shihan', 400, -58);
@@ -3613,8 +3613,11 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             } else if (window._trainObj && Math.hypot(player.x - window._trainObj.x, player.z - window._trainObj.z) < 5.8) {
               actBtnEl.style.display = 'block';
               actBtnEl.textContent = 'В ПОЕЗД';
-
+            } else if (window._trainObj && Math.abs(player.z) < 12 && [42.5, 400, -400].some(sx => Math.abs(player.x - (sx + 2.6)) < 3.4)) {
+              actBtnEl.style.display = 'block';
+              actBtnEl.textContent = 'ВЫЗВАТЬ ПОЕЗД';
             } else if (window._drivingCar) {
+
               actBtnEl.style.display = 'block';
               actBtnEl.textContent = 'ВЫЙТИ';
             } else if (!onRoof && !inHall && !window._onAirship && (window._traffic || []).some(tr => Math.hypot(tr.x - player.x, tr.z - player.z) < 3.4)) {
@@ -4247,6 +4250,18 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         updHud();
         return;
       }
+      if (window._trainObj && Math.abs(player.z) < 12) {
+        const stX = [42.5, 400, -400].find(sx => Math.abs(player.x - (sx + 2.6)) < 3.4);
+        if (stX !== undefined) {
+          window._trainSector = stX === 400 ? 'shihan' : (stX === -400 ? 'shulgan' : 'ufa');
+          window._trainObj.x = stX; window._trainObj.z = 0;
+          window._trainObj.stoppedAtStation = true; window._trainObj.waitTimer = 420;
+          window._trainObj.m.position.set(stX, 0, 0);
+          document.getElementById('act-btn').textContent = 'В ПОЕЗД';
+          return;
+        }
+      }
+
 
 
 
