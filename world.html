@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                                        
+<html lang="ru">                                                                         
 <head>    
   <meta charset="UTF-8" />    
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1048,23 +1048,8 @@
         window.buildPlanetsModule(scene, roadBump, makeSignTex, makeSpaceTex, brassMatNY, stoneMatNY, glassRailMat, ironMatNY, propColliders);
       }
       const pSky = window._planetSkyBodies && window._planetSkyBodies.pSky;
-      // Живые посетители Планетария (взрослые и дети с руками и ногами) вокруг Солнечной системы
-      window._planetariumPeople = [
-        ['SciFi.gltf', 1.08, -4.5, -214, 4.2, 0.004],
-        ['Punk.gltf',  1.05,  4.5, -214, 4.5, 0.0038],
-        ['Suit.gltf',  0.74, -3.2, -212, 3.6, 0.0045],
-        ['Worker.gltf', 0.72, 3.2, -212, 3.8, 0.0042],
-        ['Leela.gltf', 0.34,  0.0, -211, 5.0, 0.0035]
-      ].map(([f, sc, wx, wz, rad, spd], idx) => {
-        const pm = make3DNpc(f, sc, true);
-        pm.scale.setScalar(sc);
-        pm.position.set(wx, 0.08, wz);
-        scene.add(pm);
-        return { m: pm, cx: 0, cz: -222, r: rad, ang: idx * 1.25, spd };
-      });
-
-
       // === ЗАЛ ЧЕМПИОНОВ: МУЗЕЙ 10 СКИНОВ И ОРУЖИЯ ПЕРЕД 4 ПОРТАЛАМИ СЛОЖНОСТИ (x = -120, z = 120) ===
+
       const hallGroup = new THREE.Group();
       hallGroup.position.set(-120, 0, 120);
       const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(38, 44), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.78, roughness: 0.16 }));
@@ -1865,8 +1850,21 @@
       };
       const loungeGroup = [];
       const walkers = window.buildTrafficAndBotsModule ? window.buildTrafficAndBotsModule(scene, makeSignTex, make3DNpc, ironMatNY, brassMatNY) : [];
-
+      window._planetariumPeople = [
+        ['SciFi.gltf', 1.08, -4.5, -214, 4.2, 0.004],
+        ['Punk.gltf',  1.05,  4.5, -214, 4.5, 0.0038],
+        ['Suit.gltf',  0.74, -3.2, -212, 3.6, 0.0045],
+        ['Worker.gltf', 0.72, 3.2, -212, 3.8, 0.0042],
+        ['Leela.gltf', 0.92,  0.0, -211, 5.0, 0.0035]
+      ].map(([f, sc, wx, wz, rad, spd], idx) => {
+        const pm = make3DNpc(f, sc, true);
+        pm.scale.setScalar(sc);
+        pm.position.set(wx, 0.08, wz);
+        scene.add(pm);
+        return { m: pm, cx: 0, cz: -222, r: rad, ang: idx * 1.25, spd };
+      });
       npcs.forEach(n => { if (!n.isCop) { n.mesh.position.set(n.x, 0, n.z); scene.add(n.mesh); } });
+
 
       if (cfg.startPos) { player.x = cfg.startPos[0]; player.y = cfg.startPos[1]; player.z = cfg.startPos[2]; }
       cfg.customNpcs.forEach((cn, idx) => {
@@ -3868,14 +3866,14 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         ]);
         return;
       }
-        if (window._onPlanet) {
-          if (Math.hypot(nx - 215, nz + 226) < 2.25) return false;
-          if (!window._drivingRover && window._planetRover) {
-            const rx = 220 + window._planetRover.position.x, rz = -220 + window._planetRover.position.z;
-            if (Math.abs(nx - rx) < 1.65 && Math.abs(nz - rz) < 1.85) return false;
-          }
-          return Math.hypot(nx - 220, nz + 220) < 38.0;
-        }
+      if (window._onPlanet) {
+        openVnCard(`Космическая экспедиция (${String(window._onPlanet).toUpperCase()})`, 'Скафандр герметичен. Вы можете сесть за руль ровера кнопкой «В РОВЕР» или вернуться через посадочный шлюз в Уфимский Планетарий.', [
+          { label: '🛸 Вернуться в Уфимский Планетарий', fn: () => { window._onPlanet = false; window._drivingRover = false; window._inPlanetarium = true; if (window._setSkyMode) window._setSkyMode(!isNight); if (window._heroSkinAura) window._heroSkinAura.clear(); player.x = 0; player.z = -208; player.y = 0.08; updHud(); } },
+          { label: 'Продолжить исследование планеты' }
+        ]);
+        return;
+      }
+
 
 
 
