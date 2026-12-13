@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                            
+<html lang="ru">                                                             
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1208,14 +1208,26 @@
           shoe.position.set(sx + dx, 0.22, sz); mosqueHall.add(shoe);
         });
       });
-      // 4 прихожанина на коленях, склонившихся ниц (саджда) на зелёных коврах
-      [[-4.8, -3.5], [-4.8, 1.2], [4.8, -3.5], [4.8, 1.2]].forEach(([px, pz]) => {
+      // 4 прихожанина в земном поклоне (саджда) с полноценными руками и ногами на ковре
+      [[-4.8, -3.5, 0x1e3a8a], [-4.8, 1.2, 0x065f46], [4.8, -3.5, 0x334155], [4.8, 1.2, 0x1e293b]].forEach(([px, pz, rCol]) => {
         const pr = new THREE.Group(); pr.position.set(px, 0.2, pz); pr.rotation.y = Math.PI;
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.92), new THREE.MeshLambertMaterial({ color: 0x1e293b })); body.position.set(0, 0.26, 0);
-        const hd = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshLambertMaterial({ color: 0xfde6d8 })); hd.position.set(0, 0.18, 0.56);
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.1, 12), new THREE.MeshBasicMaterial({ color: 0x065f46 })); cap.position.set(0, 0.28, 0.58);
-        pr.add(body, hd, cap); mosqueHall.add(pr);
+        const rMat = new THREE.MeshLambertMaterial({ color: rCol }), sMat = new THREE.MeshLambertMaterial({ color: 0xfde6d8 });
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.72, 12), rMat); torso.rotation.x = 1.28; torso.position.set(0, 0.34, 0.12);
+        const hd = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 12), sMat); hd.position.set(0, 0.18, 0.54);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.1, 12), new THREE.MeshBasicMaterial({ color: 0x065f46 })); cap.position.set(0, 0.28, 0.56);
+        [-0.14, 0.14].forEach(lx => {
+          const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.54, 10), rMat); shin.rotation.x = Math.PI / 2; shin.position.set(lx, 0.08, -0.34);
+          const foot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.2), new THREE.MeshLambertMaterial({ color: 0xd6d3d1 })); foot.position.set(lx, 0.06, -0.62);
+          pr.add(shin, foot);
+        });
+        [-0.26, 0.26].forEach(ax => {
+          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.44, 10), rMat); arm.rotation.x = 0.75; arm.position.set(ax, 0.22, 0.34);
+          const hand = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), sMat); hand.position.set(ax, 0.07, 0.52);
+          pr.add(arm, hand);
+        });
+        pr.add(torso, hd, cap); mosqueHall.add(pr);
       });
+
       buildTempleExitDoor(mosqueHall);
       scene.add(mosqueHall);
 
@@ -1324,18 +1336,25 @@
       const chArms = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.11, 0.11), christMat); chArms.position.set(0, 6.75, -11.12);
       const chLoin = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.24, 10), new THREE.MeshBasicMaterial({ color: 0xd6d3d1 })); chLoin.position.set(0, 6.22, -11.11);
       churchHall.add(chBody, chHead, chArms, chLoin);
-      // Прихожане в головных уборах (платках и шапках), медленно идущие по собору со свечами в руках
+      // Полноценные прихожане с двумя руками, ногами и головными уборами со свечами в Соборе
       window._churchWalkers = [];
       [[-4.2, 2.5, 0xdc2626], [4.2, -1.5, 0x1d4ed8], [-2.8, -3.5, 0x065f46], [3.5, 3.2, 0x7c2d12]].forEach(([wx, wz, hatCol], wi) => {
         const pg = new THREE.Group(); pg.position.set(wx, 0.15, wz);
-        const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 1.38, 12), new THREE.MeshLambertMaterial({ color: 0x334155 })); robe.position.y = 0.72;
+        const robeMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+        const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 1.38, 12), robeMat); robe.position.y = 0.72;
         const hd = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 12), christMat); hd.position.y = 1.56;
         const scarf = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.65), new THREE.MeshLambertMaterial({ color: hatCol })); scarf.position.y = 1.6;
-        const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.32, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a })); candle.position.set(0.22, 1.18, 0.28);
-        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.11, 6), new THREE.MeshBasicMaterial({ color: 0xf97316 })); flame.position.set(0.22, 1.39, 0.28);
-        pg.add(robe, hd, scarf, candle, flame); churchHall.add(pg);
+        // Левая рука вдоль корпуса + правая рука с ладонью, держащая горящую восковую свечу
+        const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.56, 10), robeMat); armL.position.set(-0.26, 1.06, 0.04); armL.rotation.z = 0.14;
+        const handL = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), christMat); handL.position.set(-0.3, 0.76, 0.06);
+        const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.52, 10), robeMat); armR.position.set(0.24, 1.14, 0.16); armR.rotation.x = -0.68;
+        const handR = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), christMat); handR.position.set(0.24, 1.04, 0.36);
+        const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.3, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a })); candle.position.set(0.24, 1.22, 0.36);
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.11, 8), new THREE.MeshBasicMaterial({ color: 0xf97316 })); flame.position.set(0.24, 1.42, 0.36);
+        pg.add(robe, hd, scarf, armL, handL, armR, handR, candle, flame); churchHall.add(pg);
         window._churchWalkers.push({ m: pg, cx: wx * 0.6, cz: wz * 0.6, r: 2.2, ang: wi * 1.57, spd: 0.0028 });
       });
+
       buildTempleExitDoor(churchHall);
       scene.add(churchHall);
 
