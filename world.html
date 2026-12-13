@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                              
+<html lang="ru">                                                               
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -17,8 +17,8 @@
   <title>MX-Оазис 3D — Нео-Уфа, Уфимский Планетарий и Исторические реконструкции</title>
   <script src="./three.min.js"></script>
   <script src="./planets.js"></script>
+  <script src="./traffic_bots.js"></script>
 
-  <style>
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
     html, body { font-family:system-ui,-apple-system,sans-serif; background:#FAF9F5; color:#141413; overflow:hidden; height:100vh; overscroll-behavior:none; touch-action:none; }
     #ui-book { position:fixed; inset:0; z-index:20; background:#FAF9F5; display:none; flex-direction:column; padding:20px 16px; max-width:560px; margin:0 auto; }
@@ -1504,188 +1504,11 @@
       addCallPedestalAndClock(scene, 43.8, -6.5, 3.55, -Math.PI / 2);
       addCallPedestalAndClock(scene, -4.2, 4.2, 4.45, 0);
 
-      // === УФИМСКИЙ ЯРКО-КРАСНЫЙ ТРАМВАЙ №1 ПО ВНЕШНЕМУ БУЛЬВАРУ (0 ПЕРЕСЕЧЕНИЙ СО ЗДАНИЯМИ) ===
-      const tramPts = [
-        new THREE.Vector3(39.2, 0, -36), new THREE.Vector3(39.2, 0, 48),
-        new THREE.Vector3(0, 0, 56),     new THREE.Vector3(-39.2, 0, 48),
-        new THREE.Vector3(-39.2, 0, -36), new THREE.Vector3(0, 0, -38)
-      ];
-
-      const tramCurve = new THREE.CatmullRomCurve3(tramPts, true, 'catmullrom', 0.3);
-      const railM = new THREE.MeshBasicMaterial({ color: 0x475569 });
-
-      const wireM = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-      for (let i = 0; i < 160; i++) {
-        const u = i / 160, p = tramCurve.getPointAt(u), tan = tramCurve.getTangentAt(u);
-        const nrm = new THREE.Vector3(-tan.z, 0, tan.x);
-        [-0.55, 0.55].forEach(off => {
-          const seg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 2.4), railM);
-          seg.position.set(p.x + nrm.x * off, 0.04, p.z + nrm.z * off);
-          seg.rotation.y = Math.atan2(tan.x, tan.z); scene.add(seg);
-        });
-        const wireSeg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 2.4), wireM);
-        wireSeg.position.set(p.x, 4.85, p.z); wireSeg.rotation.y = Math.atan2(tan.x, tan.z); scene.add(wireSeg);
-        if (i % 16 === 0) {
-          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 5.1, 8), ironMatNY);
-          pole.position.set(p.x + nrm.x * 1.65, 2.55, p.z + nrm.z * 1.65);
-          const arm = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.08, 0.08), ironMatNY);
-          arm.position.set(p.x + nrm.x * 0.85, 4.9, p.z + nrm.z * 0.85); arm.rotation.y = Math.atan2(nrm.x, nrm.z);
-          scene.add(pole, arm);
-        }
-      }
-      const tramGrp = new THREE.Group();
-      const tmRed = new THREE.MeshBasicMaterial({ color: 0x8f1319 }), tmCream = new THREE.MeshBasicMaterial({ color: 0xdfd3be });
-      const tmRoofM = new THREE.MeshBasicMaterial({ color: 0x94a3b8 }), tmGlow = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.52 });
-      const bodyShape = new THREE.Shape();
-      bodyShape.absarc(0, 3.05, 1.08, 0, Math.PI, false); bodyShape.absarc(0, -3.05, 1.08, Math.PI, Math.PI * 2, false); bodyShape.closePath();
-      const extTram = (h, y, mat) => { const g = new THREE.ExtrudeGeometry(bodyShape, { depth: h, bevelEnabled: false }); g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.y = y + h; return m; };
-      const tmLower = extTram(0.95, 0.28, tmRed);
-      const tmBelt = extTram(0.11, 1.23, tmCream);
-      const tmWinCore = new THREE.Mesh(new THREE.BoxGeometry(1.92, 1.02, 7.6), tmGlow); tmWinCore.position.y = 1.85;
-      const tmRoof = extTram(0.24, 2.38, tmRoofM);
-      const tmDome = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 1.06, 7.6, 16), tmRoofM); tmDome.rotation.x = Math.PI / 2; tmDome.scale.set(1, 0.32, 1); tmDome.position.y = 2.62;
-      // Частые кремовые оконные переплёты по бортам и панорамным лобовым стёклам (как на фото)
-      for (let pz = -3.1; pz <= 3.1; pz += 0.62) {
-        [-1.06, 1.06].forEach(px => { const st = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.06, 0.14), tmCream); st.position.set(px, 1.86, pz); tramGrp.add(st); });
-      }
-      [-4.11, 4.11].forEach(ez => {
-        [-0.56, 0, 0.56].forEach(fx => { const fp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.06, 0.12), tmCream); fp.position.set(fx, 1.86, ez); tramGrp.add(fp); });
-        // Две круглые тёплые фары и маршрутный софит «№ 1» на торцах вагона
-        [-0.62, 0.62].forEach(lx => {
-          const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.1, 14), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-          lamp.rotation.x = Math.PI / 2; lamp.position.set(lx, 0.88, ez + (ez > 0 ? 0.04 : -0.04)); tramGrp.add(lamp);
-        });
-        const numBox = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.34), new THREE.MeshBasicMaterial({ map: makeSignTex('№ 1', 'ВОКЗАЛ'), side: THREE.DoubleSide }));
-        numBox.position.set(0, 2.84, ez + (ez > 0 ? -0.15 : 0.15)); tramGrp.add(numBox);
-      });
-      // Высокий ажурный ромбовидный пантограф на крыше, скользящий по проводу
-      const pantM = new THREE.MeshBasicMaterial({ color: 0x3f1d1d });
-      [[0.38, 3.25, -0.35], [-0.38, 3.25, -0.35], [0.38, 3.25, 0.35], [-0.38, 3.25, 0.35]].forEach(([px, py, pz]) => {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.25, 6), pantM); leg.position.set(px, py, pz); leg.rotation.x = pz < 0 ? -0.45 : 0.45; tramGrp.add(leg);
-        const topArm = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.25, 6), pantM); topArm.position.set(px * 0.8, py + 1.05, pz); topArm.rotation.x = pz < 0 ? 0.45 : -0.45; tramGrp.add(topArm);
-      });
-      const pantoBow = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.16), pantM); pantoBow.position.set(0, 4.82, 0);
-      tramGrp.add(tmLower, tmBelt, tmWinCore, tmRoof, tmDome, pantoBow);
-      const tInit = tramCurve.getPointAt(0.24), tTan = tramCurve.getTangentAt(0.24);
-      tramGrp.position.set(tInit.x, 0, tInit.z); tramGrp.rotation.y = Math.atan2(tTan.x, tTan.z);
-      scene.add(tramGrp);
-      window._tramObj = { m: tramGrp, curve: tramCurve, u: 0.24, bellCd: 0 };
-
-
-
-
-
-
-      // Насыпь, деревянные шпалы и стальные рельсы (x = 42.5, z от -64 до +60)
-      const ballast = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.1, 124), new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.95 }));
-      ballast.position.set(42.5, 0.05, -2);
-      scene.add(ballast);
-      const sleeperInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 0.12, 0.28), new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 }), 155);
-      const dummySl = new THREE.Object3D();
-      for (let si = 0; si < 155; si++) {
-        dummySl.position.set(42.5, 0.12, -63 + si * 0.8);
-        dummySl.updateMatrix();
-        sleeperInst.setMatrixAt(si, dummySl.matrix);
-      }
-      sleeperInst.instanceMatrix.needsUpdate = true;
-      scene.add(sleeperInst);
       const railSteelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
-      [-0.65, 0.65].forEach(rx => {
-        const railLine = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 124), railSteelMat);
-        railLine.position.set(42.5 + rx, 0.22, -2);
-        scene.add(railLine);
-      });
-      // Плотный детализированный тёмно-зелёный 3D-электропоезд «Башкортостан» с креслами и кабиной
-      const trainGrp = new THREE.Group();
-      const trGreenMat = new THREE.MeshLambertMaterial({ color: 0x14532d });
-      const trDarkMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
-      const trFloor = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.42, 12.2), trDarkMat); trFloor.position.y = 0.48;
-      const trUnder = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.35, 11.4), new THREE.MeshLambertMaterial({ color: 0x1e293b })); trUnder.position.y = 0.22;
-      // Утолщённые борта вагона (0.22 м) с жёлтой полосой — исключают проваливание текстур
-      const trSideL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.92, 12.2), trGreenMat); trSideL.position.set(-1.19, 1.12, 0);
-      const trSideR = trSideL.clone(); trSideR.position.x = 1.19;
-      const trStripeL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.22, 12.24), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); trStripeL.position.set(-1.19, 1.18, 0);
-      const trStripeR = trStripeL.clone(); trStripeR.position.x = 1.19;
-      // Пассажирские кресла внутри салона
-      const seatMat = new THREE.MeshLambertMaterial({ color: 0x991b1b });
-      [-3.8, -1.9, 1.9, 3.8].forEach(sz => {
-        [-0.68, 0.68].forEach(sx => {
-          const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.45, 0.65), seatMat); seat.position.set(sx, 0.9, sz);
-          const back = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.58, 0.14), seatMat); back.position.set(sx, 1.32, sz - 0.25);
-          trainGrp.add(seat, back);
-        });
-      });
-      // Широкие панорамные окна и массивные стойки
-      const trGlassL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.32, 11.2), new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.2, depthWrite: false }));
-      trGlassL.position.set(-1.18, 2.22, 0);
-      const trGlassR = trGlassL.clone(); trGlassR.position.x = 1.18;
-      [-5.8, -3.0, -0.4, 2.2, 5.8].forEach(pz => {
-        const postL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.42, 0.36), trGreenMat); postL.position.set(-1.18, 2.22, pz);
-        const postR = postL.clone(); postR.position.x = 1.18;
-        trainGrp.add(postL, postR);
-      });
-      // Кабина машиниста спереди и сзади с лобовым стеклом и прожектором
-      [-6.0, 6.0].forEach(ez => {
-        const nose = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.65, 0.35), trGreenMat); nose.position.set(0, 1.75, ez);
-        const headLight = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-        headLight.position.set(0, 1.35, ez + (ez > 0 ? 0.18 : -0.18));
-        trainGrp.add(nose, headLight);
-      });
-      const trRoof = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.32, 12.4), new THREE.MeshLambertMaterial({ color: 0x1e293b })); trRoof.position.y = 3.05;
-      const trLabel = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.72), new THREE.MeshBasicMaterial({ map: makeSignTex('ПОЕЗД «БАШКОРТОСТАН»', 'ПОСАДКА ПО КНОПКЕ «В ПОЕЗД»'), side: THREE.DoubleSide }));
-      trLabel.position.set(-1.36, 3.55, 0); trLabel.rotation.y = -Math.PI / 2;
-      trainGrp.add(trFloor, trUnder, trSideL, trSideR, trStripeL, trStripeR, trGlassL, trGlassR, trRoof, trLabel);
-      trainGrp.position.set(42.5, 0, 0);
-      scene.add(trainGrp);
+      const ballast = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.1, 124), new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.95 }));
+      ballast.position.set(42.5, 0.05, -2); scene.add(ballast);
+      [-0.65, 0.65].forEach(rx => { const rl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 124), railSteelMat); rl.position.set(42.5 + rx, 0.22, -2); scene.add(rl); });
 
-      // === АРОЧНЫЙ ЖЕЛЕЗНОДОРОЖНЫЙ МОСТ ЧЕРЕЗ РЕКУ БЕЛУЮ (x = 42.5, z от 65 до 115) ===
-      const bridgeGrp = new THREE.Group();
-      bridgeGrp.position.set(42.5, 0, 90);
-      const brDeck = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.45, 52), new THREE.MeshLambertMaterial({ color: 0x334155 })); brDeck.position.y = 0.05;
-      const steelMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
-      [-2.0, 2.0].forEach(bx => {
-        const archCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(bx, 0.2, -24), new THREE.Vector3(bx, 6.2, -12),
-          new THREE.Vector3(bx, 8.2, 0),   new THREE.Vector3(bx, 6.2, 12), new THREE.Vector3(bx, 0.2, 24)
-        ]);
-        bridgeGrp.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve, 24, 0.26, 8, false), steelMat));
-        for (let vz = -20; vz <= 20; vz += 4) {
-          const h = 8.0 * Math.cos((vz / 25) * (Math.PI / 2));
-          const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, Math.max(0.5, h), 6), steelMat);
-          strut.position.set(bx, h / 2, vz);
-          bridgeGrp.add(strut);
-        }
-      });
-      [-18, 0, 18].forEach(pz => {
-        const pier = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.2, 2.2), new THREE.MeshLambertMaterial({ color: 0x57534e }));
-        pier.position.set(0, -1.4, pz);
-        bridgeGrp.add(pier);
-      });
-      scene.add(bridgeGrp);
-
-      // Вспомогательная функция создания светящегося железнодорожного тоннеля-портала
-      function makeRailPortal(px, pz, label1, label2, colHex) {
-        const pg = new THREE.Group(); pg.position.set(px, 0, pz);
-        const archOuter = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.55, 10, 24, Math.PI), new THREE.MeshLambertMaterial({ color: 0x44403c }));
-        archOuter.position.y = 2.4;
-        const pillarL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.6, 1.4), new THREE.MeshLambertMaterial({ color: 0x44403c })); pillarL.position.set(-2.8, 1.3, 0);
-        const pillarR = pillarL.clone(); pillarR.position.x = 2.8;
-        const glowRing = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.14, 8, 28, Math.PI), new THREE.MeshBasicMaterial({ color: colHex }));
-        glowRing.position.y = 2.4;
-        const vortex = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.4), new THREE.MeshBasicMaterial({ color: colHex, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
-        vortex.position.y = 2.2;
-        const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.2), new THREE.MeshBasicMaterial({ map: makeSignTex(label1, label2), side: THREE.DoubleSide }));
-        sign.position.set(0, 6.2, 0);
-        pg.add(archOuter, pillarL, pillarR, glowRing, vortex, sign);
-        scene.add(pg);
-        return pg;
-      }
-      // Порталы на линии Уфы: после моста через Белую (z = 116 -> в Шиханы) и на севере (z = -62 -> из Шульган-Таш)
-      makeRailPortal(42.5, 116, 'ПОРТАЛ: БАШКИРСКИЕ ШИХАНЫ', 'ТОРАТАУ • 285 МЛН ЛЕТ', 0x38bdf8);
-      makeRailPortal(42.5, -62, 'ПОРТАЛ: ШУЛЬГАН-ТАШ', 'КАПОВА ПЕЩЕРА • ПАЛЕОЛИТ', 0xfacc15);
-
-      window._trainSector = 'ufa';
-      window._trainObj = { m: trainGrp, x: 42.5, z: 0, dir: 1, waitTimer: 260, stoppedAtStation: true };
       {
         const buildRemoteStation = (sx, stTitle, stSub, p1T, p1S, p2T, p2S) => {
         const g = new THREE.Group();
@@ -2658,8 +2481,6 @@
       const guardR = new THREE.Group(); attachGlbModel(guardR, 'Guard.gltf', 1.15, false, false);
       guardR.position.set(-13.4, 0, -56.6); guardR.rotation.y = 0.35;
       scene.add(guardL, guardR);
-
-
       const museumShowcase = [
 
         ['ПЕХОТИНЕЦ', 'ГРЕНАДЕР РФ • 1709', '#22C55E', '#15803d', '#09090b', false, -7.5, -10],
@@ -2682,9 +2503,6 @@
         post.position.set(mx, 0.9, mz);
         hallGroup.add(stand, post);
       });
-
-
-
       inHall = false; curDifficulty = 'normal';
       window.enterChampionsHall = function () {
         inHall = true; inArena = false; onRoof = false;
@@ -2694,7 +2512,6 @@
       };
       const heroMesh = new THREE.Group();
       scene.add(heroMesh);
-
       attachGlbModel(heroMesh, playerGender === 'female' ? 'Punk.gltf' : 'Suit.gltf', 1.08, true);
       const heroHpSprite = makeHpBarSprite();
       heroHpSprite.position.set(0, 2.35, 0);
@@ -2707,85 +2524,9 @@
         wm.scale.set(0.88, 0.88, 0.88);
         heroGunHolder.add(wm);
       };
-
-
       const loungeGroup = [];
-      window._traffic = [0xdc2626, 0x0284c7].map((col, idx) => {
-
-        const car = new THREE.Group();
-        const paintMat = new THREE.MeshStandardMaterial({ color: col, metalness: 0.78, roughness: 0.22 });
-        const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 });
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.48, 4.3), paintMat); chassis.position.y = 0.48;
-        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.22, 1.45), paintMat); hood.position.set(0, 0.74, 1.15);
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.52, 1.95), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.12 })); cabin.position.set(0, 0.96, -0.2);
-        const roof = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.08, 1.75), chromeMat); roof.position.set(0, 1.24, -0.22);
-        const bumperF = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.16, 0.22), chromeMat); bumperF.position.set(0, 0.36, 2.18);
-        const bumperB = bumperF.clone(); bumperB.position.z = -2.18;
-        const headL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a })); headL.position.set(-0.68, 0.54, 2.14);
-        const headR = headL.clone(); headR.position.x = 0.68;
-        car.add(chassis, hood, cabin, roof, bumperF, bumperB, headL, headR);
-        [[-0.95, 1.35], [0.95, 1.35], [-0.95, -1.35], [0.95, -1.35]].forEach(([wx, wz]) => {
-          const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 14), ironMatNY);
-          wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.36, wz);
-          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.26, 10), chromeMat);
-          hub.rotation.z = Math.PI / 2; hub.position.set(wx, 0.36, wz);
-          car.add(wh, hub);
-        });
-        const startAng = idx * Math.PI;
-        const cxCar = Math.cos(startAng) * 11.2, czCar = Math.sin(startAng) * 20.5;
-        car.position.set(cxCar, 0, czCar);
-        scene.add(car);
-        return { m: car, x: cxCar, z: czCar, ang: startAng, spd: 0.011 + idx * 0.002 };
-      });
-
-
-      const walkers = [];
-
-      function make3DNpc(file, scaleVal, isWalkerFlag) {
-        const g = new THREE.Group();
-        attachGlbModel(g, file, scaleVal, false, isWalkerFlag);
-        return g;
-      }
-
-      cop1 = make3DNpc('Mike.gltf', 0.34);
-      cop1.position.set(-2.6, 0, -4.2);
-      scene.add(cop1);
-      const lootboxMesh = make3DNpc('Lootbox.gltf', 1.35);
-      lootboxMesh.position.set(3.6, 0, -5.8);
-      lootboxMesh.rotation.y = -0.45;
-      scene.add(lootboxMesh);
-      lootboxOpened = false;
-      // 3D-персонажи из твоего репозитория у всех магазинов, на площади и в новом квартале
-      npcs = [
-        { name: 'Робот-патруль (Mike)', mesh: cop1, isCop: true, x: -2.6, z: -4.2, lines: ['Привет! Я робот Mike, слежу за порядком в MX-Оазисе!', 'Загляни в сундук трофеев рядом с центром площади!'] },
-        { name: 'Гид Стойки Информации', mesh: make3DNpc('Suit.gltf', 1.08), isFaq: true, x: 2.2, z: -8.8, lines: ['Привет! Над нами светится табло «ИНФОРМАЦИЯ». Нажми «ДЕЙСТВИЕ», чтобы открыть FAQ!', 'За небоскрёбами открылся новый квартал: Пекарня, Сладости, Скины, Кузница и Таверна!'] },
-        { name: 'Хостес «Башкирского батыра» (Leela)', mesh: make3DNpc('Leela.gltf', 0.34), x: -16.2, z: -1.5, lines: ['Айда, заходи, учпочмак, чак чак и кумыс. Всё для тебя путник!', 'Поднимайся на панорамном лифте на террасу 50-го этажа — оттуда видны Уральские горы!'] },
-        { name: 'Охранник Клуба (George)', mesh: make3DNpc('George.gltf', 0.34), x: 16.2, z: -15.5, lines: ['Клуб «Аксис» и Шоурум открыты! Роботизированная охрана на посту.', 'Обойди небоскрёбы справа — там открылись Кузница и Таверна!'] },
-        { name: 'Стилист Бутика (Punk)', mesh: make3DNpc('Punk.gltf', 1.08), x: -16.2, z: 15.5, lines: ['Загляни в витрину Бутика Одежды или пройди за дом в Магазин «Скины»!', 'Подберём яркий киберпанк-образ для прогулок по Нео-Уфе!'] },
-        { name: 'Пекарь и Кондитер (Worker)', mesh: make3DNpc('Worker.gltf', 1.08), x: -29.2, z: -7.0, lines: ['В нашей Пекарне и Сладостях только что из печи свежие круассаны и торты!', 'Заходи прямо внутрь здания — двери открыты!'] },
-        { name: 'Кузнец и Трактирщик (Medieval)', mesh: make3DNpc('Medieval.gltf', 1.1), x: 31.5, z: -18.5, lines: ['Рядом со мной — жаркая Кузница с клинками, а через вокзал — уютная Таверна!', 'Проспект к Вокзалу «Уфа» теперь полностью открыт!'] },
-        { name: 'Кибер-агент Шоурума (SciFi)', mesh: make3DNpc('SciFi.gltf', 1.08), x: 16.2, z: 1.5, lines: ['Добро пожаловать в Шоурум MX-Step! Здесь рождаются интерактивные миры.', 'Нажми «ДЕЙСТВИЕ» у входа в Шоурум, чтобы узнать новости платформы!'] }
-      ];
-      // Живые 3D-пешеходы из корневого репозитория, гуляющие по проспектам и переулкам
-      [
-        ['Suit.gltf', 1.05, 'Горожанин в костюме', 'Гуляет по центральной аллее', -10, -14, 10, 14, 0.064],
-        ['Punk.gltf', 1.05, 'Жительница Нео-Уфы', 'Идёт вдоль витрин магазинов', 11, -18, -11, 18, 0.068],
-        ['Leela.gltf', 0.33, 'Гостья Оазиса (Leela)', 'Осматривает переулок за небоскрёбами', -28, -20, -28, 20, 0.062],
-        ['George.gltf', 0.33, 'Дроид-курьер (George)', 'Доставляет заказы из Пекарни и Таверны', 28, 20, 28, -20, 0.072],
-        ['Worker.gltf', 1.05, 'Мастер квартала', 'Проверяет уличные фонари', -18, 22, 18, 22, 0.060],
-        ['Mike.gltf', 0.33, 'Робот-гид (Mike)', 'Сопровождает гостей по площади', 12, -22, -12, -22, 0.065]
-      ].forEach(([file, sc, lbl, act, sx, sz, tx, tz, sp]) => {
-
-
-        const wm = make3DNpc(file, sc, true);
-        wm.position.set(sx, 0, sz);
-
-        scene.add(wm);
-        walkers.push({ m: wm, type: 'gltf', label: lbl, act, sp, tx, tz, pause: 0 });
-      });
-
+      const walkers = window.buildTrafficAndBotsModule ? window.buildTrafficAndBotsModule(scene, makeSignTex, make3DNpc, ironMatNY, brassMatNY) : [];
       npcs.forEach(n => { if (!n.isCop) { n.mesh.position.set(n.x, 0, n.z); scene.add(n.mesh); } });
-
       if (cfg.startPos) { player.x = cfg.startPos[0]; player.y = cfg.startPos[1]; player.z = cfg.startPos[2]; }
       cfg.customNpcs.forEach((cn, idx) => {
         const sx = player.x - 3.2 + idx * 3.2, sz = player.z - 3.8;
@@ -2794,8 +2535,6 @@
         scene.add(cMesh);
         npcs.push({ name: cn.name + ' (Урок ФГОС)', mesh: cMesh, x: sx, z: sz, lines: [cn.line] });
       });
-
-
       const pCount = isMobileDev ? 140 : 260;
       const pGeo = new THREE.BufferGeometry();
       const pPos = new Float32Array(pCount * 3);
