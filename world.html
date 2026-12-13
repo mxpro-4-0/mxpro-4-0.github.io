@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                                             
+<html lang="ru">                                                                              
 <head>    
   <meta charset="UTF-8" />    
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -86,14 +86,13 @@
     </div>
     <div class="row" style="margin-bottom:8px;">
       <button class="btn-sec" id="btn-or" style="border-color:#D97757;color:#D97757;" onclick="genSectorViaKey()">Шаблон сцены</button>
-      <button class="btn-sec" onclick="document.getElementById('file-txt').click()">Текст .txt</button>
-      <button class="btn-sec" onclick="document.getElementById('file-zip').click()">Музей .zip</button>
+      <label class="btn-sec" style="display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">Текст .txt<input type="file" id="file-txt" accept=".txt,text/plain" style="position:absolute;inset:0;opacity:0;cursor:pointer;" onchange="loadTxtFile(event)" /></label>
+      <label class="btn-sec" style="display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">Музей .zip<input type="file" id="file-zip" accept="*/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;" onchange="loadMuseumZip(event)" /></label>
     </div>
     <div class="row">
       <button class="btn-main" onclick="buildWorld()">Войти в сектор</button>
     </div>
-    <input type="file" id="file-txt" accept=".txt,text/plain" style="display:none" onchange="loadTxtFile(event)" />
-    <input type="file" id="file-zip" accept=".zip,application/zip,application/x-zip-compressed,*/*" style="display:none" onchange="loadMuseumZip(event)" />
+
 
 
 
