@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                            
+<html lang="ru">                                             
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -180,7 +180,7 @@
       msg.innerHTML = '<b>Ошибка запуска MX-Оазиса:</b> ' + ev.message + ' (строка ' + ev.lineno + ')';
       document.body.appendChild(msg);
     });
-    let player = { x: 0, z: 11, y: 0 }, npcs = [], move = { x: 0, z: 0 }, animId = null, isNight = false;
+    let player = { x: 0, z: 11, y: 0 }, npcs = [], move = { x: 0, z: 0 }, animId = null, isNight = false, lootboxOpened = false;
     let inArena = false, inHall = false, curDifficulty = 'normal', arenaTeam = 'humans', arenaHp = 100, arenaScore = 0, arenaEnemies = [], arenaShots = [];
 
 
@@ -2517,7 +2517,7 @@
       lootboxMesh.position.set(3.6, 0, -5.8);
       lootboxMesh.rotation.y = -0.45;
       scene.add(lootboxMesh);
-      let lootboxOpened = false;
+      lootboxOpened = false;
       // 3D-персонажи из твоего репозитория у всех магазинов, на площади и в новом квартале
       npcs = [
         { name: 'Робот-патруль (Mike)', mesh: cop1, isCop: true, x: -2.6, z: -4.2, lines: ['Привет! Я робот Mike, слежу за порядком в MX-Оазисе!', 'Загляни в сундук трофеев рядом с центром площади!'] },
