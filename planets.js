@@ -1,5 +1,5 @@
 window.buildPlanetsModule = function (scene, roadBump, makeSignTex, makeSpaceTex, brassMatNY, stoneMatNY, glassRailMat, ironMatNY, propColliders) {
-  const planetariumExt = new THREE.Group(); planetariumExt.position.set(0, 0, -62);
+  const planetariumExt = new THREE.Group(); planetariumExt.position.set(0, 0, -62);  
   const pStylobate = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.8, 0.6, 32), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, bumpMap: roadBump, bumpScale: 0.06 })); pStylobate.position.y = 0.3;
   const pDrum = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.2, 4.4, 32), new THREE.MeshLambertMaterial({ color: 0xc2b29f })); pDrum.position.y = 2.8;
   const pDomeTop = new THREE.Mesh(new THREE.SphereGeometry(7.35, 32, 18, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.72, roughness: 0.2 })); pDomeTop.position.y = 5.0;
@@ -77,6 +77,7 @@ window.buildPlanetsModule = function (scene, roadBump, makeSignTex, makeSpaceTex
   const drillHead = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.34), rvDark); drillHead.position.set(0.25, 0.52, 2.32);
   const targetRock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.48, 1), new THREE.MeshLambertMaterial({ color: 0x451a03 })); targetRock.scale.set(1.25, 0.85, 1.1); targetRock.position.set(0.32, 0.36, 2.82);
   rover.add(mast, camHead, camLens, camEye, rvArm, drillHead, targetRock);
+  window._planetRover = rover;
   const retPortal = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.9), new THREE.MeshBasicMaterial({ map: makeSignTex('ШЛЮЗ ВОЗВРАТА', 'НАЖМИ «ДЕЙСТВИЕ» ДЛЯ ВОЗВРАТА В ПЛАНЕТАРИЙ', '#060913', '#38BDF8'), side: THREE.DoubleSide })); retPortal.position.set(-5, 3.6, -6);
   const earthTex = (() => {
     const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
