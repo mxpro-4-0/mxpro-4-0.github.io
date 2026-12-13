@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                               
+<html lang="ru">                                                
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1518,45 +1518,50 @@
       caveCliff.add(caveArtPanel);
       shulganWorld.add(caveCliff);
       }
-      // === БОЛЬШАЯ РЕЛЬЕФНАЯ 3D-КАРТА РЕСПУБЛИКИ БАШКОРТОСТАН (x = 8.5, z = -14.5) ===
+      // === БОЛЬШАЯ ВЕРТИКАЛЬНАЯ КАРТА РЕСПУБЛИКИ БАШКОРТОСТАН (x = 16, z = 48) ===
+      const makeRbVerticalMapTex = () => {
+        const c = document.createElement('canvas'); c.width = 768; c.height = 896;
+        const g = c.getContext('2d');
+        g.fillStyle = '#0f172a'; g.fillRect(0, 0, 768, 896);
+        g.strokeStyle = '#facc15'; g.lineWidth = 14; g.strokeRect(12, 12, 744, 872);
+        g.fillStyle = '#facc15'; g.font = 'bold 34px system-ui'; g.textAlign = 'center';
+        g.fillText('РЕСПУБЛИКА БАШКОРТОСТАН', 384, 62);
+        g.fillStyle = '#94a3b8'; g.font = '600 20px system-ui';
+        g.fillText('ПУТЕШЕСТВУЙ К СВЯТЫНЯМ НА ПОЕЗДЕ С ВОКЗАЛА «УФА»', 384, 96);
+        // Точный географический силуэт Республики Башкортостан
+        const pts = [[135,210],[220,175],[320,185],[410,165],[495,180],[565,245],[625,310],[655,405],[615,500],[595,610],[545,735],[455,785],[355,795],[275,745],[235,645],[195,555],[130,490],[105,390],[115,295]];
+        g.save(); g.beginPath(); pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.clip();
+        g.fillStyle = '#0284c7'; g.fillRect(90, 150, 580, 215);
+        g.fillStyle = '#faf9f5'; g.fillRect(90, 365, 580, 215);
+        g.fillStyle = '#15803d'; g.fillRect(90, 580, 580, 230);
+        // Цветок курая (7 лепестков) в центре карты
+        g.strokeStyle = '#d97706'; g.lineWidth = 4;
+        for (let k = 0; k < 7; k++) {
+          const a = -Math.PI / 2 + (k - 3) * 0.42;
+          g.beginPath(); g.moveTo(360, 475); g.lineTo(360 + Math.cos(a) * 44, 475 + Math.sin(a) * 44); g.stroke();
+        }
+        g.restore();
+        g.strokeStyle = '#facc15'; g.lineWidth = 8; g.beginPath(); pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.stroke();
+        // Река Белая (Агидель) с южной петлёй и притоком Уфа
+        g.strokeStyle = '#38bdf8'; g.lineWidth = 8; g.beginPath();
+        g.moveTo(575, 365); g.quadraticCurveTo(510, 620, 415, 685); g.quadraticCurveTo(335, 620, 325, 445); g.quadraticCurveTo(255, 320, 145, 225); g.stroke();
+        g.lineWidth = 5; g.beginPath(); g.moveTo(465, 195); g.quadraticCurveTo(410, 340, 325, 445); g.stroke();
+        // Подписанные города и памятники природы
+        [[325,445,'★ УФА (Столица)','#facc15'],[342,575,'▲ Гора Торатау (Шиханы)','#38bdf8'],[445,665,'● Пещера Шульган-Таш','#f97316'],[568,385,'▲ Гора Иремель (1582 м)','#22c55e'],[445,455,'💧 Водопад Атыш','#7dd3fc']].forEach(([px,py,lbl,col])=>{
+          g.fillStyle = col; g.beginPath(); g.arc(px, py, 10, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#090d16'; g.fillRect(px + 14, py - 15, g.measureText(lbl).width + 14, 28);
+          g.fillStyle = '#ffffff'; g.font = 'bold 19px system-ui'; g.textAlign = 'left'; g.fillText(lbl, px + 20, py + 5);
+        });
+        return new THREE.CanvasTexture(c);
+      };
+      const rbMapGrp = new THREE.Group(); rbMapGrp.position.set(16, 0, 48); rbMapGrp.rotation.y = Math.PI * 0.85;
+      const mapPed = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.85, 0.9), stoneMatNY); mapPed.position.y = 0.425;
+      const mapFrame = new THREE.Mesh(new THREE.BoxGeometry(5.1, 5.7, 0.28), brassMatNY); mapFrame.position.y = 3.65;
+      const mapFace = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 5.4), new THREE.MeshBasicMaterial({ map: makeRbVerticalMapTex() }));
+      mapFace.position.set(0, 3.65, 0.16);
+      rbMapGrp.add(mapPed, mapFrame, mapFace); scene.add(rbMapGrp);
+      propColliders.push({ x: 16, z: 48, hx: 2.8, hz: 1.2 });
 
-      const rbMapGrp = new THREE.Group();
-      rbMapGrp.position.set(8.5, 0, -14.5);
-      rbMapGrp.rotation.y = -0.38;
-      const mapPedestal = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.85, 5.2), stoneMatNY); mapPedestal.position.y = 0.425;
-      const mapTrim = new THREE.Mesh(new THREE.BoxGeometry(6.75, 0.14, 5.35), brassMatNY); mapTrim.position.y = 0.88;
-      const mapPlate = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.12, 4.8), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 })); mapPlate.position.y = 0.96;
-      // Река Белая (Агидель) на 3D-карте Башкортостана
-      const belayaCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(1.2, 1.04, 1.8), new THREE.Vector3(-0.2, 1.04, 0.6),
-        new THREE.Vector3(-0.6, 1.04, -0.4), new THREE.Vector3(-2.1, 1.04, -1.6)
-      ]);
-      const belayaMesh = new THREE.Mesh(new THREE.TubeGeometry(belayaCurve, 18, 0.11, 8, false), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-      // Рельефные вершины Уральских гор и Шихан на карте
-      [[1.6, -0.5, 0.55], [1.8, 0.4, 0.48], [1.2, 1.2, 0.42], [-0.3, 0.8, 0.34], [0.8, 1.5, 0.38]].forEach(([mx, mz, mh]) => {
-        const peak = new THREE.Mesh(new THREE.ConeGeometry(0.45, mh, 7), new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.85 }));
-        peak.position.set(mx, 1.02 + mh / 2, mz);
-        rbMapGrp.add(peak);
-      });
-      // Светящиеся маячки главных памятных мест Башкортостана
-      [
-        [-0.6, -0.4, 0xfacc15], // Уфа
-        [-0.3, 0.8, 0x38bdf8],  // Торатау и Шиханы
-        [0.8, 1.5, 0xf97316],   // Пещера Шульган-Таш
-        [1.1, 0.1, 0x7dd3fc],   // Водопад Атыш
-        [1.8, -0.5, 0x22c55e]   // Гора Иремель
-      ].forEach(([px, pz, pCol]) => {
-        const pin = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshBasicMaterial({ color: pCol }));
-        pin.position.set(px, 1.38, pz);
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 6), brassMatNY);
-        stem.position.set(px, 1.18, pz);
-        rbMapGrp.add(pin, stem);
-      });
-      const mapSign = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 1.25), new THREE.MeshBasicMaterial({ map: makeSignTex('КАРТА БАШКОРТОСТАНА 3D', 'ПАМЯТНЫЕ МЕСТА И МУЗЕИ РЕСПУБЛИКИ'), side: THREE.DoubleSide }));
-      mapSign.position.set(0, 2.75, -1.8);
-      rbMapGrp.add(mapPedestal, mapTrim, mapPlate, belayaMesh, mapSign);
-      scene.add(rbMapGrp);
-      propColliders.push({ x: 8.5, z: -14.5, hx: 3.4, hz: 2.8 });
 
 
 
@@ -1870,18 +1875,39 @@
           const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(5, 3);
           return tx;
         };
-        const stoneTex = mapId === 'izmail' ? makeStoneTex() : null;
-        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshLambertMaterial({
-          color: th.floor,
-          map: stoneTex || roadTexBig,
-          polygonOffset: true,
-          polygonOffsetFactor: -2
-        }));
+        const makeEraTex = (m) => {
+          const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+          const g = c.getContext('2d');
+          if (m === 'izmail') {
+            g.fillStyle = '#27272a'; g.fillRect(0, 0, 256, 256);
+            for (let y = 0; y < 256; y += 32) {
+              const off = (y / 32) % 2 ? 24 : 0;
+              for (let x = -24; x < 256; x += 48) {
+                g.fillStyle = ((x + y) % 64 === 0) ? '#3f3f46' : '#52525b';
+                g.fillRect(x + off + 2, y + 2, 44, 28);
+              }
+            }
+          } else if (m === 'ural') {
+            g.fillStyle = '#1e293b'; g.fillRect(0, 0, 256, 256);
+            for (let i = 0; i < 90; i++) {
+              g.fillStyle = i % 2 ? '#334155' : '#0f172a';
+              g.fillRect((i * 53) % 230, (i * 37) % 230, 28, 22);
+            }
+          } else {
+            g.fillStyle = '#365314'; g.fillRect(0, 0, 256, 256);
+            for (let i = 0; i < 120; i++) {
+              g.fillStyle = i % 3 ? '#3f6212' : '#4d7c0f';
+              g.fillRect((i * 41) % 244, (i * 67) % 244, 14, 14);
+            }
+          }
+          const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(6, 4);
+          return tx;
+        };
+        const eraTex = makeEraTex(mapId);
+        const aFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshLambertMaterial({ color: th.floor, map: eraTex, bumpMap: roadBump, bumpScale: 0.14 }));
         aFloor.rotation.x = -Math.PI / 2; aFloor.position.y = 0.08; arenaGroup.add(aFloor);
-        const aWallMat = new THREE.MeshLambertMaterial({
-          color: mapId === 'izmail' ? 0xb4b4bc : th.wall,
-          map: stoneTex || roadTexBig
-        });
+        const aWallMat = new THREE.MeshLambertMaterial({ color: mapId === 'izmail' ? 0xb4b4bc : th.wall, map: eraTex, bumpMap: roadBump, bumpScale: 0.16 });
+
 
 
 
@@ -3379,13 +3405,15 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             const sideSign = en.dodgeTimer > 0 ? en.dodgeDir * 2.4 : ((idx % 2 === 0 ? 1 : -1) * Math.sin(t * 0.003 + idx));
             const spdBot = en.dodgeTimer > 0 ? 0.13 : 0.095;
             const botCanMove = (bx, bz) => {
+              const blx = bx - 120, blz = bz - 120;
+              if (Math.abs(blx) > 19.5 || Math.abs(blz) > 19.5) return false;
               if (window._izmailMode) {
-                const blx = bx - 120, blz = bz - 120;
-                if (en.m.position.y > 3.5) return Math.abs(blx) < 16.2 && blz >= -12.6 && blz <= -9.2 && Math.hypot(blx, blz + 15.0) >= 2.8;
-                if (Math.abs(blx) < 17.5 && blz >= -13.5 && blz <= -8.4) return false;
+                if (en.m.position.y > 3.5) return Math.abs(blx) < 16.0 && blz >= -12.4 && blz <= -9.4 && Math.hypot(blx, blz + 15.0) >= 3.0;
+                if (Math.abs(blx) < 17.8 && blz >= -13.8 && blz <= -8.2) return false;
               }
               return canStep(bx, bz);
             };
+
             if (en.hp <= 60 && dist < 16) {
               const rx = en.m.position.x - (dx / dist) * spdBot - (dz / dist) * sideSign * 0.06;
               const rz = en.m.position.z - (dz / dist) * spdBot + (dx / dist) * sideSign * 0.06;
@@ -3606,16 +3634,15 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
               } else if (!lootboxOpened && Math.hypot(player.x - 3.6, player.z + 5.8) < 2.2) {
                 window._autoTrigCd = 60; triggerAction();
               } else if (!inHall && !onRoof && !window._inMosque && !window._inChurch && !window._inPlanetarium && !window._onPlanet) {
-
                 let nearZone = '';
-                if (Math.hypot(player.x - 8.5, player.z + 14.5) < 4.4) nearZone = 'map_rb';
-                else if (Math.hypot(player.x, player.z + 7.6) < 2.3) nearZone = 'faq';
+                if (Math.hypot(player.x, player.z + 7.6) < 2.3) nearZone = 'faq';
                 if (nearZone && window._lastAutoZone !== nearZone) {
                   window._lastAutoZone = nearZone; window._autoTrigCd = 50; triggerAction();
                 } else if (!nearZone) {
                   window._lastAutoZone = '';
                 }
               }
+
 
             }
           }
@@ -3855,15 +3882,15 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             : { file: 'Suit.gltf', coatCol: 0x16a34a, beltCol: 0xef4444, collarCol: 0xef4444, hat: 'tricorne' });
         const enSkin = team === 'humans' ? (enemySkinByMap[mapId] || enemySkinByMap.poltava) : ruEnemySkin;
         const spawnCoords = mapId === 'izmail'
-          ? [[-12, -9.5], [-4.5, -9.5], [4.5, -9.5], [12, -9.5], [-8, -2.5], [8, -2.5]]
-          : [[-14, -14], [0, -16], [14, -14], [-12, -2], [12, -2], [0, -8]];
-
+          ? [[-12, -10.5], [-4.5, -10.5], [4.5, -10.5], [12, -10.5], [-7, 0], [7, 0]]
+          : [[-14, -13], [0, -14], [14, -13], [-14, 3], [14, 3], [0, -6.5]];
         spawnCoords.forEach(([ox, oz], idx) => {
           const em = new THREE.Group();
           applyArenaSkin(enSkin, em);
           const onWallSpawn = (mapId === 'izmail' && idx < 4);
           const spawnY = onWallSpawn ? 4.28 : 0.08;
           em.position.set(120 + ox, spawnY, 120 + oz);
+
 
           const hpBar = makeHpBarSprite();
           hpBar.position.set(0, 2.45, 0);
@@ -4260,16 +4287,6 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         return;
       }
 
-      if (Math.hypot(player.x - 8.5, player.z + 14.5) < 5.4) {
-        openVnCard('Интерактивная 3D-карта Республики Башкортостан', 'Выберите памятное место или святыню республики, чтобы узнать историю или отправиться туда:', [
-          { label: '🕌 Уфа: Соборная мечеть «Ар-Рахим»', fn: () => { player.x = -20; player.z = 29; player.y = 0; updHud(); } },
-          { label: '⛪ Уфа: Собор Рождества Богородицы', fn: () => { player.x = 20; player.z = 29; player.y = 0; updHud(); } },
-          { label: '🐎 Уфа: Монумент Салавату Юлаеву на холме', fn: () => { player.x = 0; player.z = 24.5; player.y = 0; updHud(); } },
-          { label: '🚂 Вокзал «Уфа» → Поезд к Шиханам, Атышу и Шульган-Таш', fn: () => { player.x = 38.8; player.z = 0; player.y = 0; updHud(); } },
-          { label: '🔭 Уфимский Планетарий и Зал Ратной Славы', fn: () => { player.x = -6; player.z = -51; player.y = 0; updHud(); } }
-        ]);
-        return;
-      }
       if (window._inMosque) {
         const imam = (window._templeNpcs || []).find(tn => tn.room === 'mosque' && Math.hypot(tn.x - player.x, tn.z - player.z) < 4.2);
         if (imam) {
@@ -4419,8 +4436,6 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         { name: ' Уфа: Соборная мечеть «Ар-Рахим»', fn: () => { resetState(); player.x = -20; player.z = 29; player.y = 0; updHud(); } },
         { name: ' Уфа: Собор Рождества Богородицы', fn: () => { resetState(); player.x = 20; player.z = 29; player.y = 0; updHud(); } },
         { name: ' Вокзал «Уфа» → Поезд через мост Белой (Шиханы и Шульган-Таш)', fn: () => { resetState(); player.x = 44.8; player.z = 0; player.y = 0.35; updHud(); } },
-        { name: ' Башкирские Шиханы: Гора Торатау и музей пермского моря', fn: () => { resetState(); player.x = 403.2; player.z = 0; player.y = 0.35; updHud(); } },
-        { name: ' Заповедник Шульган-Таш: Капова пещера и рисунки палеолита', fn: () => { resetState(); player.x = -396.8; player.z = 0; player.y = 0.35; updHud(); } },
         { name: ' Сквер Площади им. Ленина и Уфимский Планетарий', fn: () => { resetState(); player.x = 0; player.z = -51; player.y = 0; updHud(); } },
         { name: 'пр. Октября • Ресторан «Башкирский батыр»', fn: () => { resetState(); player.x = -8.5; player.z = 0; player.y = 0; updHud(); } },
         { name: 'Крыша небоскрёба (Высота 60м • Фото)', fn: () => { resetState(); toggleRoof(true); } },
