@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                        
+<html lang="ru">                                                         
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1164,8 +1164,9 @@
       };
       window._mosqueBoards = [
         { x: -8.5, z: -5.5, rot: 0.45, title: '1. Волжская Булгария (922 год)', head: 'ПРИНЯТИЕ ИСЛАМА В 922 ГОДУ', lines: ['• В 922 г. при хане Алмуше ислам стал', '  государственной религией Волжской Булгарии.', '• В её состав входили земли исторического', '  Башкортостана и Среднего Поволжья.', '• Это дало расцвет письменности, ремёслам', '  и торговле на Южном Урале.'], full: 'В 922 году при хане Алмуше ислам был официально принят как государственная религия Волжской Булгарии, в состав которой входили и земли исторического Башкортостана. Это дало мощный импульс развитию письменности, науки, градостроительства и торговли в Поволжье и на Урале.' },
-        { x: -3.8, z: -9.5, rot: 0.18, title: '2. Оренбургское духовное собрание в Уфе (1788 г.)',
-        { x: 8.5, z: -5.5, rot: -0.45, title: '3. Соборная мечеть «Ар-Рахим» и единство РФ', head: 'СОБОРНАЯ МЕЧЕТЬ «АР-РАХИМ» В УФЕ', lines: ['• Один из крупнейших храмов России', '  и символ духовного наследия Уфы.', '• Вместе с православными храмами мечеть', '  олицетворяет мир и согласие народов.', '• Нажмите «ДЕЙСТВИЕ» перед стендом,', '  чтобы прочитать подробную главу.'], full: 'Сегодня в России действуют тысячи мечетей и исламских университетов. Соборная мечеть «Ар-Рахим» в Уфе является символом мира, добрососедства и духовного согласия народов Республики Башкортостан и всей России.' }
+        { x: -3.8, z: -9.5, rot: 0.18, title: '2. Оренбургское духовное собрание в Уфе (1788 г.)', head: 'УФА — ДУХОВНЫЙ ЦЕНТР С 1788 ГОДА', lines: ['• В 1788 г. указом Екатерины II в Уфе', '  учреждено Духовное собрание мусульман.', '• Уфа стала первым официальным центром', '  исламского просвещения в России.'], full: 'Указом императрицы Екатерины II в 1788 году в Уфе было учреждено Оренбургское магометанское духовное собрание — первый официальный институт управления делами мусульман России.' },
+        { x: 8.5, z: -5.5, rot: -0.45, title: '3. Соборная мечеть «Ар-Рахим» и единство РФ',
+
       ];
       window._mosqueBoards.forEach(mb => {
         const board = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.1, 0.14), new THREE.MeshBasicMaterial({ map: makeReadableBoard(mb.head, mb.lines) }));
@@ -1305,8 +1306,9 @@
       // Крупные удобочитаемые стенды истории христианства на Руси
       window._churchBoards = [
         { x: -8.5, z: -4.5, rot: 0.45, title: '1. Крещение Руси (988 год)', head: 'КРЕЩЕНИЕ РУСИ В 988 ГОДУ', lines: ['• В 988 г. святой князь Владимир принял', '  христианство и крестил жителей Киева.', '• На Русь пришли кириллическая азбука,', '  летописание, каменное зодчество и школы.', '• Духовная культура объединила земли', '  Древней Руси в единое государство.'], full: 'В 988 году святой равноапостольный князь Владимир принял христианство в Херсонесе и крестил жителей Киева в водах Днепра. Это событие принесло на Русь кириллическую письменность, каменное зодчество, летописание и объединило славянские племена.' },
-        { x: -3.8, z: -8.8, rot: 0.18, title: '2. Православие в Уфе (с 1574 года)',
-        { x: 8.5, z: -4.5, rot: -0.45, title: '3. Мир и добрососедство народов РФ', head: 'СОГЛАСИЕ КОНФЕССИЙ В РОССИИ', lines: ['• Веками православные соборы и мечети', '  стоят рядом на земле Башкортостана.', '• Взаимоуважение традиций укрепляет', '  единство и мир всех народов России.', '• Нажмите «ДЕЙСТВИЕ» перед стендом,', '  чтобы прочитать подробный рассказ.'], full: 'Веками православные храмы и мечети стоят рядом на земле Башкортостана, укрепляя взаимоуважение, семейные ценности, милосердие и общую историю народов России.' }
+        { x: -3.8, z: -8.8, rot: 0.18, title: '2. Православие в Уфе (с 1574 года)', head: 'ХРАМЫ УФЫ И ЮЖНОГО УРАЛА', lines: ['• С основания Уфимской крепости в 1574 г.', '  началось возведение первых храмов Уфы.', '• Кафедральный собор Рождества Богородицы', '  стал главным православным храмом края.'], full: 'С основанием Уфимской крепости в 1574 году началось строительство первых храмов на Южном Урале. Кафедральный собор Рождества Богородицы в Уфе стал духовным памятником, объединяющим поколения жителей.' },
+        { x: 8.5, z: -4.5, rot: -0.45, title: '3. Мир и добрососедство народов РФ',
+
       ];
       window._churchBoards.forEach(cb => {
         const board = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.1, 0.14), new THREE.MeshBasicMaterial({ map: makeReadableBoard(cb.head, cb.lines) }));
@@ -2037,7 +2039,29 @@
       skyEarth.add(earthSphere, earthHalo);
       skyEarth.position.set(-14, 28, -38); skyEarth.visible = false;
       const skyMars = new THREE.Group();
+      const phobosTex = (() => {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const g = c.getContext('2d'); const gr = g.createRadialGradient(145, 115, 18, 128, 128, 140);
+        gr.addColorStop(0, '#a8a29e'); gr.addColorStop(0.6, '#78716c'); gr.addColorStop(1, '#292524');
+        g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+        [[112, 56, 28, '#1c1917'], [68, 118, 15, '#292524'], [165, 95, 12, '#44403c']].forEach(([cx, cy, cr, col]) => { g.fillStyle = col; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill(); });
+        const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(0.24, 0.24); tx.offset.set(0.5, 0.5); return tx;
+      })();
+      const phobosShape = new THREE.Shape();
+      phobosShape.moveTo(0.25, 2.25); phobosShape.quadraticCurveTo(1.55, 2.05, 2.15, 0.85); phobosShape.quadraticCurveTo(2.45, -0.55, 1.55, -1.75); phobosShape.quadraticCurveTo(0.25, -2.35, -1.15, -1.95); phobosShape.quadraticCurveTo(-2.15, -1.15, -2.05, 0.35); phobosShape.quadraticCurveTo(-1.85, 1.45, -0.85, 1.75); phobosShape.quadraticCurveTo(-0.35, 1.35, 0.25, 2.25);
+      const phobosGeo = new THREE.ExtrudeGeometry(phobosShape, { depth: 1.4, bevelEnabled: true, bevelThickness: 0.75, bevelSize: 0.65, bevelSegments: 6 }); phobosGeo.center();
       const phobos = new THREE.Mesh(phobosGeo, new THREE.MeshBasicMaterial({ map: phobosTex, fog: false })); phobos.position.set(-12, 23, -32);
+      const deimosTex = (() => {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const g = c.getContext('2d'); const gr = g.createRadialGradient(95, 85, 16, 128, 128, 135);
+        gr.addColorStop(0, '#fef9c3'); gr.addColorStop(0.55, '#d6b899'); gr.addColorStop(1, '#574638');
+        g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+        [[155, 118, 16, '#9a3412'], [92, 165, 14, '#78716c'], [118, 62, 13, '#fef3c7']].forEach(([cx, cy, cr, col]) => { g.fillStyle = col; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill(); });
+        const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(0.35, 0.35); tx.offset.set(0.5, 0.5); return tx;
+      })();
+      const deimosShape = new THREE.Shape();
+      deimosShape.moveTo(-0.35, 1.35); deimosShape.quadraticCurveTo(0.35, 1.45, 0.95, 0.75); deimosShape.quadraticCurveTo(1.55, 0.25, 1.48, -0.45); deimosShape.quadraticCurveTo(1.15, -1.05, 0.15, -1.15); deimosShape.quadraticCurveTo(-0.95, -1.35, -1.35, -0.35); deimosShape.quadraticCurveTo(-1.45, 0.65, -0.35, 1.35);
+      const deimosGeo = new THREE.ExtrudeGeometry(deimosShape, { depth: 0.9, bevelEnabled: true, bevelThickness: 0.55, bevelSize: 0.5, bevelSegments: 6 }); deimosGeo.center();
       const deimos = new THREE.Mesh(deimosGeo, new THREE.MeshBasicMaterial({ map: deimosTex, fog: false })); deimos.position.set(14, 28, -36);
       skyMars.add(phobos, deimos); skyMars.visible = false;
       const skySaturn = new THREE.Group();
@@ -2047,7 +2071,6 @@
       satRing.rotation.set(1.18, 0.25, 0); satRingInner.rotation.set(1.18, 0.25, 0);
       skySaturn.add(satBody, satRing, satRingInner); skySaturn.position.set(6, 30, -40); skySaturn.visible = false;
 
-      const phobosTex = (() => {
         const c = document.createElement('canvas'); c.width = 256; c.height = 256;
         const g = c.getContext('2d'); const gr = g.createRadialGradient(145, 115, 18, 128, 128, 140);
         gr.addColorStop(0, '#a8a29e'); gr.addColorStop(0.6, '#78716c'); gr.addColorStop(1, '#292524');
@@ -3133,7 +3156,10 @@
       window.addEventListener('touchend', () => { dragCam = false; });
 
 
-      player = { x: 0, z: 11, y: 0 }; let lastMc = 0; updHud();
+      if (!cfg.startPos) player = { x: 0, z: 11, y: 0 };
+      window._inPlanetarium = (player.z < -180 && Math.abs(player.x) < 30);
+      inHall = false; inArena = false; onRoof = false;
+      let lastMc = 0; updHud();
       const solidObjs = [
         { x: 0, z: 0, r: 2.85 },
         { x: 3.6, z: -5.8, r: 0.95 },
