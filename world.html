@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                                    
+<html lang="ru">                                                                     
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -2022,8 +2022,13 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         }
 
         if (window._onPlanet) {
+          if (!window._drivingRover && window._planetRover) {
+            const rx = 220 + window._planetRover.position.x, rz = -220 + window._planetRover.position.z;
+            if (Math.abs(nx - rx) < 1.65 && Math.abs(nz - rz) < 1.85) return false;
+          }
           return Math.hypot(nx - 220, nz + 220) < 38.0;
         }
+
         if (inHall) {
           const lx = nx + 120, lz = nz - 120;
           return Math.abs(lx) < 16.5 && Math.abs(lz) < 20.5;
@@ -2417,7 +2422,13 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           }
         });
 
-        if (window._drivingCar) {
+        if (window._drivingRover && window._planetRover) {
+          const rv = window._planetRover, spdR = -move.z * 0.28;
+          if (Math.abs(spdR) > 0.01) rv.rotation.y -= move.x * 0.045 * Math.sign(spdR);
+          const nxR = 220 + rv.position.x + Math.sin(rv.rotation.y) * spdR, nzR = -220 + rv.position.z + Math.cos(rv.rotation.y) * spdR;
+          if (canStep(nxR, nzR)) { rv.position.x = nxR - 220; rv.position.z = nzR + 220; }
+          player.x = 220 + rv.position.x; player.z = -220 + rv.position.z; player.y = 1.35; camYaw = rv.rotation.y + Math.PI;
+        } else if (window._drivingCar) {
           const car = window._drivingCar;
           const driveSpd = -move.z * 0.34;
           if (Math.abs(driveSpd) > 0.01) {
@@ -2431,6 +2442,7 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           }
           player.x = car.x; player.z = car.z; player.y = 0.45;
           camYaw = car.m.rotation.y + Math.PI;
+
         } else {
           for (let sub = 0; sub < 2; sub++) {
             const nx = player.x + stepDx * 0.5;
@@ -3022,9 +3034,13 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             } else if (window._tramObj && Math.hypot(player.x - window._tramObj.m.position.x, player.z - window._tramObj.m.position.z) < 5.2) {
               actBtnEl.style.display = 'block';
               actBtnEl.textContent = 'В ТРАМВАЙ';
-            } else if (window._drivingCar) {
+            } else if (window._drivingCar || window._drivingRover) {
               actBtnEl.style.display = 'block';
               actBtnEl.textContent = 'ВЫЙТИ';
+            } else if (window._onPlanet && window._planetRover && Math.hypot(player.x - (220 + window._planetRover.position.x), player.z - (-220 + window._planetRover.position.z)) < 3.6) {
+              actBtnEl.style.display = 'block';
+              actBtnEl.textContent = 'В РОВЕР';
+
 
             } else if (!onRoof && !inHall && !window._onAirship && (window._traffic || []).some(tr => Math.hypot(tr.x - player.x, tr.z - player.z) < 3.4)) {
               actBtnEl.style.display = 'block';
@@ -3628,6 +3644,12 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
       }
 
 
+      if (window._drivingRover && window._planetRover) {
+        window._drivingRover = false; player.x += 2.2; player.y = 0.08; document.getElementById('act-btn').style.display = 'none'; updHud(); return;
+      }
+      if (window._onPlanet && window._planetRover && Math.hypot(player.x - (220 + window._planetRover.position.x), player.z - (-220 + window._planetRover.position.z)) < 3.6) {
+        window._drivingRover = true; document.getElementById('act-btn').textContent = 'ВЫЙТИ'; updHud(); return;
+      }
       if (window._drivingCar) {
         const c = window._drivingCar;
         window._drivingCar = null;
