@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                           
+<html lang="ru">                                            
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -423,7 +423,9 @@
     }
 
     function buildWorld() {
+      window._remoteBuilt = false;
       if (animId) { cancelAnimationFrame(animId); animId = null; }
+
       if (_activeRenderer) {
         _activeRenderer.dispose();
         _activeRenderer = null;
@@ -1382,8 +1384,9 @@
 
       window._trainSector = 'ufa';
       window._trainObj = { m: trainGrp, x: 42.5, z: 0, dir: 1, waitTimer: 260, stoppedAtStation: true };
+      if (!window._remoteBuilt) {
+        window._remoteBuilt = true;
 
-      function buildRemoteStation(sx, stTitle, stSub, p1T, p1S, p2T, p2S) {
         const g = new THREE.Group();
         const track = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 184), new THREE.MeshLambertMaterial({ color: 0x44403c }));
         track.position.set(sx, 0.07, 27);
@@ -1513,14 +1516,9 @@
       });
       caveCliff.add(caveArtPanel);
       shulganWorld.add(caveCliff);
-
-
-
-
-
-
-
+      }
       // === БОЛЬШАЯ РЕЛЬЕФНАЯ 3D-КАРТА РЕСПУБЛИКИ БАШКОРТОСТАН (x = 8.5, z = -14.5) ===
+
       const rbMapGrp = new THREE.Group();
       rbMapGrp.position.set(8.5, 0, -14.5);
       rbMapGrp.rotation.y = -0.38;
@@ -2660,10 +2658,12 @@
       player = { x: 0, z: 11, y: 0 }; let lastMc = 0; updHud();
       const solidObjs = [
         { x: 0, z: 0, r: 2.85 },
+        { x: 3.6, z: -5.8, r: 0.95 },
         { x: -12.5, z: -2.2, r: 1.1 },
         { x: -12.5, z: 2.2, r: 1.1 },
         { x: 0, z: 39.5, r: 13.8 }
       ];
+
       propColliders.push({ x: 0, z: -9, hx: 1.75, hz: 0.62 });
 
 
@@ -2681,12 +2681,19 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         updHud();
       };
       function canStep(nx, nz) {
-        if (nx > 395 && nx < 475 && Math.abs(nz) < 65) return Math.hypot(nx - 444, nz + 14) > 15.5;
+        if (nx > 395 && nx < 475 && Math.abs(nz) < 65) {
+          if (nx < 401.2) return false;
+          if (Math.hypot(nx - 444, nz + 14) <= 28.0) return false;
+          if (Math.abs(nx - 410) < 2.6 && (Math.abs(nz + 6) < 1.4 || Math.abs(nz - 6) < 1.4)) return false;
+          return true;
+        }
         if (nx < -350 && nx > -405 && Math.abs(nz) < 65) {
-          if (nx > -378 && Math.abs(nz) > 5.4 && Math.abs(nz) < 23) return false;
-          return nx > -357.5;
+          if (nx < -398.8 || nx > -357.5) return false;
+          if (nx > -378.5 && Math.abs(nz) > 5.2 && Math.abs(nz) < 24.0) return false;
+          return true;
         }
         if (window._inChurch) {
+
           return Math.hypot(nx - 220, nz) < 11.8;
         }
 
@@ -4379,11 +4386,11 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
         ]);
       } else {
         openVnCard('Тайная капсула площади', `Последнее послание игроков: «${timeCapsule}»`, [
-
-          { label: 'Оставить своё послание (+50 Синих Искр)', fn: () => { const msg = prompt('Ваше послание:'); if (msg) { timeCapsule = msg.slice(0, 120); localStorage.setItem('mxs_capsule', timeCapsule); addBlueSparks(50); } } },
+          { label: 'Оставить своё послание (+50 Синих Искр)', fn: () => { const inp = document.getElementById('chat-in')?.value.trim(); timeCapsule = (inp || 'Привет из Нео-Уфы и Башкортостана!').slice(0, 120); localStorage.setItem('mxs_capsule', timeCapsule); addBlueSparks(50); } },
           { label: 'Продолжить прогулку' }
         ]);
       }
+
     }
 
 
