@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                                           
+<html lang="ru">                                                                            
 <head>    
   <meta charset="UTF-8" />    
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -16,7 +16,9 @@
   </script>
   <title>MX-Оазис 3D — Нео-Уфа, Уфимский Планетарий и Исторические реконструкции</title>
   <script src="./three.min.js"></script>
+  <script src="./jszip.min.js"></script>
   <script src="./planets.js"></script>
+
   <script src="./traffic_bots.js"></script>
   <script src="./buildings.js"></script>
   <style>
@@ -85,15 +87,14 @@
     <div class="row" style="margin-bottom:8px;">
       <button class="btn-sec" id="btn-or" style="border-color:#D97757;color:#D97757;" onclick="genSectorViaKey()">Шаблон сцены</button>
       <button class="btn-sec" onclick="document.getElementById('file-txt').click()">Текст .txt</button>
-
-      <button class="btn-sec" onclick="document.getElementById('file-bg').click()">Панорама .jpg</button>
+      <button class="btn-sec" onclick="document.getElementById('file-zip').click()">Музей .zip</button>
     </div>
     <div class="row">
       <button class="btn-main" onclick="buildWorld()">Войти в сектор</button>
     </div>
-
     <input type="file" id="file-txt" accept=".txt" style="display:none" onchange="loadTxtFile(event)" />
-    <input type="file" id="file-bg" accept="image/*" style="display:none" onchange="loadBgArt(event)" />
+    <input type="file" id="file-zip" accept=".zip" style="display:none" onchange="loadMuseumZip(event)" />
+
 
   </div>
 
@@ -267,12 +268,30 @@
     function setPreset(i) { document.getElementById('book-text').value = PRESETS[i]; updCnt(); }
     setTimeout(updCnt, 50);
     function loadTxtFile(e) { const f = e.target.files.item(0); if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('book-text').value = r.result.slice(0, 1000); updCnt(); }; r.readAsText(f); }
-    function loadBgArt(e) {
-      const f = e.target.files.item(0); if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { const im = new Image(); im.onload = () => { SPR.customBg = im; }; im.src = r.result; };
-      r.readAsDataURL(f);
+    window._museumExhibits = [];
+    async function loadMuseumZip(e) {
+      const f = e.target.files.item(0), st = document.getElementById('ai-stat');
+      if (!f || !window.JSZip) { if (st) st.textContent = 'Ошибка: jszip.min.js не найден'; return; }
+      const zip = await JSZip.loadAsync(f);
+      let notes = [];
+      const txtEntry = Object.values(zip.files).find(z => !z.dir && /\.txt$/i.test(z.name));
+      if (txtEntry) notes = (await txtEntry.async('string')).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const imgs = Object.values(zip.files).filter(z => !z.dir && /\.(jpe?g|png|webp)$/i.test(z.name)).slice(0, 12);
+      window._museumExhibits = [];
+      for (let i = 0; i < imgs.length; i++) {
+        const blob = await imgs[i].async('blob'), url = URL.createObjectURL(blob);
+        const im = await new Promise(res => { const img = new Image(); img.onload = () => res(img); img.src = url; });
+        const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512;
+        const g = cv.getContext('2d'); g.fillStyle = '#0f172a'; g.fillRect(0, 0, 512, 512);
+        g.drawImage(im, 16, 16, 480, 390);
+        const cap = notes[i] || imgs[i].name.replace(/\.[^.]+$/, '');
+        g.fillStyle = '#facc15'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.fillText(cap.slice(0, 34), 256, 456);
+        URL.revokeObjectURL(url);
+        window._museumExhibits.push({ tex: new THREE.CanvasTexture(cv), title: cap });
+      }
+      if (st) { st.style.color = '#15803D'; st.textContent = `Музей загружен: ${window._museumExhibits.length} экспонатов`; }
     }
+
     function backToBook() { if (animId) cancelAnimationFrame(animId); document.getElementById('ui-world').style.display = 'none'; document.getElementById('ui-book').style.display = 'flex'; }
 
     let myStatus = 'chat', myBubble = { txt: '', until: 0 };
@@ -1868,6 +1887,12 @@
       npcs.forEach(n => { if (!n.isCop) { n.mesh.position.set(n.x, 0, n.z); scene.add(n.mesh); } });
 
 
+      (window._museumExhibits || []).forEach((ex, idx) => {
+        const sx = -10 + (idx % 6) * 4, sz = idx < 6 ? -13 : 15;
+        const st = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 0.18), new THREE.MeshBasicMaterial({ map: ex.tex }));
+        st.position.set(sx, 2.1, sz); if (idx >= 6) st.rotation.y = Math.PI;
+        scene.add(st); npcs.push({ name: 'Экспонат школьного музея', mesh: st, x: sx, z: sz, lines: [ex.title] });
+      });
       if (cfg.startPos) { player.x = cfg.startPos[0]; player.y = cfg.startPos[1]; player.z = cfg.startPos[2]; }
       cfg.customNpcs.forEach((cn, idx) => {
         const sx = player.x - 3.2 + idx * 3.2, sz = player.z - 3.8;
