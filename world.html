@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                       
+<html lang="ru">                                                        
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -78,8 +78,9 @@
       <span style="color:#D97757;cursor:pointer;font-weight:700;" onclick="clearPrompt()">Очистить</span>
     </div>
     <div class="row" style="margin-bottom:8px;">
-      <button class="btn-sec" id="btn-or" style="border-color:#D97757;color:#D97757;" onclick="genSectorViaKey()">ИИ-генерация (Ключ)</button>
+      <button class="btn-sec" id="btn-or" style="border-color:#D97757;color:#D97757;" onclick="genSectorViaKey()">Шаблон сцены</button>
       <button class="btn-sec" onclick="document.getElementById('file-txt').click()">Текст .txt</button>
+
       <button class="btn-sec" onclick="document.getElementById('file-bg').click()">Панорама .jpg</button>
     </div>
     <div class="row">
@@ -186,23 +187,76 @@
 
 
     const SPR = {};
+    // Векторный словарь контуров MXPro (башкирский орнамент кускар, цветок курая, щит герба)
+    const MX_VECTORS = {
+      kuraiPetal: [[0,0],[0.12,0.35],[0.08,0.85],[0,1.05],[-0.08,0.85],[-0.12,0.35]],
+      kuskArHorn: [[0,0],[0.35,0.15],[0.55,0.55],[0.35,0.85],[0.05,0.75],[0.18,0.52],[0.05,0.32],[-0.18,0.52],[-0.05,0.75],[-0.35,0.85],[-0.55,0.55],[-0.35,0.15]],
+      shieldCrest: [[-0.8,1.0],[0.8,1.0],[0.8,-0.1],[0,-1.05],[-0.8,-0.1]]
+    };
+    function buildVectorMesh(vecKey, depth, bevel, mat, sc) {
+      const pts = MX_VECTORS[vecKey] || MX_VECTORS.shieldCrest;
+      const sh = new THREE.Shape();
+      pts.forEach(([x, y], i) => i ? sh.lineTo(x * sc, y * sc) : sh.moveTo(x * sc, y * sc));
+      sh.closePath();
+      const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2 });
+      geo.center();
+      return new THREE.Mesh(geo, mat);
+    }
+    // Универсальный загрузчик внешних 3D-моделей (.glb / Draco) с авто-откатом на процедурный рендер MXPro
+    function loadExternalGlb(url, targetGroup, scaleVal, fallbackFn) {
+      if (fallbackFn) fallbackFn(targetGroup);
+      if (!window.THREE || !THREE.GLTFLoader) return;
+      try {
+        const loader = new THREE.GLTFLoader();
+        if (THREE.DRACOLoader) {
+          const draco = new THREE.DRACOLoader();
+          draco.setDecoderPath('./draco/');
+          loader.setDRACOLoader(draco);
+        }
+        loader.load(url, (gltf) => {
+          targetGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+          targetGroup.clear();
+          const m = gltf.scene;
+          m.scale.setScalar(scaleVal || 1);
+          targetGroup.add(m);
+        }, undefined, () => {});
+      } catch (e) {}
+    }
 
 
     const PRESETS = [
+
       'Тёплый летний закат у моря. По улочке кружатся лепестки сакуры. Пекарь Артур у пекарни говорит: «Свежие булочки с корицей уже готовы!». Художник Алиса у фонаря улыбается: «Какой золотой свет над заливом!».',
       'Морозный зимний вечер у старой станции. Падает пушистый снег. Смотритель Марк у тоннеля предупреждает: «Тропа заметена, держитесь ближе к огням!». Путешественник Елена шепчет: «Ключ от ворот спрятан у старой ели».',
       'Ночной неоновый проспект после дождя. В воздухе летят золотые искры. Детектив Виктор у шлюза сообщает: «Центральный банк взломан, периметр перекрыт!». Информатор Кира тихо говорит: «Через старый тоннель можно пройти без досмотра».'
     ];
     function updCnt() { const el = document.getElementById('book-text'); document.getElementById('char-cnt').textContent = `${el.value.length} / 1 000 знаков`; }
     function clearPrompt() { document.getElementById('book-text').value = ''; updCnt(); document.getElementById('ai-stat').textContent = ''; }
+    // Встроенная офлайн-база краеведения Республики Башкортостан и уроков ФГОС (для Сколково и грантов Уфы)
+    const MX_HERITAGE_DB = [
+      { id: 'toratau', title: 'Геопарк ЮНЕСКО «Торатау»', district: 'Ишимбайский район РБ', fact: 'Одинокая гора-останец высотой 402 м — окаменевший барьерный риф пермского моря возрастом 285 млн лет.' },
+      { id: 'shulgan', title: 'Заповедник «Шульган-Таш»', district: 'Бурзянский район РБ', fact: 'Карстовая Капова пещера протяжённостью более 3 км с подлинной живописью палеолита (17–19 тыс. лет).' },
+      { id: 'iremel', title: 'Природный парк «Иремель»', district: 'Белорецкий район РБ', fact: 'Вторая по высоте вершина Южного Урала (1582 м), священная гора башкирского эпоса и исток реки Белой.' },
+      { id: 'ufa1574', title: 'Уфимская крепость и Согласие', district: 'г. Уфа • Основан в 1574 г.', fact: 'С 1788 г. Уфа — центр Духовного собрания мусульман России; рядом мирно стоят мечеть «Ар-Рахим» и Собор Богородицы.' },
+      { id: 'mars_fgos', title: 'Астрономия ФГОС: Марс и Олимп', district: 'Уфимский Планетарий', fact: 'Вулкан Олимп высотой 21,9 км — крупнейший в Солнечной системе; у Марса два спутника — Фобос и Деймос.' }
+    ];
+    let _lessonIdx = 0;
+    const EDU_LESSONS = [
+      'Урок краеведения (ФГОС 5–9 кл.): Геопарк Торатау и древнее пермское море на закате. Учёный Айгуль у скалы говорит: «Шиханы — это окаменевшие кораллы и аммониты возрастом 285 миллионов лет!».',
+      'Урок истории и археологии: Капова пещера Шульган-Таш в Бурзянском районе. Археолог Марк у входа в пещеру говорит: «В Зале Рисунков сохранились изображения мамонтов и шерстистого носорога!».',
+      'Урок астрономии (ФГОС 10–11 кл.): Планетарий и экспедиция на Марс. Астроном Елена у модуля говорит: «Вулкан Олимп втрое выше Эвереста, а в небе Марса движутся Фобос и Деймос!».',
+      'Урок «Разговоры о важном»: Духовное согласие Уфы. Батыр Салават у площади говорит: «Мечеть Ар-Рахим и Собор Богородицы символизируют мир и единство народов Башкортостана и России!». '
+    ];
+
     function genSectorViaKey() {
       const box = document.getElementById('book-text'), st = document.getElementById('ai-stat');
-      const idea = box.value.trim() || 'Нео-Уфа будущего на закате';
-      box.value = `Город будущего «${idea}» над рекой Белой на закате. В воздухе кружатся золотые искры. Архитектор Айгуль у башни говорит: «Этот сектор построен по твоему замыслу на суверенном ядре MXPro!».`.slice(0, 1000);
+      box.value = EDU_LESSONS[_lessonIdx % EDU_LESSONS.length].slice(0, 1000);
+      _lessonIdx++;
       st.style.color = '#15803D';
-      st.textContent = 'Суверенное ядро MXPro: Сценарий готов';
+      st.textContent = `Шаблон урока ${_lessonIdx}: готов к запуску`;
       updCnt();
     }
+
 
 
     function setPreset(i) { document.getElementById('book-text').value = PRESETS[i]; updCnt(); }
@@ -370,7 +424,7 @@
       const c = document.createElement('canvas'); c.width = 256; c.height = 512;
       const g = c.getContext('2d');
       const wallCol = style === 'wood' ? '#7c2d12' : (style === 'glass' ? '#9a3412' : '#78350f');
-      const stoneTrim = '#e7e5e4';
+      const stoneTrim = '#b8a99a';
       g.fillStyle = wallCol; g.fillRect(0, 0, 256, 512);
       g.fillStyle = 'rgba(0,0,0,0.14)';
       for (let by = 0; by < 512; by += 8) g.fillRect(0, by, 256, 1.5);
@@ -417,22 +471,43 @@
       if (box) { box.style.display = 'block'; box.innerHTML = '<b>Диагностика MX-Оазис:</b> ' + msg + ' (стр. ' + line + ')'; }
     };
     let _activeRenderer = null, _activeScene = null;
+    // Детерминированный лексический словарь ядра MXPro (русский + башкирский языки)
+    const MX_NLP_DICT = {
+      weather: {
+        neon: /ноч|неон|дожд|искр|кибер|төн|йондоҙ|космос|звезд|луна/,
+        snow: /зим|снег|мороз|ель|ҡыш|ҡар|буран|метел|север/,
+        sunset: /закат|вечер|море|сакур|кис|шәфәҡ|осень|золот/
+      },
+      roles: [
+        { rx: /батыр|воин|офицер|солдат|герой|салават|урал|полк/i, file: 'Medieval.gltf' },
+        { rx: /учен|учёный|астроном|археолог|гид|профессор|архитектор/i, file: 'SciFi.gltf' },
+        { rx: /художн|девушк|алиса|кира|айгуль|гульназ|лейсан|елена/i, file: 'Punk.gltf' },
+        { rx: /мастер|пекар|кузнец|строител|смотрител|оҫта/i, file: 'Worker.gltf' }
+      ],
+      zones: [
+        { rx: /торатау|шихан|пермск|коралл|аммонит/i, pos: [403.2, 0.35, 0] },
+        { rx: /шульган|капов|пещер|мамонт|палеолит/i, pos: [-396.8, 0.35, 0] },
+        { rx: /мечет|ар-рахим|ислам|булгар/i, pos: [-20, 0, 29] },
+        { rx: /собор|богородиц|церков|крещен/i, pos: [20, 0, 29] },
+        { rx: /планетар|марс|титан|олимп|спутник/i, pos: [0, 0.08, -206] }
+      ]
+    };
     function parseScenarioConfig() {
       const raw = (document.getElementById('book-text')?.value || '').trim();
       const low = raw.toLowerCase();
       let mode = 'day';
-      if (/ноч|неон|дожд|искр|кибер/.test(low)) mode = 'neon';
-      else if (/зим|снег|мороз|ель/.test(low)) mode = 'snow';
-      else if (/закат|вечер|море|сакур/.test(low)) mode = 'sunset';
-
+      for (const [k, rx] of Object.entries(MX_NLP_DICT.weather)) { if (rx.test(low)) { mode = k; break; } }
+      const zMatch = MX_NLP_DICT.zones.find(z => z.rx.test(low));
       const customNpcs = [];
-      const rx = /([А-ЯЁ][а-яё]+)\s+[^«»]{0,40}«([^«»]+)»/g;
+      const rx = /([А-ЯЁӘӨҮҠҒҘҪҺ][а-яёәөүҡғҙҫһ]+)\s+[^«»]{0,45}«([^«»]+)»/g;
       let m;
-      while ((m = rx.exec(raw)) !== null && customNpcs.length < 3) {
-        customNpcs.push({ name: m[1], line: m[2] });
+      while ((m = rx.exec(raw)) !== null && customNpcs.length < 4) {
+        const hitRole = MX_NLP_DICT.roles.find(r => r.rx.test(m[0]));
+        customNpcs.push({ name: m[1], line: m[2], file: hitRole ? hitRole.file : 'Suit.gltf' });
       }
-      return { mode, customNpcs };
+      return { mode, customNpcs, startPos: zMatch ? zMatch.pos : null };
     }
+
 
     function buildWorld() {
       if (animId) { cancelAnimationFrame(animId); animId = null; }
@@ -738,7 +813,7 @@
         const tex = makeTowerTex(i, style, col);
         const bGroup = new THREE.Group();
         bGroup.position.set(bx, 0, bz);
-        const core = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), new THREE.MeshStandardMaterial({ map: tex, color: 0xfef9c3, roughness: 0.55 }));
+        const core = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), new THREE.MeshLambertMaterial({ map: tex }));
         core.position.y = bh / 2;
         // Белокаменная аркада Гостиного двора Уфы по нижнему ярусу фасада
         const arcadeBelt = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.45, 0.45, bw + 0.45), stoneMatNY);
@@ -947,45 +1022,59 @@
       graniteBase1.position.y = 5.1;
       const graniteBase2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.8, 7.2), new THREE.MeshStandardMaterial({ color: 0xb91c1c, bumpMap: roadBump, bumpScale: 0.06, roughness: 0.35 }));
       graniteBase2.position.y = 8.0;
-      const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x3b5941, metalness: 0.62, roughness: 0.36 });
+      const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x3b6e52, metalness: 0.45, roughness: 0.48, flatShading: true });
       const statue = new THREE.Group(); statue.position.set(0, 9.95, 0);
-      const bPlate = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.34, 6.2), bronzeMat); bPlate.position.set(0, 0.17, 0.15);
-      const sculptMesh = (pts, depth, bev, xOff) => {
-        const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length; i++) sh.quadraticCurveTo(pts[i][0], pts[i][1], pts[i][2], pts[i][3]);
-        const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 5 });
-        geo.rotateY(Math.PI / 2); const m = new THREE.Mesh(geo, bronzeMat); m.position.x = xOff - depth / 2; return m;
+      const bPlate = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.34, 6.4), bronzeMat); bPlate.position.set(0, 0.17, 0.15);
+      const facetBox = (w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bronzeMat);
+        m.position.set(x, y, z); m.rotation.set(rx, ry, rz); return m;
       };
-      const horseSilhouette = sculptMesh([
-        [-2.1, 2.3], [-1.3, 3.15, -0.2, 2.85], [0.9, 2.6, 1.55, 3.25], [2.15, 4.15, 2.55, 5.25],
-        [2.75, 5.75, 2.35, 5.95], [2.15, 6.15, 2.05, 5.75], [1.75, 5.25, 1.55, 4.35], [1.75, 4.05, 2.05, 4.25],
-        [2.15, 4.45, 1.85, 4.95], [1.45, 4.45, 1.25, 3.35], [0.85, 2.05, -0.35, 1.95], [-1.45, 1.95, -2.1, 2.3]
-      ], 0.92, 0.34, 0);
-      const riderSilhouette = sculptMesh([
-        [-0.55, 2.85], [-0.45, 4.25, -0.35, 5.05], [-0.95, 4.65, -1.75, 4.15], [-1.35, 4.65, -0.45, 5.35],
-        [-0.25, 6.05, -0.05, 6.35], [0.15, 6.05, 0.25, 5.35], [0.35, 4.55, 0.45, 3.55], [0.15, 2.85, -0.55, 2.85]
-      ], 0.62, 0.22, -0.05);
-      const tailSilhouette = sculptMesh([
-        [-2.05, 2.65], [-2.95, 3.05, -3.35, 2.15], [-3.45, 1.45, -3.25, 0.55],
-        [-2.95, 0.65, -2.95, 1.55], [-2.75, 2.25, -2.05, 2.35]
-      ], 0.36, 0.16, 0);
-      const tubeS = (pts, r) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 16, r, 10, false), bronzeMat);
-      const legBL = tubeS([[-0.56, 2.35, -1.65], [-0.6, 1.3, -2.15], [-0.6, 0.3, -1.95]], 0.21);
-      const legBR = tubeS([[0.56, 2.35, -1.45], [0.6, 1.3, -1.85], [0.6, 0.3, -1.65]], 0.21);
-      const legFL = tubeS([[-0.54, 2.25, 1.45], [-0.56, 1.25, 2.25], [-0.56, 0.3, 2.75]], 0.19);
-      const legFR = tubeS([[0.54, 2.25, 1.45], [0.58, 1.75, 2.25], [0.58, 1.05, 1.75]], 0.19);
-      const armR = tubeS([[-0.45, 4.75, -0.05], [-0.92, 5.65, 0.15], [-1.15, 6.55, 0.25]], 0.15);
-      const whip = tubeS([[-1.15, 6.55, 0.25], [-1.42, 5.95, 0.05], [-1.18, 5.25, -0.25], [-1.35, 4.65, -0.45]], 0.045);
-      const armL = tubeS([[0.42, 4.65, -0.05], [0.4, 4.45, 0.85], [0.2, 4.55, 1.55]], 0.14);
-      const sabre = tubeS([[0.46, 3.55, -0.25], [0.54, 2.85, -1.05], [0.5, 2.35, -1.85]], 0.06);
+      const facetPrism = (rt, rb, h, seg, x, y, z, rx = 0, ry = 0, rz = 0) => {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), bronzeMat);
+        m.position.set(x, y, z); m.rotation.set(rx, ry, rz); return m;
+      };
+      // Гранёный Low-Poly корпус, крутая дуга шеи и клиновидная голова коня
+      const hChest = facetPrism(0.76, 0.92, 1.85, 6, 0, 2.75, 0.95, 1.38, 0, 0);
+      const hBack = facetPrism(0.72, 0.78, 1.75, 6, 0, 2.68, -0.55, 1.62, 0, 0);
+      const hCroup = facetPrism(0.55, 0.78, 1.25, 6, 0, 2.55, -1.75, 1.88, 0, 0);
+      const hNeck1 = facetPrism(0.52, 0.74, 1.45, 5, 0, 3.65, 1.85, 0.42, 0, 0);
+      const hNeck2 = facetPrism(0.36, 0.54, 1.25, 5, 0, 4.75, 2.25, -0.18, 0, 0);
+      const hHead = facetPrism(0.18, 0.42, 1.35, 5, 0, 4.85, 1.98, 2.72, 0, 0);
+      const hEarL = facetPrism(0.02, 0.11, 0.36, 4, -0.18, 5.62, 2.15, -0.2, 0, 0.15);
+      const hEarR = facetPrism(0.02, 0.11, 0.36, 4, 0.18, 5.62, 2.15, -0.2, 0, -0.15);
+      // Гранёные ноги коня (3 опорные точки и приподнятая правая нога) + рубленый хвост
+      const legFL1 = facetBox(0.26, 1.25, 0.32, -0.52, 1.85, 1.75, 0.48, 0, 0);
+      const legFL2 = facetBox(0.2, 1.25, 0.24, -0.52, 0.85, 2.45, 0.42, 0, 0);
+      const legFR1 = facetBox(0.26, 1.15, 0.32, 0.52, 2.05, 1.75, 0.78, 0, 0);
+      const legFR2 = facetBox(0.2, 1.05, 0.24, 0.52, 1.45, 1.95, -0.55, 0, 0);
+      const legBL1 = facetBox(0.32, 1.35, 0.42, -0.55, 1.85, -1.85, -0.35, 0, 0);
+      const legBL2 = facetBox(0.22, 1.25, 0.26, -0.55, 0.82, -2.02, 0.12, 0, 0);
+      const legBR1 = facetBox(0.32, 1.35, 0.42, 0.55, 1.85, -1.55, -0.32, 0, 0);
+      const legBR2 = facetBox(0.22, 1.25, 0.26, 0.55, 0.82, -1.68, 0.1, 0, 0);
+      const hTail1 = facetPrism(0.28, 0.18, 1.15, 5, 0, 2.75, -2.75, -1.15, 0, 0);
+      const hTail2 = facetPrism(0.16, 0.28, 1.55, 5, 0, 1.55, -3.25, 0.15, 0, 0);
+      // Гранёная фигура Салавата Юлаева (кафтан, малахай с 2 лисьими хвостами, рука с камчой, сабля)
+      const rTorso = facetPrism(0.56, 0.44, 1.75, 6, 0, 4.05, -0.1, 0.08, 0.45, -0.05);
+      const rHead = facetPrism(0.28, 0.32, 0.52, 6, -0.05, 5.18, -0.05, 0, 0.35, 0);
+      const rHat = facetPrism(0.06, 0.42, 0.76, 6, -0.05, 5.78, -0.05, -0.12, 0.35, 0);
+      const foxL = facetPrism(0.04, 0.14, 1.35, 4, -0.18, 4.95, -0.88, -0.85, 0.2, 0.15);
+      const foxR = facetPrism(0.04, 0.14, 1.35, 4, 0.08, 4.92, -0.85, -0.82, -0.15, -0.1);
+      const rArmR1 = facetBox(0.22, 1.05, 0.24, -0.68, 5.15, 0.05, 0.18, 0, 0.55);
+      const rArmR2 = facetBox(0.18, 1.05, 0.2, -1.08, 6.05, 0.22, 0.15, 0, 0.22);
+      const rWhip = facetBox(0.06, 1.65, 0.06, -1.25, 5.65, -0.08, -0.35, 0, -0.12);
+      const rArmL = facetBox(0.2, 1.15, 0.22, 0.38, 4.55, 0.65, 1.25, -0.25, 0);
+      const rSabre = facetBox(0.06, 0.14, 1.85, 0.48, 3.05, -0.95, -0.58, 0.08, 0);
       const spotLightRing = new THREE.Mesh(new THREE.RingGeometry(4.5, 5.2, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide }));
       spotLightRing.rotation.x = -Math.PI / 2; spotLightRing.position.y = 9.95;
-      statue.add(bPlate, horseSilhouette, riderSilhouette, tailSilhouette, legBL, legBR, legFL, legFR, armR, whip, armL, sabre);
+      statue.add(bPlate, hChest, hBack, hCroup, hNeck1, hNeck2, hHead, hEarL, hEarR, legFL1, legFL2, legFR1, legFR2, legBL1, legBL2, legBR1, legBR2, hTail1, hTail2, rTorso, rHead, rHat, foxL, foxR, rArmR1, rArmR2, rWhip, rArmL, rSabre);
+      const crestPlate = buildVectorMesh('shieldCrest', 0.25, 0.06, new THREE.MeshBasicMaterial({ color: 0x064e3b }), 1.45);
+      crestPlate.position.set(0, 7.8, 3.68);
+      const hornOrn = buildVectorMesh('kuskArHorn', 0.28, 0.05, brassMatNY, 1.55);
+      hornOrn.position.set(0, 7.75, 3.82);
+      loadExternalGlb('./salavat.glb', statue, 1.0, null);
+      salavatHill.add(greenMound, graniteBase1, graniteBase2, crestPlate, hornOrn, spotLightRing, statue);
 
 
-
-
-      salavatHill.add(greenMound, graniteBase1, graniteBase2, spotLightRing, statue);
       scene.add(salavatHill);
       window._salavatHill = { x: 0, z: 39.5, r: 13.8 };
       // === СОБОРНАЯ МЕЧЕТЬ «АР-РАХИМ» (УФА • СВОБОДНЫЙ ОБХОД СО ВСЕХ СТОРОН x = -29, z = 36) ===
@@ -1051,12 +1140,14 @@
         }
         return new THREE.CanvasTexture(c);
       };
-      const carpetTex = makeCarpetTex();
+      const redCarpet = makeCarpetTex();
+      const greenCarpet = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#065f46'; g.fillRect(0, 0, 128, 256); g.strokeStyle = '#d97706'; g.lineWidth = 8; g.strokeRect(8, 8, 112, 240); return new THREE.CanvasTexture(c); })();
       [-4.8, 0, 4.8].forEach(cx => {
-        const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 16.5), new THREE.MeshLambertMaterial({ map: carpetTex }));
+        const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 16.5), new THREE.MeshLambertMaterial({ map: cx === 0 ? redCarpet : greenCarpet }));
         rug.rotation.x = -Math.PI / 2; rug.position.set(cx, 0.18, -1.5);
         mosqueHall.add(rug);
       });
+
 
 
       // Крупные, чёткие и удобочитаемые стенды истории ислама в России (крупный шрифт на контрастном фоне)
@@ -1073,7 +1164,7 @@
       };
       window._mosqueBoards = [
         { x: -8.5, z: -5.5, rot: 0.45, title: '1. Волжская Булгария (922 год)', head: 'ПРИНЯТИЕ ИСЛАМА В 922 ГОДУ', lines: ['• В 922 г. при хане Алмуше ислам стал', '  государственной религией Волжской Булгарии.', '• В её состав входили земли исторического', '  Башкортостана и Среднего Поволжья.', '• Это дало расцвет письменности, ремёслам', '  и торговле на Южном Урале.'], full: 'В 922 году при хане Алмуше ислам был официально принят как государственная религия Волжской Булгарии, в состав которой входили и земли исторического Башкортостана. Это дало мощный импульс развитию письменности, науки, градостроительства и торговли в Поволжье и на Урале.' },
-        { x: 0, z: -9.5, rot: 0, title: '2. Оренбургское духовное собрание в Уфе (1788 г.)', head: 'УФА — ДУХОВНЫЙ ЦЕНТР С 1788 ГОДА', lines: ['• В 1788 г. указом Екатерины II в Уфе', '  учреждено Духовное собрание мусульман.', '• Уфа стала первым официальным центром', '  исламского просвещения в России.', '• В медресе Уфы обучались видные учёные,', '  просветители и поэты Урало-Поволжья.'], full: 'Указом императрицы Екатерины II в 1788 году в Уфе было учреждено Оренбургское магометанское духовное собрание — первый официальный институт управления делами мусульман России, сделавший Уфу признанным центром исламского просвещения и науки.' },
+        { x: -3.8, z: -9.5, rot: 0.18, title: '2. Оренбургское духовное собрание в Уфе (1788 г.)',
         { x: 8.5, z: -5.5, rot: -0.45, title: '3. Соборная мечеть «Ар-Рахим» и единство РФ', head: 'СОБОРНАЯ МЕЧЕТЬ «АР-РАХИМ» В УФЕ', lines: ['• Один из крупнейших храмов России', '  и символ духовного наследия Уфы.', '• Вместе с православными храмами мечеть', '  олицетворяет мир и согласие народов.', '• Нажмите «ДЕЙСТВИЕ» перед стендом,', '  чтобы прочитать подробную главу.'], full: 'Сегодня в России действуют тысячи мечетей и исламских университетов. Соборная мечеть «Ар-Рахим» в Уфе является символом мира, добрососедства и духовного согласия народов Республики Башкортостан и всей России.' }
       ];
       window._mosqueBoards.forEach(mb => {
@@ -1094,8 +1185,37 @@
         sign.position.set(0, 5.45, 12.5); sign.rotation.y = Math.PI;
         grp.add(archPillarL, archPillarR, archTop, leafL, leafR, handleL, handleR, sign);
       };
+      // Картины в золотых рамках с арабской надписью «Аллах всемогущий и великий» на стенах
+      const arabTex = (() => {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
+        g.fillStyle = '#064e3b'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#facc15'; g.lineWidth = 14; g.strokeRect(10, 10, 492, 236);
+        g.fillStyle = '#fef08a'; g.font = 'bold 48px serif'; g.textAlign = 'center'; g.fillText('الله أكبر وعظيم', 256, 125);
+        g.fillStyle = '#d6c7b2'; g.font = '600 20px system-ui'; g.fillText('АЛЛАХ ВСЕМОГУЩИЙ И ВЕЛИКИЙ', 256, 185);
+        return new THREE.CanvasTexture(c);
+      })();
+      [[-11.8, -3.5, Math.PI / 2], [11.8, -3.5, -Math.PI / 2], [-7.5, -10.8, 0.55], [7.5, -10.8, -0.55]].forEach(([ax, az, ry]) => {
+        const fr = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.85, 0.16), brassMatNY); fr.position.set(ax, 4.4, az); fr.rotation.y = ry;
+        const pic = new THREE.Mesh(new THREE.PlaneGeometry(3.05, 1.5), new THREE.MeshBasicMaterial({ map: arabTex })); pic.position.set(0, 0, 0.09); fr.add(pic);
+        mosqueHall.add(fr);
+      });
+      // Аккуратно расставленные пары снятой обуви внутри у самой двери входа (z = 11.2)
+      [[-2.6, 11.2, 0x1c1917], [-2.1, 10.6, 0x78350f], [2.1, 11.2, 0x0f172a], [2.6, 10.6, 0x451a03]].forEach(([sx, sz, col]) => {
+        [-0.11, 0.11].forEach(dx => {
+          const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.34), new THREE.MeshLambertMaterial({ color: col }));
+          shoe.position.set(sx + dx, 0.22, sz); mosqueHall.add(shoe);
+        });
+      });
+      // 4 прихожанина на коленях, склонившихся ниц (саджда) на зелёных коврах
+      [[-4.8, -3.5], [-4.8, 1.2], [4.8, -3.5], [4.8, 1.2]].forEach(([px, pz]) => {
+        const pr = new THREE.Group(); pr.position.set(px, 0.2, pz); pr.rotation.y = Math.PI;
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.92), new THREE.MeshLambertMaterial({ color: 0x1e293b })); body.position.set(0, 0.26, 0);
+        const hd = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshLambertMaterial({ color: 0xfde6d8 })); hd.position.set(0, 0.18, 0.56);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.1, 12), new THREE.MeshBasicMaterial({ color: 0x065f46 })); cap.position.set(0, 0.28, 0.58);
+        pr.add(body, hd, cap); mosqueHall.add(pr);
+      });
       buildTempleExitDoor(mosqueHall);
       scene.add(mosqueHall);
+
 
 
 
@@ -1104,9 +1224,11 @@
       churchGrp.position.set(29, 0, 36);
 
       churchGrp.rotation.y = -Math.PI * 0.78;
-      const cBase = new THREE.Mesh(new THREE.BoxGeometry(10.5, 5.4, 11.5), stoneMatNY); cBase.position.y = 2.7;
+      const churchBlueMat = new THREE.MeshLambertMaterial({ color: 0x60a5fa });
+      const cBase = new THREE.Mesh(new THREE.BoxGeometry(10.5, 5.4, 11.5), churchBlueMat); cBase.position.y = 2.7;
       const turquoiseMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.45, roughness: 0.3 });
-      const cDrum = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 2.6, 20), stoneMatNY); cDrum.position.y = 6.7;
+      const cDrum = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 2.6, 20), churchBlueMat); cDrum.position.y = 6.7;
+
       const cDome = new THREE.Mesh(new THREE.SphereGeometry(3.45, 24, 16), turquoiseMat); cDome.scale.set(1, 1.18, 1); cDome.position.y = 8.4;
       const cGoldTop = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.8, 12), brassMatNY); cGoldTop.position.y = 11.8;
       // 4 малые бирюзовые главки по углам храма + высокая колокольня над входом
@@ -1116,7 +1238,7 @@
         const smSpire = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.1, 8), brassMatNY); smSpire.position.set(cx, 8.6, cz);
         churchGrp.add(smDrum, smDome, smSpire);
       });
-      const bellTower = new THREE.Mesh(new THREE.BoxGeometry(3.2, 11.5, 3.2), stoneMatNY); bellTower.position.set(0, 5.75, 5.2);
+      const bellTower = new THREE.Mesh(new THREE.BoxGeometry(3.2, 11.5, 3.2), churchBlueMat); bellTower.position.set(0, 5.75, 5.2);
       const bellRoof = new THREE.Mesh(new THREE.ConeGeometry(2.3, 4.2, 4), turquoiseMat); bellRoof.rotation.y = Math.PI / 4; bellRoof.position.set(0, 13.5, 5.2);
       const bellSpire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 2.0, 8), brassMatNY); bellSpire.position.set(0, 16.2, 5.2);
       const cDoorL = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.2, 0.35), brassMatNY); cDoorL.position.set(-0.62, 1.6, 6.85);
@@ -1146,6 +1268,7 @@
           g.beginPath(); g.arc(wx, 68, 20, Math.PI, 0); g.lineTo(wx + 20, 132); g.lineTo(wx - 20, 132); g.closePath(); g.fill();
           g.strokeStyle = '#facc15'; g.lineWidth = 3; g.stroke();
         }
+
         const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(6, 1);
         return tx;
       };
@@ -1182,7 +1305,7 @@
       // Крупные удобочитаемые стенды истории христианства на Руси
       window._churchBoards = [
         { x: -8.5, z: -4.5, rot: 0.45, title: '1. Крещение Руси (988 год)', head: 'КРЕЩЕНИЕ РУСИ В 988 ГОДУ', lines: ['• В 988 г. святой князь Владимир принял', '  христианство и крестил жителей Киева.', '• На Русь пришли кириллическая азбука,', '  летописание, каменное зодчество и школы.', '• Духовная культура объединила земли', '  Древней Руси в единое государство.'], full: 'В 988 году святой равноапостольный князь Владимир принял христианство в Херсонесе и крестил жителей Киева в водах Днепра. Это событие принесло на Русь кириллическую письменность, каменное зодчество, летописание и объединило славянские племена.' },
-        { x: 0, z: -8.8, rot: 0, title: '2. Православие в Уфе (с 1574 года)', head: 'ХРАМЫ УФЫ И ЮЖНОГО УРАЛА', lines: ['• С основания Уфимской крепости в 1574 г.', '  началось возведение первых храмов Уфы.', '• Кафедральный собор Рождества Богородицы', '  стал главным православным храмом края.', '• В 1859 г. образована самостоятельная', '  Уфимская и Мензелинская епархия.'], full: 'С основанием Уфимской крепости в 1574 году началось строительство первых деревянных и каменных храмов на Южном Урале. Величественный кафедральный собор Рождества Богородицы в Уфе стал духовным памятником, объединяющим поколения жителей Башкортостана.' },
+        { x: -3.8, z: -8.8, rot: 0.18, title: '2. Православие в Уфе (с 1574 года)',
         { x: 8.5, z: -4.5, rot: -0.45, title: '3. Мир и добрососедство народов РФ', head: 'СОГЛАСИЕ КОНФЕССИЙ В РОССИИ', lines: ['• Веками православные соборы и мечети', '  стоят рядом на земле Башкортостана.', '• Взаимоуважение традиций укрепляет', '  единство и мир всех народов России.', '• Нажмите «ДЕЙСТВИЕ» перед стендом,', '  чтобы прочитать подробный рассказ.'], full: 'Веками православные храмы и мечети стоят рядом на земле Башкортостана, укрепляя взаимоуважение, семейные ценности, милосердие и общую историю народов России.' }
       ];
       window._churchBoards.forEach(cb => {
@@ -1190,8 +1313,28 @@
         board.position.set(cb.x, 2.25, cb.z); board.rotation.y = cb.rot;
         churchHall.add(board);
       });
+      // Скульптурное Распятие Христа на центральном алтарном кресте (x = 0, z = -11.15)
+      const christMat = new THREE.MeshLambertMaterial({ color: 0xfde6d8 });
+      const chBody = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.92, 10), christMat); chBody.position.set(0, 6.45, -11.12);
+      const chHead = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), christMat); chHead.position.set(0, 7.02, -11.08);
+      const chArms = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.11, 0.11), christMat); chArms.position.set(0, 6.75, -11.12);
+      const chLoin = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.24, 10), new THREE.MeshBasicMaterial({ color: 0xd6d3d1 })); chLoin.position.set(0, 6.22, -11.11);
+      churchHall.add(chBody, chHead, chArms, chLoin);
+      // Прихожане в головных уборах (платках и шапках), медленно идущие по собору со свечами в руках
+      window._churchWalkers = [];
+      [[-4.2, 2.5, 0xdc2626], [4.2, -1.5, 0x1d4ed8], [-2.8, -3.5, 0x065f46], [3.5, 3.2, 0x7c2d12]].forEach(([wx, wz, hatCol], wi) => {
+        const pg = new THREE.Group(); pg.position.set(wx, 0.15, wz);
+        const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 1.38, 12), new THREE.MeshLambertMaterial({ color: 0x334155 })); robe.position.y = 0.72;
+        const hd = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 12), christMat); hd.position.y = 1.56;
+        const scarf = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.65), new THREE.MeshLambertMaterial({ color: hatCol })); scarf.position.y = 1.6;
+        const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.32, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a })); candle.position.set(0.22, 1.18, 0.28);
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.11, 6), new THREE.MeshBasicMaterial({ color: 0xf97316 })); flame.position.set(0.22, 1.39, 0.28);
+        pg.add(robe, hd, scarf, candle, flame); churchHall.add(pg);
+        window._churchWalkers.push({ m: pg, cx: wx * 0.6, cz: wz * 0.6, r: 2.2, ang: wi * 1.57, spd: 0.0028 });
+      });
       buildTempleExitDoor(churchHall);
       scene.add(churchHall);
+
 
 
       const addFaceAndHands = (grp, sleeveCol, beardLen) => {
@@ -1367,27 +1510,43 @@
         }
       }
       const tramGrp = new THREE.Group();
-      const tmRed = new THREE.MeshBasicMaterial({ color: 0xdc2626 }), tmCream = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-      const tmBase = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 7.6), tmRed); tmBase.position.y = 0.75;
-      const tmBelt = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.22, 7.64), tmCream); tmBelt.position.y = 1.15;
-
-      const tmGlass = new THREE.Mesh(new THREE.BoxGeometry(2.04, 1.15, 7.1), new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.24, depthWrite: false })); tmGlass.position.y = 1.85;
-      [-3.6, -1.8, 0, 1.8, 3.6].forEach(pz => {
-        [-0.98, 0.98].forEach(px => { const st = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.22), tmCream); st.position.set(px, 1.85, pz); tramGrp.add(st); });
+      const tmRed = new THREE.MeshBasicMaterial({ color: 0x8f1319 }), tmCream = new THREE.MeshBasicMaterial({ color: 0xdfd3be });
+      const tmRoofM = new THREE.MeshBasicMaterial({ color: 0x94a3b8 }), tmGlow = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.52 });
+      const bodyShape = new THREE.Shape();
+      bodyShape.absarc(0, 3.05, 1.08, 0, Math.PI, false); bodyShape.absarc(0, -3.05, 1.08, Math.PI, Math.PI * 2, false); bodyShape.closePath();
+      const extTram = (h, y, mat) => { const g = new THREE.ExtrudeGeometry(bodyShape, { depth: h, bevelEnabled: false }); g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.y = y + h; return m; };
+      const tmLower = extTram(0.95, 0.28, tmRed);
+      const tmBelt = extTram(0.11, 1.23, tmCream);
+      const tmWinCore = new THREE.Mesh(new THREE.BoxGeometry(1.92, 1.02, 7.6), tmGlow); tmWinCore.position.y = 1.85;
+      const tmRoof = extTram(0.24, 2.38, tmRoofM);
+      const tmDome = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 1.06, 7.6, 16), tmRoofM); tmDome.rotation.x = Math.PI / 2; tmDome.scale.set(1, 0.32, 1); tmDome.position.y = 2.62;
+      // Частые кремовые оконные переплёты по бортам и панорамным лобовым стёклам (как на фото)
+      for (let pz = -3.1; pz <= 3.1; pz += 0.62) {
+        [-1.06, 1.06].forEach(px => { const st = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.06, 0.14), tmCream); st.position.set(px, 1.86, pz); tramGrp.add(st); });
+      }
+      [-4.11, 4.11].forEach(ez => {
+        [-0.56, 0, 0.56].forEach(fx => { const fp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.06, 0.12), tmCream); fp.position.set(fx, 1.86, ez); tramGrp.add(fp); });
+        // Две круглые тёплые фары и маршрутный софит «№ 1» на торцах вагона
+        [-0.62, 0.62].forEach(lx => {
+          const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.1, 14), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          lamp.rotation.x = Math.PI / 2; lamp.position.set(lx, 0.88, ez + (ez > 0 ? 0.04 : -0.04)); tramGrp.add(lamp);
+        });
+        const numBox = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.34), new THREE.MeshBasicMaterial({ map: makeSignTex('№ 1', 'ВОКЗАЛ'), side: THREE.DoubleSide }));
+        numBox.position.set(0, 2.84, ez + (ez > 0 ? -0.15 : 0.15)); tramGrp.add(numBox);
       });
-      const tmRoof = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.24, 7.7), tmCream); tmRoof.position.y = 2.52;
-      const panto = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.3, 6), ironMatNY); panto.position.set(0, 3.7, 0);
-      const pantoBow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.14), brassMatNY); pantoBow.position.set(0, 4.82, 0);
-      const numBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.55), new THREE.MeshBasicMaterial({ map: makeSignTex('№ 1', 'ВОКЗАЛ — ЦЕНТР'), side: THREE.DoubleSide }));
-      numBoard.position.set(0, 2.95, 3.86);
-      const sideBoard = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.58), new THREE.MeshBasicMaterial({ map: makeSignTex('ТРАМВАЙ № 1', 'ВОКЗАЛ «УФА» • ПЛОЩАДЬ'), side: THREE.DoubleSide }));
-      sideBoard.position.set(-1.1, 2.92, 0); sideBoard.rotation.y = -Math.PI / 2;
-      tramGrp.add(tmBase, tmBelt, tmGlass, tmRoof, panto, pantoBow, numBoard, sideBoard);
-      tramGrp.scale.set(1.18, 1.18, 1.18);
+      // Высокий ажурный ромбовидный пантограф на крыше, скользящий по проводу
+      const pantM = new THREE.MeshBasicMaterial({ color: 0x3f1d1d });
+      [[0.38, 3.25, -0.35], [-0.38, 3.25, -0.35], [0.38, 3.25, 0.35], [-0.38, 3.25, 0.35]].forEach(([px, py, pz]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.25, 6), pantM); leg.position.set(px, py, pz); leg.rotation.x = pz < 0 ? -0.45 : 0.45; tramGrp.add(leg);
+        const topArm = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.25, 6), pantM); topArm.position.set(px * 0.8, py + 1.05, pz); topArm.rotation.x = pz < 0 ? 0.45 : -0.45; tramGrp.add(topArm);
+      });
+      const pantoBow = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.16), pantM); pantoBow.position.set(0, 4.82, 0);
+      tramGrp.add(tmLower, tmBelt, tmWinCore, tmRoof, tmDome, pantoBow);
       const tInit = tramCurve.getPointAt(0.24), tTan = tramCurve.getTangentAt(0.24);
       tramGrp.position.set(tInit.x, 0, tInit.z); tramGrp.rotation.y = Math.atan2(tTan.x, tTan.z);
       scene.add(tramGrp);
       window._tramObj = { m: tramGrp, curve: tramCurve, u: 0.24, bellCd: 0 };
+
 
 
 
@@ -1724,7 +1883,7 @@
       planetariumExt.position.set(0, 0, -62);
       const pStylobate = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.8, 0.6, 32), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, bumpMap: roadBump, bumpScale: 0.06 }));
       pStylobate.position.y = 0.3;
-      const pDrum = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.2, 4.4, 32), new THREE.MeshStandardMaterial({ color: 0xfaf9f5, roughness: 0.35 }));
+      const pDrum = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.2, 4.4, 32), new THREE.MeshLambertMaterial({ color: 0xc2b29f }));
       pDrum.position.y = 2.8;
       const pDomeTop = new THREE.Mesh(new THREE.SphereGeometry(7.35, 32, 18, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.72, roughness: 0.2 }));
       pDomeTop.position.y = 5.0;
@@ -1801,27 +1960,179 @@
       const pGroundMat = new THREE.MeshStandardMaterial({ color: 0x64748b, bumpMap: roadBump, bumpScale: 0.18, roughness: 0.9 });
       const pGround = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), pGroundMat);
       pGround.rotation.x = -Math.PI / 2; pGround.position.y = 0.05;
-      const pSky = new THREE.Mesh(new THREE.SphereGeometry(65, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ map: makeSpaceTex(), side: THREE.BackSide }));
+      const pSky = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 20), new THREE.MeshBasicMaterial({ map: makeSpaceTex(), side: THREE.BackSide, fog: false }));
       // Посадочный модуль и марсоход на поверхности планеты
-      const lander = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.1, 2.8, 12), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.25 }));
-      lander.position.set(-5, 1.45, -6);
-      const rover = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.8, 1.5), new THREE.MeshStandardMaterial({ color: 0xfaf9f5, metalness: 0.6 }));
-      rover.position.set(5.5, 0.55, -4);
+      const lander = new THREE.Group(); lander.position.set(-5, 0, -6);
+      const ldGold = new THREE.MeshLambertMaterial({ color: 0xd97706 }), ldSilver = new THREE.MeshLambertMaterial({ color: 0xd6d3d1 }), ldDark = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+      const ldBase = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.85, 1.15, 8), ldGold); ldBase.position.y = 1.15;
+      const ldCabin = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.45, 1.35, 8), ldSilver); ldCabin.position.y = 2.35;
+      const ldNozzle = new THREE.Mesh(new THREE.ConeGeometry(0.65, 0.75, 12, 1, true), ldDark); ldNozzle.position.y = 0.45;
+      const ldDish = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.08, 0.22, 12), ldSilver); ldDish.position.set(0.75, 3.25, 0.4); ldDish.rotation.x = 0.55;
+      [0.78, 2.35, 3.92, 5.49].forEach(ang => {
+        const lx = Math.cos(ang) * 1.95, lz = Math.sin(ang) * 1.95;
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.45, 6), ldDark);
+        leg.position.set(lx * 0.82, 0.68, lz * 0.82); leg.lookAt(-5 + lx * 1.3, 0, -6 + lz * 1.3); leg.rotateX(Math.PI / 2);
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.08, 10), ldGold); pad.position.set(lx, 0.06, lz);
+        lander.add(leg, pad);
+      });
+      lander.add(ldBase, ldCabin, ldNozzle, ldDish);
+
+      const rover = new THREE.Group(); rover.position.set(5.5, 0, -4); rover.rotation.y = -0.45;
+      const rvWhite = new THREE.MeshLambertMaterial({ color: 0xd6d3d1 }), rvDark = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+      const rvShape = new THREE.Shape();
+      rvShape.moveTo(-1.1, 0.65); rvShape.lineTo(0.85, 0.65); rvShape.lineTo(1.15, 0.95); rvShape.lineTo(1.15, 1.25);
+      rvShape.lineTo(-0.55, 1.25); rvShape.lineTo(-0.85, 1.55); rvShape.lineTo(-1.25, 1.45); rvShape.closePath();
+      const rvGeo = new THREE.ExtrudeGeometry(rvShape, { depth: 1.24, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 3 });
+      rvGeo.rotateY(Math.PI / 2); rvGeo.translate(-0.62, 0, 0);
+      rover.add(new THREE.Mesh(rvGeo, rvWhite));
+      [-0.82, 0.82].forEach(wx => {
+        [-0.95, 0.05, 1.05].forEach(wz => {
+          const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.28, 14), rvDark);
+          wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.32, wz);
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.3, 10), rvWhite);
+          hub.rotation.z = Math.PI / 2; hub.position.set(wx, 0.32, wz);
+          const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.68, 6), rvDark);
+          strut.position.set(wx * 0.85, 0.58, wz * 0.85); strut.rotation.z = wx < 0 ? -0.35 : 0.35;
+          rover.add(wh, hub, strut);
+        });
+      });
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.95, 8), rvWhite); mast.position.set(0.35, 1.65, 0.72);
+      const camHead = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.32), rvWhite); camHead.position.set(0.35, 2.15, 0.75);
+      const camLens = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.08, 12), rvDark); camLens.rotation.x = Math.PI / 2; camLens.position.set(0.44, 2.15, 0.92);
+      const camEye = new THREE.Mesh(new THREE.CircleGeometry(0.05, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); camEye.position.set(0.44, 2.15, 0.97);
+      const armCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 1.05, 1.12), new THREE.Vector3(0.15, 1.55, 1.75), new THREE.Vector3(0.25, 0.65, 2.25)]);
+      const rvArm = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 14, 0.055, 8, false), rvWhite);
+      const drillHead = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.34), rvDark); drillHead.position.set(0.25, 0.52, 2.32);
+      const targetRock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.48, 1), new THREE.MeshLambertMaterial({ color: 0x451a03 }));
+      targetRock.scale.set(1.25, 0.85, 1.1); targetRock.position.set(0.32, 0.36, 2.82);
+      rover.add(mast, camHead, camLens, camEye, rvArm, drillHead, targetRock);
+
       const retPortal = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.9), new THREE.MeshBasicMaterial({ map: makeSignTex('ШЛЮЗ ВОЗВРАТА', 'НАЖМИ «ДЕЙСТВИЕ» ДЛЯ ВОЗВРАТА В ПЛАНЕТАРИЙ', '#060913', '#38BDF8'), side: THREE.DoubleSide }));
       retPortal.position.set(-5, 3.6, -6);
-      const skyEarth = new THREE.Mesh(new THREE.SphereGeometry(6.8, 24, 24), new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.5 }));
-      skyEarth.position.set(-14, 26, -34); skyEarth.visible = false;
+      const earthTex = (() => {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+        const g = c.getContext('2d');
+        const oc = g.createLinearGradient(0, 0, 0, 256);
+        oc.addColorStop(0, '#0369a1'); oc.addColorStop(0.5, '#0284c7'); oc.addColorStop(1, '#075985');
+        g.fillStyle = oc; g.fillRect(0, 0, 512, 256);
+        // Материки (Евразия, Африка, Северная и Южная Америка)
+        const drawLand = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+        drawLand([[240,45],[330,38],[420,52],[445,95],[385,125],[335,112],[295,128],[255,105]], '#15803d');
+        drawLand([[255,115],[315,118],[335,165],[305,215],[278,205],[262,155]], '#65a30d');
+        drawLand([[310,122],[365,118],[385,155],[340,165]], '#ca8a04');
+        drawLand([[65,48],[145,42],[165,88],[125,118],[85,98]], '#166534');
+        drawLand([[118,125],[162,135],[175,188],[145,228],[125,195]], '#15803d');
+        // Полярные шапки и вихри облачных фронтов
+        g.fillStyle = 'rgba(255,255,255,0.88)'; g.fillRect(0, 0, 512, 16); g.fillRect(0, 240, 512, 16);
+        for (let i = 0; i < 18; i++) {
+          g.fillStyle = 'rgba(255,255,255,0.48)';
+          g.beginPath(); g.ellipse((i * 83) % 480 + 16, 36 + (i * 37) % 184, 34 + (i % 3) * 14, 7, 0.18, 0, Math.PI * 2); g.fill();
+        }
+        return new THREE.CanvasTexture(c);
+      })();
+      const skyEarth = new THREE.Group();
+      const earthSphere = new THREE.Mesh(new THREE.SphereGeometry(7.2, 32, 24), new THREE.MeshBasicMaterial({ map: earthTex, fog: false }));
+      const earthHalo = new THREE.Mesh(new THREE.RingGeometry(7.2, 8.2, 36), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, fog: false }));
+      earthHalo.lookAt(0, 0, 1);
+      skyEarth.add(earthSphere, earthHalo);
+      skyEarth.position.set(-14, 28, -38); skyEarth.visible = false;
       const skyMars = new THREE.Group();
-      const phobos = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3, 1), new THREE.MeshStandardMaterial({ color: 0xd6d3d1 })); phobos.position.set(-12, 23, -32);
-      const deimos = new THREE.Mesh(new THREE.DodecahedronGeometry(1.3, 1), new THREE.MeshStandardMaterial({ color: 0xfef3c7 })); deimos.position.set(14, 28, -36);
+      const phobos = new THREE.Mesh(phobosGeo, new THREE.MeshBasicMaterial({ map: phobosTex, fog: false })); phobos.position.set(-12, 23, -32);
+      const deimos = new THREE.Mesh(deimosGeo, new THREE.MeshBasicMaterial({ map: deimosTex, fog: false })); deimos.position.set(14, 28, -36);
+      skyMars.add(phobos, deimos); skyMars.visible = false;
+      const skySaturn = new THREE.Group();
+      const satBody = new THREE.Mesh(new THREE.SphereGeometry(11.5, 32, 24), new THREE.MeshBasicMaterial({ color: 0xfde047, fog: false }));
+      const satRing = new THREE.Mesh(new THREE.RingGeometry(14.5, 24.5, 48), new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.72, side: THREE.DoubleSide, fog: false }));
+      const satRingInner = new THREE.Mesh(new THREE.RingGeometry(12.6, 14.1, 48), new THREE.MeshBasicMaterial({ color: 0xd97706, transparent: true, opacity: 0.55, side: THREE.DoubleSide, fog: false }));
+      satRing.rotation.set(1.18, 0.25, 0); satRingInner.rotation.set(1.18, 0.25, 0);
+      skySaturn.add(satBody, satRing, satRingInner); skySaturn.position.set(6, 30, -40); skySaturn.visible = false;
+
+      const phobosTex = (() => {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const g = c.getContext('2d'); const gr = g.createRadialGradient(145, 115, 18, 128, 128, 140);
+        gr.addColorStop(0, '#a8a29e'); gr.addColorStop(0.6, '#78716c'); gr.addColorStop(1, '#292524');
+        g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+        [[112, 56, 28, '#1c1917'], [68, 118, 15, '#292524'], [165, 95, 12, '#44403c']].forEach(([cx, cy, cr, col]) => {
+          g.fillStyle = col; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill();
+        });
+        const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(0.24, 0.24); tx.offset.set(0.5, 0.5);
+        return tx;
+      })();
+      const phobosShape = new THREE.Shape();
+      phobosShape.moveTo(0.25, 2.25); phobosShape.quadraticCurveTo(1.55, 2.05, 2.15, 0.85);
+      phobosShape.quadraticCurveTo(2.45, -0.55, 1.55, -1.75); phobosShape.quadraticCurveTo(0.25, -2.35, -1.15, -1.95);
+      phobosShape.quadraticCurveTo(-2.15, -1.15, -2.05, 0.35); phobosShape.quadraticCurveTo(-1.85, 1.45, -0.85, 1.75);
+      phobosShape.quadraticCurveTo(-0.35, 1.35, 0.25, 2.25);
+      const phobosGeo = new THREE.ExtrudeGeometry(phobosShape, { depth: 1.4, bevelEnabled: true, bevelThickness: 0.75, bevelSize: 0.65, bevelSegments: 6 });
+      phobosGeo.center();
+      const phobos = new THREE.Mesh(phobosGeo, new THREE.MeshBasicMaterial({ map: phobosTex }));
+      phobos.position.set(-12, 23, -32);
+      const deimosTex = (() => {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const g = c.getContext('2d'); const gr = g.createRadialGradient(95, 85, 16, 128, 128, 135);
+        gr.addColorStop(0, '#fef9c3'); gr.addColorStop(0.55, '#d6b899'); gr.addColorStop(1, '#574638');
+        g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+        [[155, 118, 16, '#9a3412'], [92, 165, 14, '#78716c'], [118, 62, 13, '#fef3c7']].forEach(([cx, cy, cr, col]) => {
+          g.fillStyle = col; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill();
+        });
+        const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(0.35, 0.35); tx.offset.set(0.5, 0.5);
+        return tx;
+      })();
+      const deimosShape = new THREE.Shape();
+      deimosShape.moveTo(-0.35, 1.35); deimosShape.quadraticCurveTo(0.35, 1.45, 0.95, 0.75);
+      deimosShape.quadraticCurveTo(1.55, 0.25, 1.48, -0.45); deimosShape.quadraticCurveTo(1.15, -1.05, 0.15, -1.15);
+      deimosShape.quadraticCurveTo(-0.95, -1.35, -1.35, -0.35); deimosShape.quadraticCurveTo(-1.45, 0.65, -0.35, 1.35);
+      const deimosGeo = new THREE.ExtrudeGeometry(deimosShape, { depth: 0.9, bevelEnabled: true, bevelThickness: 0.55, bevelSize: 0.5, bevelSegments: 6 });
+      deimosGeo.center();
+      const deimos = new THREE.Mesh(deimosGeo, new THREE.MeshBasicMaterial({ map: deimosTex }));
+      deimos.position.set(14, 28, -36);
+
       skyMars.add(phobos, deimos); skyMars.visible = false;
       const skySaturn = new THREE.Group();
       const satBody = new THREE.Mesh(new THREE.SphereGeometry(11.5, 28, 28), new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.4 }));
       const satRing = new THREE.Mesh(new THREE.RingGeometry(14.5, 24.5, 48), new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
       satRing.rotation.set(1.18, 0.25, 0);
       skySaturn.add(satBody, satRing); skySaturn.position.set(6, 29, -38); skySaturn.visible = false;
-      window._planetSkyBodies = { moon: skyEarth, mars: skyMars, titan: skySaturn, satRing, phobos, deimos };
-      planetSurface.add(pGround, pSky, lander, rover, retPortal, skyEarth, skyMars, skySaturn, new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.4));
+      const marsSkyTex = (() => {
+        const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+        const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 512);
+        gr.addColorStop(0, '#3b1d0e'); gr.addColorStop(0.32, '#7c3a18'); gr.addColorStop(0.68, '#c26d38'); gr.addColorStop(0.92, '#eab676'); gr.addColorStop(1, '#d99b66');
+        g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+        const sg = g.createRadialGradient(512, 310, 6, 512, 310, 130);
+        sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.18, 'rgba(224,242,254,0.85)'); sg.addColorStop(0.55, 'rgba(253,230,138,0.28)'); sg.addColorStop(1, 'rgba(253,230,138,0)');
+        g.fillStyle = sg; g.beginPath(); g.arc(512, 310, 130, 0, Math.PI * 2); g.fill();
+        for (let i = 0; i < 14; i++) {
+          const cx = (i * 197) % 960 + 30, cy = 120 + (i % 5) * 42, cw = 110 + (i % 3) * 55;
+          const cg = g.createLinearGradient(cx, cy - 10, cx, cy + 12);
+          cg.addColorStop(0, 'rgba(254,243,199,0.28)'); cg.addColorStop(1, 'rgba(180,83,9,0.05)');
+          g.fillStyle = cg; g.beginPath(); g.ellipse(cx, cy, cw, 7 + (i % 3) * 3, -0.06, 0, Math.PI * 2); g.fill();
+        }
+        return new THREE.CanvasTexture(c);
+      })();
+      const marsSkyDome = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 20), new THREE.MeshBasicMaterial({ map: marsSkyTex, side: THREE.BackSide, fog: false }));
+      marsSkyDome.visible = false;
+      const titanSkyTex = (() => {
+        const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+        const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 512);
+        gr.addColorStop(0, '#451a03'); gr.addColorStop(0.35, '#92400e'); gr.addColorStop(0.75, '#d97706'); gr.addColorStop(1, '#fbbf24');
+        g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+        for (let i = 0; i < 12; i++) {
+          const cx = (i * 211) % 940 + 40, cy = 140 + (i % 4) * 48;
+          g.fillStyle = 'rgba(254,240,138,0.22)'; g.beginPath(); g.ellipse(cx, cy, 140, 12, 0.04, 0, Math.PI * 2); g.fill();
+        }
+        return new THREE.CanvasTexture(c);
+      })();
+      const titanSkyDome = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 20), new THREE.MeshBasicMaterial({ map: titanSkyTex, side: THREE.BackSide, fog: false }));
+      titanSkyDome.visible = false;
+      const olympusGrp = new THREE.Group(); olympusGrp.position.set(0, 0, -42); olympusGrp.visible = false;
+
+      const olBase = new THREE.Mesh(new THREE.CylinderGeometry(14, 38, 9, 24), new THREE.MeshLambertMaterial({ color: 0x7c2d12 })); olBase.scale.set(1.4, 1, 0.8); olBase.position.y = 4.5;
+      const olTop = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 14.5, 6.5, 22), new THREE.MeshLambertMaterial({ color: 0x9a3412 })); olTop.scale.set(1.3, 1, 0.8); olTop.position.y = 12.0;
+      olympusGrp.add(olBase, olTop);
+      window._planetSkyBodies = { moon: skyEarth, mars: skyMars, titan: skySaturn, satRing, phobos, deimos, marsSkyDome, titanSkyDome, olympusGrp };
+      planetSurface.add(pGround, pSky, marsSkyDome, titanSkyDome, olympusGrp, lander, rover, retPortal, skyEarth, skyMars, skySaturn, new THREE.HemisphereLight(0xfde68a, 0x451a03, 0.95));
+
+
       for (let cr = 0; cr < 14; cr++) {
         const ang = (cr / 14) * Math.PI * 2, dist = 9 + (cr % 3) * 6;
         const crater = new THREE.Mesh(new THREE.TorusGeometry(1.6 + (cr % 3) * 0.7, 0.35, 8, 20), pGroundMat);
@@ -2714,13 +3025,15 @@
 
       npcs.forEach(n => { if (!n.isCop) { n.mesh.position.set(n.x, 0, n.z); scene.add(n.mesh); } });
 
+      if (cfg.startPos) { player.x = cfg.startPos[0]; player.y = cfg.startPos[1]; player.z = cfg.startPos[2]; }
       cfg.customNpcs.forEach((cn, idx) => {
-        const sx = -4.5 + idx * 4.5, sz = 4.5;
-        const cMesh = make3DNpc(idx % 2 === 0 ? 'Suit.gltf' : 'Punk.gltf', 1.08, false);
-        cMesh.position.set(sx, 0, sz);
+        const sx = player.x - 3.2 + idx * 3.2, sz = player.z - 3.8;
+        const cMesh = make3DNpc(cn.file || 'Suit.gltf', 1.08, false);
+        cMesh.position.set(sx, player.y, sz);
         scene.add(cMesh);
-        npcs.push({ name: cn.name + ' (Сценарий)', mesh: cMesh, x: sx, z: sz, lines: [cn.line] });
+        npcs.push({ name: cn.name + ' (Урок ФГОС)', mesh: cMesh, x: sx, z: sz, lines: [cn.line] });
       });
+
 
       const pCount = isMobileDev ? 140 : 260;
       const pGeo = new THREE.BufferGeometry();
@@ -3302,7 +3615,8 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           }
           if (window._onPlanet && window._planetSkyBodies) {
             const sb = window._planetSkyBodies;
-            if (sb.moon) sb.moon.rotation.y += 0.004;
+            if (sb.moon && sb.moon.children[0]) sb.moon.children[0].rotation.y += 0.0035;
+
             if (sb.phobos) { sb.phobos.position.x = -12 + Math.sin(t * 0.0007) * 8; sb.phobos.rotation.y += 0.012; }
             if (sb.deimos) { sb.deimos.position.x = 14 + Math.cos(t * 0.0004) * 6; sb.deimos.rotation.y -= 0.008; }
             if (sb.satRing) sb.satRing.rotation.z += 0.006;
@@ -3619,16 +3933,23 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             };
 
 
+            // Выталкивание бота наружу, если он зацепился краем за укрытие или стену
+            arenaCovers.forEach(([cx, cz, cw, ch, cd]) => {
+              const ox = (en.m.position.x - 120) - cx, oz = (en.m.position.z - 120) - cz;
+              const px = (cw / 2 + 1.55) - Math.abs(ox), pz = (cd / 2 + 1.55) - Math.abs(oz);
+              if (px > 0 && pz > 0) { if (px < pz) en.m.position.x += Math.sign(ox || 1) * px; else en.m.position.z += Math.sign(oz || 1) * pz; }
+            });
+            const moveStepBot = (tx, tz) => {
+              if (botCanMove(tx, en.m.position.z)) { en.m.position.x = tx; movedNow = true; }
+              if (botCanMove(en.m.position.x, tz)) { en.m.position.z = tz; movedNow = true; }
+            };
             if (en.hp <= 60 && dist < 16) {
-              const rx = en.m.position.x - (dx / dist) * spdBot - (dz / dist) * sideSign * 0.06;
-              const rz = en.m.position.z - (dz / dist) * spdBot + (dx / dist) * sideSign * 0.06;
-              if (botCanMove(rx, rz)) { en.m.position.x = rx; en.m.position.z = rz; movedNow = true; }
+              moveStepBot(en.m.position.x - (dx / dist) * spdBot - (dz / dist) * sideSign * 0.06, en.m.position.z - (dz / dist) * spdBot + (dx / dist) * sideSign * 0.06);
             } else {
               const fwdFactor = dist > 5.5 ? 1 : (dist < 3.5 ? -0.6 : 0.15);
-              const ex = en.m.position.x + (dx / dist) * spdBot * fwdFactor - (dz / dist) * sideSign * 0.065;
-              const ez = en.m.position.z + (dz / dist) * spdBot * fwdFactor + (dx / dist) * sideSign * 0.065;
-              if (botCanMove(ex, ez)) { en.m.position.x = ex; en.m.position.z = ez; movedNow = true; }
+              moveStepBot(en.m.position.x + (dx / dist) * spdBot * fwdFactor - (dz / dist) * sideSign * 0.065, en.m.position.z + (dz / dist) * spdBot * fwdFactor + (dx / dist) * sideSign * 0.065);
             }
+
 
             if (en.m.userData.walkAct && en.m.userData.idleAct) {
               if (movedNow && !en.isMoving) { en.m.userData.idleAct.stop(); en.m.userData.walkAct.play(); }
@@ -3690,6 +4011,15 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
                   window._planetSkyBodies.moon.visible = (pGate.id === 'moon');
                   window._planetSkyBodies.mars.visible = (pGate.id === 'mars');
                   window._planetSkyBodies.titan.visible = (pGate.id === 'titan');
+                  if (window._planetSkyBodies.marsSkyDome) window._planetSkyBodies.marsSkyDome.visible = (pGate.id === 'mars');
+                  if (window._planetSkyBodies.titanSkyDome) window._planetSkyBodies.titanSkyDome.visible = (pGate.id === 'titan');
+                  if (window._planetSkyBodies.olympusGrp) window._planetSkyBodies.olympusGrp.visible = (pGate.id === 'mars');
+                  pSky.visible = (pGate.id === 'moon');
+                  if (pGate.id === 'mars') { scene.fog.color.setHex(0xd99b66); scene.fog.density = 0.0085; }
+                  else if (pGate.id === 'titan') { scene.fog.color.setHex(0xd97706); scene.fog.density = 0.0095; }
+                  else { scene.fog.color.setHex(0x040814); scene.fog.density = 0.0018; }
+
+
                 }
 
                 const visor = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.1 }));
@@ -3703,16 +4033,21 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           // 7. Посадочный модуль-шлюз на планете (x=215, z=-226) -> мгновенное возвращение в Планетарий
           } else if (window._onPlanet && Math.hypot(player.x - 215, player.z + 226) < 3.4) {
             window._liftCd = 80; window._onPlanet = false; window._inPlanetarium = true;
+            if (window._setSkyMode) window._setSkyMode(!isNight);
+
             if (window._heroSkinAura) window._heroSkinAura.clear();
             player.x = 0; player.z = -208; player.y = 0.08; updHud();
-          // 8. Вход строго через двери Соборной мечети «Ар-Рахим» (-25.1, 31.3) и выход обратно на площадь
+          // 8. Вход строго через двери Соборной мечети «Ар-Рахим» (-25.1, 31.3) + голос муэдзина на 2.5 сек
           } else if (!window._inMosque && !window._inChurch && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x + 25.1, player.z - 31.3) < 1.85) {
-            window._liftCd = 90; window._inMosque = true; player.x = -220; player.z = 5.5; player.y = 0.08; updHud();
+            window._liftCd = 90; window._inMosque = true; window._templeGreeted = false; player.x = -220; player.z = 5.5; player.y = 0.08; updHud();
+            try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { if (!window._qAudio) window._qAudio = new AC(); const c = window._qAudio, n = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(220, n); o.frequency.linearRampToValueAtTime(277, n + 0.7); o.frequency.linearRampToValueAtTime(246, n + 1.5); o.frequency.linearRampToValueAtTime(220, n + 2.4); g.gain.setValueAtTime(0.14, n); g.gain.exponentialRampToValueAtTime(0.001, n + 2.5); o.connect(g); g.connect(c.destination); o.start(n); o.stop(n + 2.55); } } catch (e) {}
           } else if (window._inMosque && Math.hypot(player.x + 220, player.z - 12.6) < 1.8) {
             window._liftCd = 90; window._inMosque = false; player.x = -22.5; player.z = 27.5; player.y = 0; updHud();
-          // 9. Вход строго через двери Собора Рождества Богородицы (25.1, 31.3) и выход обратно на площадь
+          // 9. Вход строго через двери Собора Рождества Богородицы (25.1, 31.3) + колокольный звон на 2.5 сек
           } else if (!window._inChurch && !window._inMosque && !window._inPlanetarium && !window._onPlanet && !onRoof && Math.hypot(player.x - 25.1, player.z - 31.3) < 1.85) {
-            window._liftCd = 90; window._inChurch = true; player.x = 220; player.z = 5.5; player.y = 0.08; updHud();
+            window._liftCd = 90; window._inChurch = true; window._templeGreeted = false; player.x = 220; player.z = 5.5; player.y = 0.08; updHud();
+            try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { if (!window._qAudio) window._qAudio = new AC(); const c = window._qAudio, n = c.currentTime; [[523, 0], [659, 0.55], [784, 1.1], [523, 1.65]].forEach(([f, dt]) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, n + dt); g.gain.setValueAtTime(0.16, n + dt); g.gain.exponentialRampToValueAtTime(0.001, n + dt + 1.1); o.connect(g); g.connect(c.destination); o.start(n + dt); o.stop(n + dt + 1.15); }); } } catch (e) {}
+
           } else if (window._inChurch && Math.hypot(player.x - 220, player.z - 12.6) < 1.8) {
             window._liftCd = 90; window._inChurch = false; player.x = 22.5; player.z = 27.5; player.y = 0; updHud();
 
@@ -3738,9 +4073,23 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           window._churchDoors[1].position.x += ((openC ? 1.55 : 0.62) - window._churchDoors[1].position.x) * 0.14;
         }
 
-        if (window._inChurch && window._churchFlames) {
-          window._churchFlames.forEach(fl => { fl.m.scale.setScalar(0.85 + Math.sin(t * 0.025 + fl.phase) * 0.25); });
+        if (window._inMosque && window._templeNpcs) {
+          const im = window._templeNpcs.find(n => n.room === 'mosque');
+          if (im && im.mesh) {
+            const a = t * 0.00045;
+            im.x = -220 + Math.cos(a) * 2.6; im.z = -3.8 + Math.sin(a) * 2.6;
+            im.mesh.position.set(im.x, 0.15, im.z); im.mesh.rotation.y = -a;
+          }
         }
+        if (window._inChurch) {
+          if (window._churchFlames) window._churchFlames.forEach(fl => { fl.m.scale.setScalar(0.85 + Math.sin(t * 0.025 + fl.phase) * 0.25); });
+          if (window._churchWalkers) window._churchWalkers.forEach(cw => {
+            cw.ang += cw.spd; const nx = cw.cx + Math.cos(cw.ang) * cw.r, nz = cw.cz + Math.sin(cw.ang) * cw.r;
+            cw.m.rotation.y = Math.atan2(nx - cw.m.position.x, nz - cw.m.position.z);
+            cw.m.position.set(nx, 0.15, nz);
+          });
+        }
+
 
 
 
@@ -3882,6 +4231,8 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           if (nearTemple) {
             box.innerHTML = `<b>${nearTemple.name}</b><br>«${nearTemple.line}»`;
             box.style.display = 'block';
+            if (!window._templeGreeted) { window._templeGreeted = true; speakLine(nearTemple.line, 0, true); }
+
           } else if (nearIdx >= 0) {
             const near = npcs[nearIdx], line = near.lines[Math.floor((t / 9000) % near.lines.length)];
             box.innerHTML = `<b>${near.name}</b> <span style="color:#D97757;font-size:11px;">• Площадь</span><br>${line}`;
@@ -4690,7 +5041,7 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
     window.addEventListener('mouseup', stopJoy);
 
     function openPortals() {
-      const resetState = () => { exitArena(); toggleRoof(false); window._inMosque = false; window._inChurch = false; window._onTrain = false; window._onAirship = false; window._onPlanet = false; window._inPlanetarium = false; inHall = false; if (window._heroSkinAura) window._heroSkinAura.clear(); };
+      const resetState = () => { exitArena(); toggleRoof(false); window._inMosque = false; window._inChurch = false; window._onTrain = false; window._onAirship = false; window._onPlanet = false; window._inPlanetarium = false; inHall = false; if (window._heroSkinAura) window._heroSkinAura.clear(); if (window._setSkyMode) window._setSkyMode(!isNight); };
 
       const pts = [
         { name: ' Зал Ратной Славы и Исторические реконструкции', fn: () => { resetState(); player.x = -14.5; player.z = -51.5; player.y = 0; updHud(); } },
