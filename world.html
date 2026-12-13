@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                                 
+<html lang="ru">                                                                  
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1844,8 +1844,14 @@
         heroGunHolder.add(wm);
       };
       const loungeGroup = [];
+      function make3DNpc(file, scaleVal, isWalkerFlag) {
+        const g = new THREE.Group();
+        attachGlbModel(g, file, scaleVal, false, isWalkerFlag);
+        return g;
+      }
       const walkers = window.buildTrafficAndBotsModule ? window.buildTrafficAndBotsModule(scene, makeSignTex, make3DNpc, ironMatNY, brassMatNY) : [];
       npcs.forEach(n => { if (!n.isCop) { n.mesh.position.set(n.x, 0, n.z); scene.add(n.mesh); } });
+
       if (cfg.startPos) { player.x = cfg.startPos[0]; player.y = cfg.startPos[1]; player.z = cfg.startPos[2]; }
       cfg.customNpcs.forEach((cn, idx) => {
         const sx = player.x - 3.2 + idx * 3.2, sz = player.z - 3.8;
