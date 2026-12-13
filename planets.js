@@ -1,5 +1,5 @@
 window.buildPlanetsModule = function (scene, roadBump, makeSignTex, makeSpaceTex, brassMatNY, stoneMatNY, glassRailMat, ironMatNY, propColliders) {
-  const planetariumExt = new THREE.Group(); planetariumExt.position.set(0, 0, -62);  
+  const planetariumExt = new THREE.Group(); planetariumExt.position.set(0, 0, -62);   
   const pStylobate = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.8, 0.6, 32), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, bumpMap: roadBump, bumpScale: 0.06 })); pStylobate.position.y = 0.3;
   const pDrum = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.2, 4.4, 32), new THREE.MeshLambertMaterial({ color: 0xc2b29f })); pDrum.position.y = 2.8;
   const pDomeTop = new THREE.Mesh(new THREE.SphereGeometry(7.35, 32, 18, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.72, roughness: 0.2 })); pDomeTop.position.y = 5.0;
@@ -40,7 +40,32 @@ window.buildPlanetsModule = function (scene, roadBump, makeSignTex, makeSpaceTex
   const phExit = new THREE.Group(); phExit.position.set(0, 0, 16.5);
   const exF = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.3, 0.35), brassMatNY); exF.position.y = 1.65;
   const exS = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('ВЫХОД В СКВЕР ЛЕНИНА', 'ВЕРНУТЬСЯ В НЕО-УФУ', '#060913', '#38BDF8'), side: THREE.DoubleSide })); exS.position.y = 3.95;
-  phExit.add(exF, exS); planetariumHall.add(phExit); scene.add(planetariumHall);
+  phExit.add(exF, exS); planetariumHall.add(phExit);
+  // 2 информационных стенда об Уфимском Планетарии внутри зала
+  [
+    { x: -13.5, z: -2, rot: Math.PI / 2, t1: 'УФИМСКИЙ ПЛАНЕТАРИЙ (1964)', t2: 'ПР. ОКТЯБРЯ, 79/2 • КУПОЛ 8 М' },
+    { x: 13.5, z: -2, rot: -Math.PI / 2, t1: 'КОСМОС И БАШКОРТОСТАН', t2: 'ЮРИЙ ГАГАРИН И АСТРОНОМИЯ РБ' }
+  ].forEach(sb => {
+    const st = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.8, 0.18), new THREE.MeshBasicMaterial({ map: makeSignTex(sb.t1, sb.t2, '#090d16', '#38BDF8') }));
+    st.position.set(sb.x, 2.1, sb.z); st.rotation.y = sb.rot; planetariumHall.add(st);
+  });
+  // Посетители планетария (взрослые и дети с руками и ногами), медленно гуляющие по залу
+  window._planetariumWalkers = [];
+  [[0x0284c7, 1.0, -6, 4, 3.2], [0xd97757, 1.0, 6, 3, 3.5], [0x22c55e, 0.68, -4.8, 5.2, 3.2], [0xfacc15, 0.66, 5.0, 4.4, 3.5]].forEach(([col, sc, wx, wz, rad], wi) => {
+    const g = new THREE.Group(); g.position.set(wx, 0.08, wz); g.scale.setScalar(sc);
+    const cMat = new THREE.MeshLambertMaterial({ color: col }), sMat = new THREE.MeshLambertMaterial({ color: 0xfde6d8 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.85, 12), cMat); body.position.y = 0.95;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), sMat); head.position.y = 1.56;
+    const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.54, 10), cMat); armL.position.set(-0.27, 1.05, 0);
+    const handL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), sMat); handL.position.set(-0.27, 0.76, 0);
+    const armR = armL.clone(); armR.position.x = 0.27;
+    const handR = handL.clone(); handR.position.x = 0.27;
+    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.56, 10), new THREE.MeshLambertMaterial({ color: 0x1e293b })); legL.position.set(-0.11, 0.28, 0);
+    const legR = legL.clone(); legR.position.x = 0.11;
+    g.add(body, head, armL, handL, armR, handR, legL, legR); planetariumHall.add(g);
+    window._planetariumWalkers.push({ m: g, legL, legR, armL, armR, cx: wx * 0.4, cz: wz * 0.4, r: rad, ang: wi * 1.5, spd: 0.0045 });
+  });
+  scene.add(planetariumHall);
   const planetSurface = new THREE.Group(); planetSurface.position.set(220, 0, -220);
   const pGroundMat = new THREE.MeshStandardMaterial({ color: 0x64748b, bumpMap: roadBump, bumpScale: 0.18, roughness: 0.9 });
   const pGround = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), pGroundMat); pGround.rotation.x = -Math.PI / 2; pGround.position.y = 0.05;
