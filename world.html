@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                                  
+<html lang="ru">                                                                   
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1794,8 +1794,14 @@
 
 
       }
+      function make3DNpc(file, scaleVal, isWalkerFlag) {
+        const g = new THREE.Group();
+        attachGlbModel(g, file, scaleVal, false, isWalkerFlag);
+        return g;
+      }
       // Два строгих охранника с алебардами по бокам портала в сквере
       const guardL = new THREE.Group(); attachGlbModel(guardL, 'Guard.gltf', 1.15, false, false);
+
       guardL.position.set(-18.6, 0, -54.8); guardL.rotation.y = 0.35;
       const guardR = new THREE.Group(); attachGlbModel(guardR, 'Guard.gltf', 1.15, false, false);
       guardR.position.set(-13.4, 0, -56.6); guardR.rotation.y = 0.35;
@@ -1844,12 +1850,8 @@
         heroGunHolder.add(wm);
       };
       const loungeGroup = [];
-      function make3DNpc(file, scaleVal, isWalkerFlag) {
-        const g = new THREE.Group();
-        attachGlbModel(g, file, scaleVal, false, isWalkerFlag);
-        return g;
-      }
       const walkers = window.buildTrafficAndBotsModule ? window.buildTrafficAndBotsModule(scene, makeSignTex, make3DNpc, ironMatNY, brassMatNY) : [];
+
       npcs.forEach(n => { if (!n.isCop) { n.mesh.position.set(n.x, 0, n.z); scene.add(n.mesh); } });
 
       if (cfg.startPos) { player.x = cfg.startPos[0]; player.y = cfg.startPos[1]; player.z = cfg.startPos[2]; }
