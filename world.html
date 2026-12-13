@@ -1,5 +1,5 @@
 <!DOCTYPE html>   
-<html lang="ru">                                                  
+<html lang="ru">                                                   
 <head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -233,13 +233,16 @@
     let biome = 'sunset', lastSpoken = '';
 
 
-    function speakLine(txt, idx) {
+    function speakLine(txt, idx, deepBass) {
       if (!('speechSynthesis' in window) || lastSpoken === txt || speechSynthesis.speaking) return;
       lastSpoken = txt;
       const u = new SpeechSynthesisUtterance(txt);
-      u.lang = 'ru-RU'; u.pitch = idx % 2 === 0 ? 1.15 : 0.88; u.rate = 1.02;
+      u.lang = 'ru-RU';
+      u.pitch = deepBass ? 0.52 : (idx % 2 === 0 ? 1.15 : 0.88);
+      u.rate = deepBass ? 0.88 : 1.02;
       speechSynthesis.speak(u);
     }
+
 
     function makeRoadTex() {
       const c = document.createElement('canvas'); c.width = 512; c.height = 512;
@@ -1305,7 +1308,7 @@
         grp.add(kassa, bSeat, bBack, signNS, extBody, extCap);
       }
       const stationGrp = new THREE.Group(); stationGrp.position.set(46.5, 0, 0);
-      const stHall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 16.0), new THREE.MeshLambertMaterial({ color: 0xa89f91 })); stHall.position.set(1.5, 3.1, 0);
+      const stHall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 16.0), new THREE.MeshLambertMaterial({ color: 0x5c4033 })); stHall.position.set(1.5, 3.1, 0);
       const stPlatform = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.35, 22.0), woodPlatMat); stPlatform.position.set(-1.8, 0.175, 0);
       const stCanopy = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 20.0), new THREE.MeshLambertMaterial({ color: 0x14532d })); stCanopy.position.set(-1.8, 4.1, 0);
       const stSign = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 1.35), new THREE.MeshBasicMaterial({ map: makeSignTex('ВОКЗАЛ «УФА»', 'ЭКСПРЕСС: ШИХАНЫ • ШУЛЬГАН-ТАШ'), side: THREE.DoubleSide }));
@@ -1313,6 +1316,7 @@
       decorateStationProps(stationGrp, -0.62, -Math.PI / 2);
       stationGrp.add(stHall, stPlatform, stCanopy, stSign); scene.add(stationGrp);
       propColliders.push({ x: 48.0, z: 0, hx: 2.2, hz: 8.2 });
+
 
       function addCallPedestalAndClock(parentGrp, px, pz, clockY, clockRotY) {
         // Тумба со стальной пружиной и большой красной кнопкой вызова поезда
@@ -1336,9 +1340,58 @@
         parentGrp.add(clk);
         window._stationClocks.push({ h: hPiv, m: mPiv });
       }
-      // Ставим кнопку на пружинке и живые часы на перроне Уфы и на центральной площади
-      addCallPedestalAndClock(scene, 44.6, -4.5, 3.55, -Math.PI / 2);
-      addCallPedestalAndClock(scene, -6.2, -5.8, 4.45, 0);
+      // Ставим кнопку на пружинке и живые часы на видном входе на перрон Уфы и у фонтана на площади
+      addCallPedestalAndClock(scene, 43.8, -6.5, 3.55, -Math.PI / 2);
+      addCallPedestalAndClock(scene, -4.2, 4.2, 4.45, 0);
+
+      // === УФИМСКИЙ КРАСНЫЙ ТРАМВАЙ №1 (ВОКЗАЛ — ЦЕНТР) С КОНТАКТНЫМИ ПРОВОДАМИ И СТАРЫМ ЗВОНКОМ ===
+      const tramPts = [
+        new THREE.Vector3(38.5, 0, -34), new THREE.Vector3(38.5, 0, 26),
+        new THREE.Vector3(24, 0, 28),    new THREE.Vector3(-24, 0, 28),
+        new THREE.Vector3(-28, 0, 14),   new THREE.Vector3(-28, 0, -34),
+        new THREE.Vector3(18, 0, -36)
+      ];
+      const tramCurve = new THREE.CatmullRomCurve3(tramPts, true, 'catmullrom', 0.25);
+      const railM = new THREE.MeshLambertMaterial({ color: 0xcbd5e1 });
+      const wireM = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      for (let i = 0; i < 160; i++) {
+        const u = i / 160, p = tramCurve.getPointAt(u), tan = tramCurve.getTangentAt(u);
+        const nrm = new THREE.Vector3(-tan.z, 0, tan.x);
+        [-0.55, 0.55].forEach(off => {
+          const seg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 2.4), railM);
+          seg.position.set(p.x + nrm.x * off, 0.04, p.z + nrm.z * off);
+          seg.rotation.y = Math.atan2(tan.x, tan.z); scene.add(seg);
+        });
+        const wireSeg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 2.4), wireM);
+        wireSeg.position.set(p.x, 4.85, p.z); wireSeg.rotation.y = Math.atan2(tan.x, tan.z); scene.add(wireSeg);
+        if (i % 16 === 0) {
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 5.1, 8), ironMatNY);
+          pole.position.set(p.x + nrm.x * 1.65, 2.55, p.z + nrm.z * 1.65);
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.08, 0.08), ironMatNY);
+          arm.position.set(p.x + nrm.x * 0.85, 4.9, p.z + nrm.z * 0.85); arm.rotation.y = Math.atan2(nrm.x, nrm.z);
+          scene.add(pole, arm);
+        }
+      }
+      const tramGrp = new THREE.Group();
+      const tmRed = new THREE.MeshLambertMaterial({ color: 0xb91c1c }), tmCream = new THREE.MeshLambertMaterial({ color: 0xfef3c7 });
+      const tmBase = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 7.6), tmRed); tmBase.position.y = 0.75;
+      const tmBelt = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.25, 7.64), tmCream); tmBelt.position.y = 1.15;
+      const tmGlass = new THREE.Mesh(new THREE.BoxGeometry(2.04, 1.15, 7.1), new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.24, depthWrite: false })); tmGlass.position.y = 1.85;
+      [-3.6, -1.8, 0, 1.8, 3.6].forEach(pz => {
+        [-0.98, 0.98].forEach(px => { const st = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.22), tmCream); st.position.set(px, 1.85, pz); tramGrp.add(st); });
+      });
+      const tmRoof = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.24, 7.7), tmCream); tmRoof.position.y = 2.52;
+      const panto = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.3, 6), ironMatNY); panto.position.set(0, 3.7, 0);
+      const pantoBow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.14), brassMatNY); pantoBow.position.set(0, 4.82, 0);
+      const numBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.55), new THREE.MeshBasicMaterial({ map: makeSignTex('№ 1', 'ВОКЗАЛ — ЦЕНТР'), side: THREE.DoubleSide }));
+      numBoard.position.set(0, 2.95, 3.86);
+      const sideBoard = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.58), new THREE.MeshBasicMaterial({ map: makeSignTex('ТРАМВАЙ № 1', 'ВОКЗАЛ «УФА» • ПЛОЩАДЬ'), side: THREE.DoubleSide }));
+      sideBoard.position.set(-1.1, 2.92, 0); sideBoard.rotation.y = -Math.PI / 2;
+      tramGrp.add(tmBase, tmBelt, tmGlass, tmRoof, panto, pantoBow, numBoard, sideBoard);
+      scene.add(tramGrp);
+      window._tramObj = { m: tramGrp, curve: tramCurve, u: 0.06, bellCd: 0 };
+
+
 
 
       // Насыпь, деревянные шпалы и стальные рельсы (x = 42.5, z от -64 до +60)
@@ -2256,8 +2309,9 @@
         { name: 'ПЕКАРНЯ', sub: 'Свежий хлеб и круассаны', x: -34, z: -14, rot: Math.PI / 2, col: '#F59E0B', wall: 0x451a03, floor: 0x78350f, itemCol: 0xfbbf24, desc: 'Аромат тёплого хлеба, деревянные полки с выпечкой и кирпичная печь!' },
         { name: 'СЛАДОСТИ', sub: 'Торты, пирожные и какао', x: -34, z: 0, rot: Math.PI / 2, col: '#F472B6', wall: 0x500724, floor: 0xfce7f3, itemCol: 0xf472b6, desc: 'Стеклянные витрины с пирожными, кремовыми тортами и тёплой подсветкой!' },
         { name: 'МАГАЗИН «СКИНЫ»', sub: 'Кибер-костюмы и образы', x: -34, z: 14, rot: Math.PI / 2, col: '#38BDF8', wall: 0x0c4a6e, floor: 0x0f172a, itemCol: 0x38bdf8, desc: 'Неоновые подиумы с коллекцией костюмов и футуристических образов MX-Оазиса!' },
-        { name: 'КУЗНИЦА', sub: 'Клинки, доспехи и горн', x: 34, z: -10, rot: -Math.PI / 2, col: '#EA580C', wall: 0x1c1917, floor: 0x292524, itemCol: 0xf97316, desc: 'Жар пылающего горна, наковальня и стойки с коваными мечами!' },
-        { name: 'ТАВЕРНА', sub: 'Дубовые столы и отдых', x: 34, z: 10, rot: -Math.PI / 2, col: '#FACC15', wall: 0x422006, floor: 0x713f12, itemCol: 0xfef08a, desc: 'Уютный зал с дубовыми бочками, лавками и мягким светом ламп!' }
+        { name: 'КУЗНИЦА', sub: 'Клинки, доспехи и горн', x: 34, z: -24, rot: -Math.PI / 2, col: '#EA580C', wall: 0x1c1917, floor: 0x292524, itemCol: 0xf97316, desc: 'Жар пылающего горна, наковальня и стойки с коваными мечами!' },
+        { name: 'ТАВЕРНА', sub: 'Дубовые столы и отдых', x: 34, z: 24, rot: -Math.PI / 2, col: '#FACC15', wall: 0x422006, floor: 0x713f12, itemCol: 0xfef08a, desc: 'Уютный зал с дубовыми бочками, лавками и мягким светом ламп!' }
+
       ];
       const shopWalls = [];
       backShops.forEach((sh) => {
@@ -2625,7 +2679,7 @@
         { name: 'Охранник Клуба (George)', mesh: make3DNpc('George.gltf', 0.34), x: 16.2, z: -15.5, lines: ['Клуб «Аксис» и Шоурум открыты! Роботизированная охрана на посту.', 'Обойди небоскрёбы справа — там открылись Кузница и Таверна!'] },
         { name: 'Стилист Бутика (Punk)', mesh: make3DNpc('Punk.gltf', 1.08), x: -16.2, z: 15.5, lines: ['Загляни в витрину Бутика Одежды или пройди за дом в Магазин «Скины»!', 'Подберём яркий киберпанк-образ для прогулок по Нео-Уфе!'] },
         { name: 'Пекарь и Кондитер (Worker)', mesh: make3DNpc('Worker.gltf', 1.08), x: -29.2, z: -7.0, lines: ['В нашей Пекарне и Сладостях только что из печи свежие круассаны и торты!', 'Заходи прямо внутрь здания — двери открыты!'] },
-        { name: 'Кузнец и Трактирщик (Medieval)', mesh: make3DNpc('Medieval.gltf', 1.1), x: 29.2, z: 0, lines: ['Слева от меня — жаркая Кузница с клинками, а справа — уютная Таверна!', 'Заходи внутрь, погрейся у горна или отдохни за дубовым столом!'] },
+        { name: 'Кузнец и Трактирщик (Medieval)', mesh: make3DNpc('Medieval.gltf', 1.1), x: 31.5, z: -18.5, lines: ['Рядом со мной — жаркая Кузница с клинками, а через вокзал — уютная Таверна!', 'Проспект к Вокзалу «Уфа» теперь полностью открыт!'] },
         { name: 'Кибер-агент Шоурума (SciFi)', mesh: make3DNpc('SciFi.gltf', 1.08), x: 16.2, z: 1.5, lines: ['Добро пожаловать в Шоурум MX-Step! Здесь рождаются интерактивные миры.', 'Нажми «ДЕЙСТВИЕ» у входа в Шоурум, чтобы узнать новости платформы!'] }
       ];
       // Живые 3D-пешеходы из корневого репозитория, гуляющие по проспектам и переулкам
@@ -3070,6 +3124,38 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
 
         shard.rotation.y = t * 0.003; shard.position.y = 1.0 + Math.sin(t * 0.004) * 0.14;
         rider.rotation.y = t * 0.002; rider.scale.y = 0.92 + Math.sin(t * 0.012) * 0.14;
+        if (window._tramObj) {
+          const tm = window._tramObj;
+          const pos = tm.curve.getPointAt(tm.u);
+          const tan = tm.curve.getTangentAt(tm.u);
+          const distPl = Math.hypot(pos.x - player.x, pos.z - player.z);
+          if (tm.bellCd > 0) tm.bellCd--;
+          if (distPl < 9.5 && !window._onTram && !tm.bellCd) {
+            tm.bellCd = 180;
+            try {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) {
+                if (!window._qAudio) window._qAudio = new AC();
+                const ctx = window._qAudio, now = ctx.currentTime;
+                [0, 0.24].forEach(dt => {
+                  const o = ctx.createOscillator(), g = ctx.createGain();
+                  o.type = 'triangle'; o.frequency.setValueAtTime(1480, now + dt);
+                  g.gain.setValueAtTime(0.16, now + dt); g.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.22);
+                  o.connect(g); g.connect(ctx.destination); o.start(now + dt); o.stop(now + dt + 0.23);
+                });
+              }
+            } catch (e) {}
+          }
+          if (distPl > 4.2 || window._onTram) {
+            tm.u = (tm.u + 0.00055) % 1;
+            const nPos = tm.curve.getPointAt(tm.u), nTan = tm.curve.getTangentAt(tm.u);
+            tm.m.position.set(nPos.x, 0, nPos.z);
+            tm.m.rotation.y = Math.atan2(nTan.x, nTan.z);
+            if (window._onTram) {
+              player.x = nPos.x; player.z = nPos.z; player.y = 0.65;
+            }
+          }
+        }
         if (window._airship) {
           const prevAx = window._airship.position.x;
           window._airship.position.x = Math.sin(t * 0.00025) * 28;
@@ -3703,10 +3789,16 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
               actBtnEl.style.display = 'block';
               actBtnEl.textContent = 'ВЫЗВАТЬ ПОЕЗД';
 
-            } else if (window._drivingCar) {
-
+            } else if (window._onTram) {
               actBtnEl.style.display = 'block';
               actBtnEl.textContent = 'ВЫЙТИ';
+            } else if (window._tramObj && Math.hypot(player.x - window._tramObj.m.position.x, player.z - window._tramObj.m.position.z) < 5.2) {
+              actBtnEl.style.display = 'block';
+              actBtnEl.textContent = 'В ТРАМВАЙ';
+            } else if (window._drivingCar) {
+              actBtnEl.style.display = 'block';
+              actBtnEl.textContent = 'ВЫЙТИ';
+
             } else if (!onRoof && !inHall && !window._onAirship && (window._traffic || []).some(tr => Math.hypot(tr.x - player.x, tr.z - player.z) < 3.4)) {
               actBtnEl.style.display = 'block';
               actBtnEl.textContent = 'В МАШИНУ';
@@ -4285,6 +4377,20 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
       }
 
 
+      if (window._onTram && window._tramObj) {
+        window._onTram = false;
+        player.x = window._tramObj.m.position.x + 2.2; player.y = 0;
+        document.getElementById('act-btn').style.display = 'none';
+        updHud();
+        return;
+      }
+      if (window._tramObj && Math.hypot(player.x - window._tramObj.m.position.x, player.z - window._tramObj.m.position.z) < 5.2) {
+        window._onTram = true;
+        player.x = window._tramObj.m.position.x; player.z = window._tramObj.m.position.z; player.y = 0.65;
+        document.getElementById('act-btn').textContent = 'ВЫЙТИ';
+        updHud();
+        return;
+      }
       if (window._drivingCar) {
         const c = window._drivingCar;
         window._drivingCar = null;
@@ -4394,9 +4500,10 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
       if (window._inMosque) {
         const imam = (window._templeNpcs || []).find(tn => tn.room === 'mosque' && Math.hypot(tn.x - player.x, tn.z - player.z) < 4.2);
         if (imam) {
-          lastSpoken = ''; speakLine(imam.line, 0);
+          lastSpoken = ''; speakLine(imam.line, 0, true);
           openVnCard(imam.name, `«${imam.line}»`, [
-            { label: '🔊 Прослушать приветствие ещё раз', fn: () => { lastSpoken = ''; speakLine(imam.line, 0); triggerAction(); } },
+            { label: ' Прослушать приветствие ещё раз', fn: () => { lastSpoken = ''; speakLine(imam.line, 0, true); triggerAction(); } },
+
             { label: 'Осмотреть стенды истории ислама в России' }
           ]);
           return;
@@ -4417,9 +4524,10 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
       if (window._inChurch) {
         const priest = (window._templeNpcs || []).find(tn => tn.room === 'church' && Math.hypot(tn.x - player.x, tn.z - player.z) < 4.2);
         if (priest) {
-          lastSpoken = ''; speakLine(priest.line, 1);
+          lastSpoken = ''; speakLine(priest.line, 1, true);
           openVnCard(priest.name, `«${priest.line}»`, [
-            { label: '🔊 Прослушать приветствие ещё раз', fn: () => { lastSpoken = ''; speakLine(priest.line, 1); triggerAction(); } },
+            { label: ' Прослушать приветствие ещё раз', fn: () => { lastSpoken = ''; speakLine(priest.line, 1, true); triggerAction(); } },
+
             { label: 'Осмотреть стенды истории христианства на Руси' }
           ]);
           return;
