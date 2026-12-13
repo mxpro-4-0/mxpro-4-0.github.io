@@ -1,7 +1,7 @@
 <!DOCTYPE html>     
 <html lang="ru">                                                                      
 <head>    
-  <meta charset="UTF-8" />   
+  <meta charset="UTF-8" />    
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="description" content="MX-Оазис 3D — отечественный браузерный 3D-мегаполис Нео-Уфа, интерактивный Планетарий Солнечной системы и исторические реконструкции ратной славы России без установки." />
@@ -3871,13 +3871,14 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
       }
         if (window._onPlanet) {
           if (Math.hypot(nx - 215, nz + 226) < 2.25) return false;
-          if (!window._drivingRover) {
-            const rx = 220 + (window._planetRover ? window._planetRover.position.x : 5.5);
-            const rz = -220 + (window._planetRover ? window._planetRover.position.z : -4.0);
-            if (Math.hypot(nx - rx, nz - rz) < 2.15) return false;
+          if (!window._drivingRover && window._planetRover) {
+            const rx = 220 + window._planetRover.position.x, rz = -220 + window._planetRover.position.z;
+            if (Math.abs(nx - rx) < 1.65 && Math.abs(nz - rz) < 1.85) return false;
           }
           return Math.hypot(nx - 220, nz + 220) < 38.0;
         }
+
+
 
 
 
