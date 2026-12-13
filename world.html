@@ -1,5 +1,5 @@
 <!DOCTYPE html>     
-<html lang="ru">                                                                            
+<html lang="ru">                                                                             
 <head>    
   <meta charset="UTF-8" />    
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -92,8 +92,10 @@
     <div class="row">
       <button class="btn-main" onclick="buildWorld()">Войти в сектор</button>
     </div>
-    <input type="file" id="file-txt" accept=".txt" style="display:none" onchange="loadTxtFile(event)" />
-    <input type="file" id="file-zip" accept=".zip" style="display:none" onchange="loadMuseumZip(event)" />
+    <input type="file" id="file-txt" accept=".txt,text/plain" style="display:none" onchange="loadTxtFile(event)" />
+    <input type="file" id="file-zip" accept=".zip,application/zip,application/x-zip-compressed,*/*" style="display:none" onchange="loadMuseumZip(event)" />
+
+
 
 
   </div>
