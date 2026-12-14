@@ -1,7 +1,7 @@
 <!DOCTYPE html>     
 <html lang="ru">                                                                               
 <head>    
-  <meta charset="UTF-8" />    
+  <meta charset="UTF-8" />     
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="description" content="MX-Оазис 3D — отечественный браузерный 3D-мегаполис Нео-Уфа, интерактивный Планетарий Солнечной системы и исторические реконструкции ратной славы России без установки." />
@@ -1563,10 +1563,11 @@
       backShops.forEach((sh) => {
         const isLeft = sh.x < 0;
         shopWalls.push(
-          { x: sh.x + (isLeft ? -3.4 : 3.4), z: sh.z, hx: 0.85, hz: 3.8 },
-          { x: sh.x, z: sh.z - 3.55, hx: 4.1, hz: 0.75 },
-          { x: sh.x, z: sh.z + 3.55, hx: 4.1, hz: 0.75 }
+          { x: sh.x + (isLeft ? -3.2 : 3.2), z: sh.z, hx: 1.25, hz: 4.1 },
+          { x: sh.x, z: sh.z - 3.35, hx: 4.2, hz: 1.05 },
+          { x: sh.x, z: sh.z + 3.35, hx: 4.2, hz: 1.05 }
         );
+
 
         const sg = new THREE.Group();
 
@@ -1888,13 +1889,25 @@
       npcs.forEach(n => { if (!n.isCop) { n.mesh.position.set(n.x, 0, n.z); scene.add(n.mesh); } });
 
 
+      const museumTitle = ((document.getElementById('book-text')?.value || '').match(/(?:музей|школа|село|деревня|район)[^.\n«»]{0,42}/i) || ['ШКОЛЬНЫЙ И СЕЛЬСКИЙ МУЗЕЙ РБ'])[0].trim().toUpperCase();
+      const mHall = new THREE.Group(); mHall.position.set(0, 0, 220);
+      const mhFl = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45 })); mhFl.rotation.x = -Math.PI / 2; mhFl.position.y = 0.05;
+      const mhCarp = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 30), new THREE.MeshBasicMaterial({ color: 0x7f1d1d })); mhCarp.rotation.x = -Math.PI / 2; mhCarp.position.y = 0.07;
+      const mhBanner = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 1.8), new THREE.MeshBasicMaterial({ map: makeSignTex(museumTitle, 'ЭКСПОЗИЦИЯ ШКОЛЬНОГО МУЗЕЯ • НАЖМИТЕ «ДЕЙСТВИЕ» У СТЕНДА', '#090d16', '#FACC15'), side: THREE.DoubleSide })); mhBanner.position.set(0, 5.4, -14.5);
+      const mhExit = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.1), new THREE.MeshBasicMaterial({ map: makeSignTex('ВЫХОД НА ПЛОЩАДЬ УФЫ', 'ЧЕРЕЗ МЕНЮ «ПОРТАЛЫ» ВВЕРХУ', '#090d16', '#38BDF8'), side: THREE.DoubleSide })); mhExit.position.set(0, 3.2, 14.5); mhExit.rotation.y = Math.PI;
+      mHall.add(mhFl, mhCarp, mhBanner, mhExit, new THREE.HemisphereLight(0xfef3c7, 0x1e293b, 1.35));
       (window._museumExhibits || []).forEach((ex, idx) => {
-        const sx = -10 + (idx % 6) * 4, sz = idx < 6 ? -13 : 15;
-        const st = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 0.18), new THREE.MeshBasicMaterial({ map: ex.tex }));
-        st.position.set(sx, 2.1, sz); if (idx >= 6) st.rotation.y = Math.PI;
-        scene.add(st); npcs.push({ name: 'Экспонат школьного музея', mesh: st, x: sx, z: sz, lines: [ex.title] });
+        const side = idx % 2 === 0 ? -1 : 1, row = Math.floor(idx / 2);
+        const lx = side * 7.2, lz = -10 + row * 4.4;
+        const fr = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.9, 2.9), brassMatNY); fr.position.set(lx, 2.15, lz);
+        const pic = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: ex.tex, side: THREE.DoubleSide })); pic.position.set(lx - side * 0.13, 2.15, lz); pic.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+        mHall.add(fr, pic); npcs.push({ name: 'Экспонат музея', mesh: fr, x: lx, z: 220 + lz, lines: [ex.title] });
       });
+      scene.add(mHall);
+      if ((window._museumExhibits || []).length) { cfg.startPos = [0, 0.08, 232]; window._inSchoolMuseum = true; }
       if (cfg.startPos) { player.x = cfg.startPos[0]; player.y = cfg.startPos[1]; player.z = cfg.startPos[2]; }
+
+
       cfg.customNpcs.forEach((cn, idx) => {
         const sx = player.x - 3.2 + idx * 3.2, sz = player.z - 3.8;
         const cMesh = make3DNpc(cn.file || 'Suit.gltf', 1.08, false);
@@ -2059,10 +2072,15 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
           if (im && Math.hypot(im.x - nx, im.z - nz) < 0.85) return false;
           return Math.hypot(nx + 220, nz) < 11.8;
         }
+        if (window._inSchoolMuseum) {
+          return Math.abs(nx) < 14.5 && Math.abs(nz - 220) < 14.5;
+        }
         if (window._inPlanetarium) {
           if ((window._planetariumPeople || []).some(pw => Math.hypot(pw.m.position.x - nx, pw.m.position.z - nz) < 0.85)) return false;
           return Math.hypot(nx, nz + 220) < 19.5;
         }
+
+
 
 
 
@@ -2859,16 +2877,24 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
               if (!movedNow && en.isMoving) { en.m.userData.walkAct.stop(); en.m.userData.idleAct.play(); }
               en.isMoving = movedNow;
             }
-            if (window._izmailMode && en.m.position.y > 3.5 && (idx === 0 || idx === 3)) {
+            let hasSight = true;
+            for (let s = 1; s <= 10; s++) {
+              const frac = s / 11, clx = (en.m.position.x + dx * frac) - 120, clz = (en.m.position.z + dz * frac) - 120;
+              const cly = (en.m.position.y || 0.08) * (1 - frac) + player.y * frac;
+              if (window._izmailMode && cly < 4.15 && Math.abs(clx) < 17.0 && clz >= -13.1 && clz <= -8.8) { hasSight = false; break; }
+              if (arenaCovers.some(([cx, cz, cw, ch, cd]) => cly < ch && Math.abs(clx - cx) < cw / 2 + 0.25 && Math.abs(clz - cz) < cd / 2 + 0.25)) { hasSight = false; break; }
+            }
+            if (hasSight && window._izmailMode && en.m.position.y > 3.5 && (idx === 0 || idx === 3)) {
               if (Math.floor(t / 3500) !== Math.floor((t - 16) / 3500)) {
                 playQuakeSfx('rocket', en.m.position.x, en.m.position.z);
                 spawnExplosionFx(en.m.position.x + (dx / dist) * 1.2, en.m.position.y + 0.8, en.m.position.z + (dz / dist) * 1.2, 0x18181b, 12);
                 spawnArenaBolt(en.m.position.x, en.m.position.z, dx / dist, dz / dist, false, 'cannonball', en.m.position.y);
               }
-            } else if (Math.floor(t / 1150) !== Math.floor((t - 16) / 1150) && (idx + Math.floor(t / 1150)) % 2 === 0) {
+            } else if (hasSight && Math.floor(t / 1150) !== Math.floor((t - 16) / 1150) && (idx + Math.floor(t / 1150)) % 2 === 0) {
               playQuakeSfx('cyborg', en.m.position.x, en.m.position.z);
               spawnArenaBolt(en.m.position.x, en.m.position.z, dx / dist, dz / dist, false, 'enemy', en.m.position.y);
             }
+
 
 
           });
@@ -3369,8 +3395,9 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
             : { file: 'Suit.gltf', coatCol: 0x16a34a, beltCol: 0xef4444, collarCol: 0xef4444, hat: 'tricorne' });
         const enSkin = team === 'humans' ? (enemySkinByMap[mapId] || enemySkinByMap.poltava) : ruEnemySkin;
         const spawnCoords = mapId === 'izmail'
-          ? [[-12.6, -10.2], [-4.8, -10.2], [4.8, -10.2], [12.6, -10.2], [-9.5, -2.5], [9.5, -2.5]]
+          ? [[-12.2, -9.6], [-4.6, -9.6], [4.6, -9.6], [12.2, -9.6], [-8.5, 2.5], [8.5, 2.5]]
           : [[-14, -13], [0, -14], [14, -13], [-14, 3], [14, 3], [0, -6.5]];
+
 
         spawnCoords.forEach(([ox, oz], idx) => {
           const em = new THREE.Group();
@@ -3960,10 +3987,12 @@ player.x = -14.5; player.z = -51.5; player.y = 0;        document.getElementById
     window.addEventListener('mouseup', stopJoy);
 
     function openPortals() {
-      const resetState = () => { exitArena(); toggleRoof(false); window._inMosque = false; window._inChurch = false; window._onTrain = false; window._onAirship = false; window._onPlanet = false; window._inPlanetarium = false; inHall = false; if (window._heroSkinAura) window._heroSkinAura.clear(); if (window._setSkyMode) window._setSkyMode(!isNight); };
-
+      const resetState = () => { exitArena(); toggleRoof(false); window._inMosque = false; window._inChurch = false; window._onTrain = false; window._onAirship = false; window._onPlanet = false; window._inPlanetarium = false; window._inSchoolMuseum = false; inHall = false; if (window._heroSkinAura) window._heroSkinAura.clear(); if (window._setSkyMode) window._setSkyMode(!isNight); };
       const pts = [
-        { name: ' Зал Ратной Славы и Исторические реконструкции', fn: () => { resetState(); player.x = -14.5; player.z = -51.5; player.y = 0; updHud(); } },
+        { name: 'Зал Школьного и Сельского Музея (Экспозиция .zip)', fn: () => { resetState(); window._inSchoolMuseum = true; player.x = 0; player.z = 232; player.y = 0.08; updHud(); } },
+        { name: 'Зал Ратной Славы и Исторические реконструкции', fn: () => { resetState(); player.x = -14.5; player.z = -51.5; player.y = 0; updHud(); } },
+
+
         { name: ' Площадь Создателей (Фонтан «Курай» и Карта Башкортостана 3D)', fn: () => { resetState(); player.x = 0; player.z = 6.5; player.y = 0; updHud(); } },
         { name: ' Уфа: Соборная мечеть «Ар-Рахим»', fn: () => { resetState(); player.x = -20; player.z = 29; player.y = 0; updHud(); } },
         { name: ' Уфа: Собор Рождества Богородицы', fn: () => { resetState(); player.x = 20; player.z = 29; player.y = 0; updHud(); } },
