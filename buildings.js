@@ -1,5 +1,5 @@
 window.buildBuildingsModule = function (scene, roadBump, makeSignTex, stoneMatNY, ironMatNY, brassMatNY, propColliders, railSteelMat) {
-  // 1. Монумент Салавату Юлаеву на зелёном холме над рекой Белой
+  // 1. Монумент Салавату Юлаеву на зелёном холме над рекой Белой 
   const salavatHill = new THREE.Group(); salavatHill.position.set(0, 0, 39.5); salavatHill.rotation.y = Math.PI;
   const greenMound = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 13.5, 4.2, 24), new THREE.MeshLambertMaterial({ color: 0x0a4f1c })); greenMound.position.y = 2.1;
   const graniteBase1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.2, 8.8), new THREE.MeshStandardMaterial({ color: 0x991b1b, bumpMap: roadBump, bumpScale: 0.06, roughness: 0.4 })); graniteBase1.position.y = 5.1;
@@ -41,7 +41,7 @@ window.buildBuildingsModule = function (scene, roadBump, makeSignTex, stoneMatNY
   const mDoorR = mDoorL.clone(); mDoorR.position.x = 0.66;
   const mSign = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 1.25), new THREE.MeshBasicMaterial({ map: makeSignTex('МЕЧЕТЬ «АР-РАХИМ»', 'УФА • ИСТОРИЯ ИСЛАМА В РОССИИ'), side: THREE.DoubleSide })); mSign.position.set(0, 4.4, 6.05);
   mosqueGrp.add(mBase, mDrum, mDome, mSpire, mDoorL, mDoorR, mSign); window._mosqueDoors = [mDoorL, mDoorR];
-  scene.add(mosqueGrp); propColliders.push({ x: -29, z: 36, hx: 4.6, hz: 4.6 });
+  scene.add(mosqueGrp); propColliders.push({ x: -29, z: 36, hx: 6.4, hz: 6.4 });
   const makeReadableBoard = (head, lines) => {
     const c = document.createElement('canvas'); c.width = 768; c.height = 512; const g = c.getContext('2d');
     g.fillStyle = '#0f172a'; g.fillRect(0, 0, 768, 512); g.strokeStyle = '#facc15'; g.lineWidth = 12; g.strokeRect(12, 12, 744, 488);
@@ -114,7 +114,7 @@ window.buildBuildingsModule = function (scene, roadBump, makeSignTex, stoneMatNY
   const cDoorR = cDoorL.clone(); cDoorR.position.x = 0.62;
   const cSign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.25), new THREE.MeshBasicMaterial({ map: makeSignTex('СОБОР БОГОРОДИЦЫ', 'УФА • ИСТОРИЯ ХРИСТИАНСТВА НА РУСИ'), side: THREE.DoubleSide })); cSign.position.set(0, 4.4, 7.05);
   churchGrp.add(cBase, cDrum, cDome, cGoldTop, bellTower, bellRoof, bellSpire, cDoorL, cDoorR, cSign); window._churchDoors = [cDoorL, cDoorR];
-  scene.add(churchGrp); propColliders.push({ x: 29, z: 36, hx: 4.6, hz: 4.6 });
+  scene.add(churchGrp); propColliders.push({ x: 29, z: 36, hx: 6.2, hz: 7.4 });
 
   const churchHall = new THREE.Group(); churchHall.position.set(220, 0, 0);
   const chFloor = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 0.2, 32), new THREE.MeshLambertMaterial({ color: 0x451a03 })); chFloor.position.y = 0.05;
