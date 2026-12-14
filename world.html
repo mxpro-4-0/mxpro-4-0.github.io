@@ -1,7 +1,7 @@
 <!DOCTYPE html>     
 <html lang="ru">                                                                               
 <head>    
-  <meta charset="UTF-8" />      
+  <meta charset="UTF-8" />       
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="description" content="MX-Оазис 3D — отечественный браузерный 3D-мегаполис Нео-Уфа, интерактивный Планетарий Солнечной системы и исторические реконструкции ратной славы России без установки." />
@@ -84,11 +84,22 @@
       <span id="ai-stat" style="font-weight:700;color:#15803D;"></span>
       <span style="color:#D97757;cursor:pointer;font-weight:700;" onclick="clearPrompt()">Очистить</span>
     </div>
+    <details style="background:#FFF;border:1px solid #E5E2D9;border-left:4px solid #D97757;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;line-height:1.45;color:#141413;max-height:210px;overflow-y:auto;">
+      <summary style="font-weight:800;color:#D97757;cursor:pointer;outline:none;">Инструкция для учителей: как оформить и загрузить школьный музей (.zip)</summary>
+      <div style="margin-top:8px;color:#4A4945;">
+        <p style="margin-bottom:6px;"><b>Шаг 1. Подготовьте фотографии (до 12 шт.):</b><br>Сложите снимки экспонатов, стендов или архивных документов (форматы <b>.jpg</b> или <b>.png</b>) в одну папку. Чтобы экспонаты встали в зале по хронологии, пронумеруйте файлы в начале имени: <code>01_osnovanie.jpg</code>, <code>02_geroi.jpg</code>, <code>03_shkola.jpg</code>.</p>
+        <p style="margin-bottom:6px;"><b>Шаг 2. Создайте файл подписей info.txt:</b><br>В той же папке создайте обычный текстовый файл <code>info.txt</code> (в «Блокноте»). Напишите в нём подписи к фотографиям — <b>каждая новая строка соответствует одному фото по порядку</b> (1-я строка — к 1-му фото, 2-я строка — ко 2-му и т. д.). Первые 34 символа строки появятся на золотой табличке под снимком, а полный текст зачитает голосовой экскурсовод при подходе ученика.</p>
+        <p style="margin-bottom:6px;"><b>Шаг 3. Упакуйте папку в архив .zip:</b><br>Выделите все фотографии и файл <code>info.txt</code>, нажмите правой кнопкой мыши и выберите <b>«Сжать в ZIP-файл»</b> (на Windows, Astra Linux или в проводнике телефона).</p>
+        <p style="margin-bottom:6px;"><b>Шаг 4. Укажите название вашего музея:</b><br>В текстовом поле выше напишите название вашей школы, села или музея (например: <i>«Музей боевой славы школы № 39 г. Уфа»</i> или <i>«Краеведческий музей села Старобалтачево»</i>) — оно автоматически появится на главном баннере 3D-зала.</p>
+        <p style="margin-bottom:0;"><b>Шаг 5. Загрузите архив и откройте зал:</b><br>Нажмите кнопку <b>«Музей .zip»</b> ниже, выберите созданный архив (появится зелёная надпись <i>«Музей загружен»</i>) и нажмите <b>«Войти в сектор»</b>. Вы сразу окажетесь в Зале Школьного Музея. Вернуться в зал из любой точки города можно через верхнее меню <b>«Порталы»</b>.</p>
+      </div>
+    </details>
     <div class="row" style="margin-bottom:8px;">
       <button class="btn-sec" id="btn-or" style="border-color:#D97757;color:#D97757;" onclick="genSectorViaKey()">Шаблон сцены</button>
       <label class="btn-sec" style="display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">Текст .txt<input type="file" id="file-txt" accept=".txt,text/plain" style="position:absolute;inset:0;opacity:0;cursor:pointer;" onchange="loadTxtFile(event)" /></label>
       <label class="btn-sec" style="display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">Музей .zip<input type="file" id="file-zip" accept="*/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;" onchange="loadMuseumZip(event)" /></label>
     </div>
+
     <div class="row">
       <button class="btn-main" onclick="buildWorld()">Войти в сектор</button>
     </div>
